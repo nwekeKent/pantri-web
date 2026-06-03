@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ShoppingCartCheck01Icon,
   ChefIcon,
@@ -8,6 +7,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { NavItem, NavLinkItem } from "@/types/navigation";
 import { cn } from "@/lib/utils";
+import { Icon } from "@/components/ui/icon";
 
 const navItems: NavItem[] = [
   { type: "link", title: "Pantry", to: "/app", icon: FridgeIcon },
@@ -38,7 +38,7 @@ function isLinkItem(item: NavItem): item is NavLinkItem {
 }
 
 export const AppNav = () => {
-  const navClassName = `flex items-center px-3 py-2  text-gray-500 hover:text-foreground hover:rotate-30 hover:scale-90 transition-all duration-300`;
+  const navClassName = `flex items-center px-3 py-2 text-para hover:text-foreground hover:rotate-30 hover:scale-90 transition-all duration-300`;
   return (
     <nav className="fixed bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-white border px-5 py-3 shadow-lg">
       {navItems.map((item) => {
@@ -49,7 +49,7 @@ export const AppNav = () => {
               to={item.to}
               className={cn(navClassName, "data-[status=active]:text-primary")}
             >
-              <HugeiconsIcon icon={item.icon} size={40} strokeWidth={1} />
+              <Icon icon={item.icon} size={40} strokeWidth={1} />
             </Link>
           );
         }
@@ -61,7 +61,7 @@ export const AppNav = () => {
             onClick={item.onClick}
             className={cn(navClassName)}
           >
-            <HugeiconsIcon icon={item.icon} size={40} strokeWidth={1} />
+            <Icon icon={item.icon} size={40} strokeWidth={1} />
           </button>
         );
       })}
