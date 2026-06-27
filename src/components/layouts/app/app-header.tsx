@@ -1,43 +1,50 @@
+import { motion } from "motion/react";
 import { Icon } from "@/components/ui/icon";
-import { BellIcon, CogIcon, UserLove02Icon } from "@hugeicons/core-free-icons";
+import { BellIcon, UserLove02Icon } from "@hugeicons/core-free-icons";
+import { useState, useEffect } from "react";
 
 export const AppHeader = () => {
-  const today = new Date().toLocaleDateString("en-US", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 0);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <header className="flex items-center mt-2 justify-between h-25 py-5 border bg-card px-5">
-      <div>
-        <h1 className="text-3xl font-semibold">
-          Hello, Kent <span className="inline-block">👋</span>
-        </h1>
-        <p className="text-base text-para mt-0.5 font-light">{today}</p>
+    <motion.header
+      className="fixed top-0 left-0 right-0 z-10 border-b border-card flex items-center justify-between h-15 py-3 px-[10%]"
+      animate={{
+        backgroundColor: isScrolled ? "var(--color-background)" : "transparent",
+        backdropFilter: isScrolled ? "blur(12px)" : "blur(0px)",
+      }}
+      transition={{ duration: 0.3, ease: "easeInOut" }}
+    >
+      <motion.div
+        className="absolute inset-x-0 bottom-0 h-px bg-card"
+        animate={{ opacity: isScrolled ? 1 : 0 }}
+        transition={{ duration: 0.3 }}
+      />
+
+      <span className="text-xl font-bold">Pantree</span>
+
+      <div className="flex items-center gap-3">
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          className="w-10 h-10 rounded-full border flex items-center justify-center text-para"
+        >
+          <Icon icon={BellIcon} size={22} />
+        </motion.button>
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          className="w-10 h-10 rounded-full border flex items-center justify-center text-para"
+        >
+          <Icon icon={UserLove02Icon} size={22} />
+        </motion.button>
       </div>
-
-      <div className="flex items-center gap-6">
-        <div className="flex items-center gap-6">
-          <div className="text-right hidden sm:block">
-            <p className="text-lg font-semibold">Kent K.</p>
-            <p className="text-m text-para font-light">kent@pantree.app</p>
-          </div>
-          <button className="w-15 h-15 rounded-full border  text-para flex items-center justify-center overflow-hidden">
-            <Icon icon={UserLove02Icon} size={30} />
-          </button>
-        </div>
-
-        <div className="h-15 w-px bg-para opacity-50" />
-
-        <button className="w-15 h-15 rounded-full border flex items-center justify-center hover:bg-gray-50 text-para transition-colors">
-          <Icon icon={CogIcon} size={30} />
-        </button>
-
-        <button className="w-15 h-15 rounded-full border flex items-center justify-center hover:bg-gray-50 text-para transition-colors relative">
-          <Icon icon={BellIcon} size={30} />
-        </button>
-      </div>
-    </header>
+    </motion.header>
   );
 };

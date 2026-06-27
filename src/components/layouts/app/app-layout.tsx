@@ -1,13 +1,23 @@
-import { Outlet } from "@tanstack/react-router";
+import { Outlet, useLocation } from "@tanstack/react-router";
+import { motion } from "motion/react";
 import { AppHeader } from "@/components/layouts/app/app-header";
 import { AppNav } from "@/components/layouts/app/app-nav";
 
 export const AppLayout = () => {
+  const { pathname } = useLocation();
+
   return (
-    <div className="flex flex-col h-screen px-[5%] lg:px-[10%]">
+    <div className="flex flex-col h-screen">
       <AppHeader />
-      <main className="flex-1 pb-20">
-        <Outlet />
+      <main className="flex-1 pt-20 px-[10%] pb-24">
+        <motion.div
+          key={pathname}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
+        >
+          <Outlet />
+        </motion.div>
       </main>
       <AppNav />
     </div>
