@@ -26,12 +26,7 @@ export const AppNav = () => {
   const { pathname } = useLocation();
 
   return (
-    <motion.nav
-      initial={{ y: 20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
-      className="absolute bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-card rounded-full h-15 px-1 py-1 shadow-lg"
-    >
+    <nav className="fixed bottom-5 left-1/2 -translate-x-1/2 flex border-border border items-center gap-1 bg-card rounded-lg min-h-[46px] px-1.5 py-1.5 shadow-lg">
       {navItems.map((item) => {
         const isActive = pathname === item.to || pathname === `${item.to}/`;
 
@@ -40,7 +35,7 @@ export const AppNav = () => {
             key={item.to}
             to={item.to}
             className={cn(
-              "relative flex items-center h-full gap-1.5 px-4 py-2 rounded-full text-para transition-colors duration-200",
+              "relative flex items-center h-full gap-1.5 px-3 py-2  text-para transition-colors duration-200",
               isActive ? "text-primary" : "hover:text-foreground",
             )}
           >
@@ -48,7 +43,7 @@ export const AppNav = () => {
             {isActive && (
               <motion.div
                 layoutId="app-nav-indicator"
-                className="absolute inset-0 bg-background/40 shadow-sm rounded-full"
+                className="absolute inset-0 bg-background/40 shadow-sm rounded-lg"
                 transition={{
                   type: "spring",
                   stiffness: 500,
@@ -57,7 +52,7 @@ export const AppNav = () => {
               />
             )}
 
-            <span className="relative z-10 flex flex-col items-center gap-1.5">
+            <span className="relative z-10 flex  items-center gap-1.5">
               <Icon icon={item.icon} size={22} strokeWidth={1} />
               {/*<span className="text-[10px] font-medium whitespace-nowrap">
                 {item.title}
@@ -66,6 +61,6 @@ export const AppNav = () => {
           </Link>
         );
       })}
-    </motion.nav>
+    </nav>
   );
 };

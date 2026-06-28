@@ -9,12 +9,13 @@ export const AppLayout = () => {
   return (
     <div className="flex flex-col h-screen">
       <AppHeader />
-      <main className="flex-1 pt-20 px-[10%] pb-24">
+      <main className="flex-1 pt-20 px-[10%] pb-24 overflow-y-scroll">
         <motion.div
           key={pathname}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: "easeOut" }}
+          className="h-full"
         >
           <Outlet />
         </motion.div>
