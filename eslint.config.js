@@ -20,7 +20,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["src/routes/**/*.tsx"],
+    files: ["**/*.{ts,tsx}"],
     rules: {
       "react-refresh/only-export-components": "off",
     },

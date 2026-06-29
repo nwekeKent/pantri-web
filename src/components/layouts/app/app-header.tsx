@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import AppLogo from "@/assets/branding/pantri-logo-light.svg";
 import { Button } from "@/components/ui/button";
 import { Search } from "@/components/ui/search";
+import { ThemeToggle } from "@/components/motion/theme-toggle";
 
 export const AppHeader = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -46,6 +47,13 @@ export const AppHeader = () => {
         <Button variant="outline" size="icon-lg">
           <Icon icon={BellIcon} size={22} />
         </Button>
+
+        <ThemeToggle
+          variant="rectangle"
+          start="bottom-up"
+          className="rounded-lg border border-border bg-background p-2.5"
+          iconClassName="h-5 w-5"
+        />
       </div>
     </motion.header>
   );
