@@ -2,13 +2,17 @@ import { motion } from "motion/react";
 import { Icon } from "@/components/ui/icon";
 import { BellIcon, Search01Icon } from "@hugeicons/core-free-icons";
 import { useState, useEffect } from "react";
-import AppLogo from "@/assets/branding/pantri-logo-light.svg";
+import { useTheme } from "next-themes";
+import LogoLight from "@/assets/branding/pantri-logo-light.svg";
+import LogoDark from "@/assets/branding/pantri-logo.svg";
 import { Button } from "@/components/ui/button";
 import { Search } from "@/components/ui/search";
 import { ThemeToggle } from "@/components/motion/theme-toggle";
 
 export const AppHeader = () => {
   const [isScrolled, setIsScrolled] = useState(false);
+  const { resolvedTheme } = useTheme();
+  const logoSrc = resolvedTheme === "dark" ? LogoLight : LogoDark;
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 0);
@@ -31,7 +35,7 @@ export const AppHeader = () => {
         transition={{ duration: 0.3 }}
       />
 
-      <img src={AppLogo} alt="Pantree Logo" className="w-auto h-8" />
+      <img src={logoSrc} alt="Pantree Logo" className="w-auto h-8" />
 
       <div className="flex items-center gap-3">
         {/* Full search input — hidden on mobile */}
