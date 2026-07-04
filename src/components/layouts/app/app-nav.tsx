@@ -28,7 +28,15 @@ export const AppNav = () => {
   return (
     <nav className="fixed bottom-5 left-1/2 -translate-x-1/2 flex border-border border items-center gap-1 bg-card rounded-lg min-h-[46px] px-1.5 py-1.5 shadow-lg">
       {navItems.map((item) => {
-        const isActive = pathname === item.to || pathname === `${item.to}/`;
+        const isActive =
+          pathname === item.to ||
+          pathname === `${item.to}/` ||
+          (item.to !== "/app" && pathname.startsWith(`${item.to}/`)) ||
+          (item.to === "/app" &&
+            pathname.startsWith("/app/") &&
+            !pathname.startsWith("/app/shopping-lists") &&
+            !pathname.startsWith("/app/recipes") &&
+            !pathname.startsWith("/app/household"));
 
         return (
           <Link
