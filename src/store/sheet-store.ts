@@ -4,6 +4,7 @@ export type SheetName =
   | "add-items"
   | "confirm-delete-item"
   | "new-list"
+  | "list-options"
   | "add-to-list"
   | "category-filter"
   | "confirm-archive-list"
@@ -31,8 +32,6 @@ interface SheetStore {
 export const useSheetStore = create<SheetStore>((set) => ({
   activeSheet: null,
   sheetProps: {},
-  open: (sheet, props = {}) =>
-    set({ activeSheet: sheet, sheetProps: props }),
-  close: () =>
-    set({ activeSheet: null, sheetProps: {} }),
+  open: (sheet, props = {}) => set({ activeSheet: sheet, sheetProps: props }),
+  close: () => set({ activeSheet: null, sheetProps: {} }),
 }));

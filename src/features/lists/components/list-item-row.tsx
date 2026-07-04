@@ -1,0 +1,128 @@
+import { motion } from "motion/react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import { Delete01Icon } from "@hugeicons/core-free-icons";
+import type { ListItem as ListItemType } from "../types";
+
+interface ListItemRowProps {
+  item: ListItemType;
+  onToggle: (id: string, ticked: boolean) => void;
+  onDelete?: (id: string) => void;
+}
+
+const ORIGIN_STYLES = {
+  auto: "bg-amber-500/10 text-amber-500 border-amber-500/20",
+  recipe: "bg-sky-500/10 text-sky-500 border-sky-500/20",
+  manual: "",
+};
+
+const ORIGIN_LABELS = {
+  auto: "Auto",
+  recipe: "Recipe",
+  manual: "",
+};
+
+export function ListItemRow({ item, onToggle, onDelete }: ListItemRowProps) {
+  const handleToggle = () => {
+    onToggle(item.id, !item.ticked);
+  };
+
+  const qtyText = item.amount
+    ? `${item.amount}${item.unit ? ` ${item.unit}` : ""}`
+    : "";
+
+  return (
+    <motion.div
+      layout
+      className="group relative flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:border-primary/20"
+    >
+      {/* Checkbox */}
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={item.ticked}
+        onClick={handleToggle}
+        className={cn(
+          "flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 transition-all duration-200",
+          item.ticked
+            ? "border-primary bg-primary text-primary-foreground"
+            : "border-border bg-transparent hover:border-primary/50",
+        )}
+      >
+        {item.ticked && (
+          <motion.svg
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ type: "spring", stiffness: 380, damping: 20 }}
+            width="14"
+            height="14"
+            viewBox="0 0 14 14"
+            fill="none"
+          >
+            <motion.path
+              d="M2.5 7L5.5 10L11.5 4"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 0.2, delay: 0.05 }}
+            />
+          </motion.svg>
+        )}
+      </button>
+
+      {/* Content */}
+      <div className="min-w-0 flex-1">
+        <p
+          className={cn(
+            "text-sm font-medium transition-colors duration-250",
+            item.ticked
+              ? "text-muted-foreground line-through"
+              : "text-foreground",
+          )}
+        >
+          {item.name}
+        </p>
+        {qtyText && (
+          <p
+            className={cn(
+              "text-xs transition-colors duration-250",
+              item.ticked ? "text-muted-foreground/60" : "text-para",
+            )}
+          >
+            {qtyText}
+          </p>
+        )}
+      </div>
+
+      {/* Origin badge */}
+      {item.origin !== "manual" && (
+        <span
+          className={cn(
+            "shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium",
+            ORIGIN_STYLES[item.origin],
+          )}
+        >
+          {item.origin === "recipe" && item.recipeName
+            ? item.recipeName
+            : ORIGIN_LABELS[item.origin]}
+        </span>
+      )}
+
+      {/* Delete button (hover or swipe reveal) */}
+      {onDelete && (
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+          onClick={() => onDelete?.(item.id)}
+        >
+          <Icon icon={Delete01Icon} size={16} className="text-para" />
+        </Button>
+      )}
+    </motion.div>
+  );
+}
