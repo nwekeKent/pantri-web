@@ -1,5 +1,10 @@
 import { useSheetStore } from "@/store";
 import { NewListSheet, ListOptionsSheet } from "@/features/lists";
+import {
+  NewRecipeSheet,
+  RecipeOptionsSheet,
+  PushToListSheet,
+} from "@/features/recipes";
 import type { GroupBy } from "@/features/lists";
 
 export function SheetManager() {
@@ -7,6 +12,7 @@ export function SheetManager() {
 
   return (
     <>
+      {/* Lists */}
       <NewListSheet
         open={activeSheet === "new-list"}
         onClose={close}
@@ -45,6 +51,48 @@ export function SheetManager() {
           console.log("Delete list", sheetProps.listId);
           close();
         }}
+      />
+
+      {/* Recipes */}
+      <NewRecipeSheet
+        open={activeSheet === "new-recipe"}
+        onClose={close}
+        recipeId={(sheetProps.recipeId as string) ?? undefined}
+      />
+
+      <RecipeOptionsSheet
+        open={activeSheet === "recipe-options"}
+        onClose={close}
+        recipeName={(sheetProps.recipeName as string) ?? "Recipe"}
+        onEdit={() => {
+          close();
+          // Re-open as edit mode
+          setTimeout(() => {
+            useSheetStore
+              .getState()
+              .open("new-recipe", { recipeId: sheetProps.recipeId });
+          }, 50);
+        }}
+        onDuplicate={() => {
+          // TODO: wire to Convex mutation
+          console.log("Duplicate recipe", sheetProps.recipeId);
+          close();
+        }}
+        onDelete={() => {
+          close();
+          setTimeout(() => {
+            useSheetStore.getState().open("confirm-delete-recipe", {
+              recipeId: sheetProps.recipeId,
+              recipeName: sheetProps.recipeName,
+            });
+          }, 50);
+        }}
+      />
+
+      <PushToListSheet
+        open={activeSheet === "push-to-list"}
+        onClose={close}
+        recipeId={(sheetProps.recipeId as string) ?? undefined}
       />
     </>
   );
