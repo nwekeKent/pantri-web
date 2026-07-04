@@ -17,6 +17,7 @@ import { Route as AppShoppingListsRouteImport } from './routes/app/shopping-list
 import { Route as AppRecipesRouteImport } from './routes/app/recipes'
 import { Route as AppHouseholdRouteImport } from './routes/app/household'
 import { Route as AppCategoryIdRouteImport } from './routes/app/$categoryId'
+import { Route as AppShoppingListsIndexRouteImport } from './routes/app/shopping-lists/index'
 import { Route as AppShoppingListsListIdRouteImport } from './routes/app/shopping-lists/$listId'
 
 const AppRoute = AppRouteImport.update({
@@ -59,6 +60,11 @@ const AppCategoryIdRoute = AppCategoryIdRouteImport.update({
   path: '/$categoryId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppShoppingListsIndexRoute = AppShoppingListsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppShoppingListsRoute,
+} as any)
 const AppShoppingListsListIdRoute = AppShoppingListsListIdRouteImport.update({
   id: '/$listId',
   path: '/$listId',
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/app/shopping-lists': typeof AppShoppingListsRouteWithChildren
   '/app/': typeof AppIndexRoute
   '/app/shopping-lists/$listId': typeof AppShoppingListsListIdRoute
+  '/app/shopping-lists/': typeof AppShoppingListsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -82,9 +89,9 @@ export interface FileRoutesByTo {
   '/app/$categoryId': typeof AppCategoryIdRoute
   '/app/household': typeof AppHouseholdRoute
   '/app/recipes': typeof AppRecipesRoute
-  '/app/shopping-lists': typeof AppShoppingListsRouteWithChildren
   '/app': typeof AppIndexRoute
   '/app/shopping-lists/$listId': typeof AppShoppingListsListIdRoute
+  '/app/shopping-lists': typeof AppShoppingListsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -97,6 +104,7 @@ export interface FileRoutesById {
   '/app/shopping-lists': typeof AppShoppingListsRouteWithChildren
   '/app/': typeof AppIndexRoute
   '/app/shopping-lists/$listId': typeof AppShoppingListsListIdRoute
+  '/app/shopping-lists/': typeof AppShoppingListsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -110,6 +118,7 @@ export interface FileRouteTypes {
     | '/app/shopping-lists'
     | '/app/'
     | '/app/shopping-lists/$listId'
+    | '/app/shopping-lists/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -117,9 +126,9 @@ export interface FileRouteTypes {
     | '/app/$categoryId'
     | '/app/household'
     | '/app/recipes'
-    | '/app/shopping-lists'
     | '/app'
     | '/app/shopping-lists/$listId'
+    | '/app/shopping-lists'
   id:
     | '__root__'
     | '/'
@@ -131,6 +140,7 @@ export interface FileRouteTypes {
     | '/app/shopping-lists'
     | '/app/'
     | '/app/shopping-lists/$listId'
+    | '/app/shopping-lists/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -197,6 +207,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCategoryIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/shopping-lists/': {
+      id: '/app/shopping-lists/'
+      path: '/'
+      fullPath: '/app/shopping-lists/'
+      preLoaderRoute: typeof AppShoppingListsIndexRouteImport
+      parentRoute: typeof AppShoppingListsRoute
+    }
     '/app/shopping-lists/$listId': {
       id: '/app/shopping-lists/$listId'
       path: '/$listId'
@@ -209,10 +226,12 @@ declare module '@tanstack/react-router' {
 
 interface AppShoppingListsRouteChildren {
   AppShoppingListsListIdRoute: typeof AppShoppingListsListIdRoute
+  AppShoppingListsIndexRoute: typeof AppShoppingListsIndexRoute
 }
 
 const AppShoppingListsRouteChildren: AppShoppingListsRouteChildren = {
   AppShoppingListsListIdRoute: AppShoppingListsListIdRoute,
+  AppShoppingListsIndexRoute: AppShoppingListsIndexRoute,
 }
 
 const AppShoppingListsRouteWithChildren =

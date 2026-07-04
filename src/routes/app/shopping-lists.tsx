@@ -1,10 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { ListsPage } from "@/features/lists";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/app/shopping-lists")({
-  component: ShoppingLists,
+  component: ShoppingListsLayout,
 });
 
-function ShoppingLists() {
-  return <ListsPage />;
+function ShoppingListsLayout() {
+  return <Outlet />;
 }

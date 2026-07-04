@@ -172,5 +172,13 @@ export function groupItems(
     groups.set(key, existing);
   }
 
-  return Array.from(groups.entries());
+  for (const [, groupItems] of groups) {
+    groupItems.sort((a, b) => Number(a.ticked) - Number(b.ticked));
+  }
+
+  return Array.from(groups.entries()).sort((a, b) => {
+    const aAllTicked = a[1].length > 0 && a[1].every((i) => i.ticked);
+    const bAllTicked = b[1].length > 0 && b[1].every((i) => i.ticked);
+    return Number(aAllTicked) - Number(bAllTicked);
+  });
 }
