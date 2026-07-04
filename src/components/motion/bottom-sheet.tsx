@@ -44,19 +44,10 @@ export function BottomSheet({
   dismissThreshold = 120,
 }: BottomSheetProps) {
   const [snap, setSnap] = useState(defaultSnap);
-  const [mounted, setMounted] = useState(false);
   const dragControls = useDragControls();
   const sheetRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const heightRef = useRef(0);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (open) setSnap(defaultSnap);
-  }, [open, defaultSnap]);
 
   // Lock background scroll while open. overflow:hidden alone is ignored by
   // iOS Safari — boundary scrolls inside the sheet chain to the page, which
@@ -123,8 +114,6 @@ export function BottomSheet({
   // Portal to <body>: an ancestor with backdrop-filter or transform becomes
   // the containing block for fixed descendants, which would position the
   // sheet against that ancestor instead of the viewport.
-  if (!mounted) return null;
-
   return createPortal(
     <AnimatePresence>
       {open ? (
@@ -188,7 +177,9 @@ export function BottomSheet({
               ) : null}
             </div>
             {/* overscroll-contain stops boundary scrolls from chaining to the page. */}
-            <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-6">{children}</div>
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
+              {children}
+            </div>
           </motion.div>
         </div>
       ) : null}

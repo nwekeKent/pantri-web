@@ -1,16 +1,13 @@
 "use client";
 // beui.dev/components/motion/tooltip
 
-import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react";
 import {
-  cloneElement,
-  isValidElement,
-  useId,
-  useRef,
-  useState,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  type Variants,
+} from "motion/react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { EASE_OUT } from "@/lib/ease";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { cn } from "@/lib/utils";
@@ -19,7 +16,7 @@ type Side = "top" | "right" | "bottom" | "left";
 
 export interface TooltipProps {
   content: ReactNode;
-  children: ReactElement;
+  children: ReactNode;
   side?: Side;
   /** Delay before showing (ms). Default 120. */
   delay?: number;
@@ -96,19 +93,28 @@ const REDUCED_VARIANTS: Variants = {
 // Once any tooltip has just closed, neighbouring tooltips open without the
 // initial delay — moving along a toolbar feels instant after the first one.
 const WARM_WINDOW_MS = 300;
-let lastHiddenAt = 0;
+const lastHiddenAt = { current: 0 };
 
-export function Tooltip({ content, children, side = "top", delay = 120, className, wrapperClassName }: TooltipProps) {
+export function Tooltip({
+  content,
+  children,
+  side = "top",
+  delay = 120,
+  className,
+  wrapperClassName,
+}: TooltipProps) {
   const [open, setOpen] = useState(false);
   const id = useId();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reduce = useReducedMotion();
   const canHover = useHoverCapable();
+  const timeRef = useRef(0);
 
   const show = () => {
     if (!canHover) return;
     if (timer.current) clearTimeout(timer.current);
-    const warm = Date.now() - lastHiddenAt < WARM_WINDOW_MS;
+    timeRef.current = performance.now();
+    const warm = timeRef.current - lastHiddenAt.current < WARM_WINDOW_MS;
     timer.current = setTimeout(() => setOpen(true), warm ? 0 : delay);
   };
   const hide = () => {
@@ -116,28 +122,31 @@ export function Tooltip({ content, children, side = "top", delay = 120, classNam
       clearTimeout(timer.current);
       timer.current = null;
     }
-    if (open) lastHiddenAt = Date.now();
+    if (open) lastHiddenAt.current = performance.now();
     setOpen(false);
   };
-
-  if (!isValidElement(children)) return children;
-
-  const trigger = cloneElement(children as ReactElement<Record<string, unknown>>, {
-    onMouseEnter: show,
-    onMouseLeave: hide,
-    onFocus: show,
-    onBlur: hide,
-    "aria-describedby": id,
-  });
 
   const variants = reduce ? REDUCED_VARIANTS : buildVariants(side);
 
   return (
     <span className={cn("relative inline-flex align-middle", wrapperClassName)}>
-      {trigger}
+      <span
+        onMouseEnter={show}
+        onMouseLeave={hide}
+        onFocus={show}
+        onBlur={hide}
+        aria-describedby={id}
+      >
+        {children}
+      </span>
       <AnimatePresence mode="wait">
         {open ? (
-          <span className={cn("pointer-events-none absolute z-50", wrapperClasses[side])}>
+          <span
+            className={cn(
+              "pointer-events-none absolute z-50",
+              wrapperClasses[side],
+            )}
+          >
             <motion.span
               id={id}
               role="tooltip"
