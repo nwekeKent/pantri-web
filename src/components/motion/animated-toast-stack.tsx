@@ -2,14 +2,14 @@
 // beui.dev/components/motion/animated-toast-stack
 
 import {
-  AlertCircle,
-  Bell,
-  Check,
-  Info,
-  LoaderCircle,
-  X,
-  type LucideIcon,
-} from "lucide-react";
+  AlertCircleIcon,
+  BellIcon,
+  CancelCircleIcon,
+  CheckmarkCircle01Icon,
+  InformationCircleIcon,
+  Loading03Icon,
+} from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/ui/icon";
 import {
   AnimatePresence,
   motion,
@@ -105,13 +105,13 @@ const CONTENT_TRANSITION = {
   ease: EASE_OUT,
 } as const;
 
-const STATUS_ICON: Record<ToastStatus, LucideIcon> = {
-  neutral: Bell,
-  info: Info,
-  loading: LoaderCircle,
-  success: Check,
-  error: AlertCircle,
-};
+const STATUS_ICON_DEF = {
+  neutral: BellIcon,
+  info: InformationCircleIcon,
+  loading: Loading03Icon,
+  success: CheckmarkCircle01Icon,
+  error: AlertCircleIcon,
+} as const;
 
 const STATUS_CLASS: Record<ToastStatus, string> = {
   neutral: "text-muted-foreground bg-primary/[0.05]",
@@ -335,10 +335,9 @@ const ToastItem = memo(function ToastItem({
 }) {
   const reduce = useReducedMotion();
   const status = toast.status ?? "neutral";
-  const Icon = STATUS_ICON[status];
-  const iconNode = icons?.[status] ?? toast.icon ?? (
-    <Icon className="h-3.5 w-3.5" />
-  );
+  const iconDef = STATUS_ICON_DEF[status];
+  const customIcon = icons?.[status] ?? toast.icon;
+  const iconNode = customIcon ?? <Icon icon={iconDef} size={14} />;
   const canDismiss = toast.dismissible !== false && Boolean(onDismiss);
 
   return (
@@ -495,7 +494,7 @@ const ToastItem = memo(function ToastItem({
                   classNames?.close,
                 )}
               >
-                <X className="h-3.5 w-3.5" />
+                <Icon icon={CancelCircleIcon} size={14} />
               </button>
             ) : null}
           </div>

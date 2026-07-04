@@ -14,7 +14,7 @@ Households lose pantry visibility. Shopping lists scatter across texts, notes, a
 - react-hook-form + Zod (forms + validation)
 - React Router v6 (routing)
 - Framer Motion (animations, transitions)
-- @tabler/icons-react (icon system)
+- @hugeicons/react (icon system)
 - Bricolage Grotesk + Plus Jakarta Sans (via Google Fonts)
 
 **Backend**
