@@ -25,7 +25,7 @@ export const AppHeader = () => {
       className="fixed top-0 left-0 right-0 z-10 border-b border-border flex items-center justify-between h-15 py-3 px-[10%]"
       animate={{
         backgroundColor: isScrolled ? "var(--color-background)" : "transparent",
-        backdropFilter: isScrolled ? "blur(12px)" : "blur(0px)",
+        backdropFilter: isScrolled ? "blur(50px)" : "blur(0px)",
       }}
       transition={{ duration: 0.3, ease: "easeInOut" }}
     >
@@ -53,9 +53,9 @@ export const AppHeader = () => {
         </Button>
 
         <ThemeToggle
-          variant="rectangle"
+          variant="circle-blur"
           start="bottom-up"
-          className="rounded-lg border border-border bg-background p-2.5"
+          className="rounded-lg border border-border text-para hover:text-foreground bg-background p-2.5"
           iconClassName="h-5 w-5"
         />
       </div>

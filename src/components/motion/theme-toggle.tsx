@@ -1,11 +1,15 @@
 "use client";
 // beui.dev/components/motion/theme-toggle
 
-import { Moon, Sun } from "lucide-react";
+import {
+  Moon02Icon as MoonIcon,
+  Sun03Icon as SunIcon,
+} from "@hugeicons/core-free-icons";
 import { useTheme } from "next-themes";
 import { useReducedMotion } from "motion/react";
 import { useEffect, type ComponentPropsWithoutRef } from "react";
 import { ActionSwapIcon } from "@/components/motion/action-swap";
+import { Icon } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
 
 export type ThemeVariant = "rectangle" | "circle" | "circle-blur";
@@ -157,9 +161,9 @@ export function ThemeToggle({
         className={iconClassName}
       >
         {isDark ? (
-          <Sun className={iconClassName} />
+          <Icon icon={SunIcon} className={iconClassName} />
         ) : (
-          <Moon className={iconClassName} />
+          <Icon icon={MoonIcon} className={iconClassName} />
         )}
       </ActionSwapIcon>
     </button>

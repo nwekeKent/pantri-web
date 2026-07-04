@@ -4,8 +4,6 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@import "@fontsource/instrument-serif";
-
 @custom-variant dark (&:is(.dark *));
 
 :root {
@@ -70,8 +68,7 @@
 }
 
 @theme inline {
-    --font-heading: var(--font-serif);
-    --font-sans: "Geist Variable", sans-serif;
+    --font-heading: "Bricolage Grotesque", sans-serif;
     --font-body: var(--font-body);
 
     --color-chart-5: var(--chart-5);
@@ -117,8 +114,22 @@
         font-style: normal;
     }
 
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-family: var(--font-heading);
+        font-optical-sizing: auto;
+        font-style: normal;
+    }
+
     button {
         @apply cursor-pointer;
+        font-family: var(--font-heading);
+        font-optical-sizing: auto;
+        font-style: normal;
     }
 }
 

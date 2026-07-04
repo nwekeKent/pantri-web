@@ -7,7 +7,7 @@ export const AppLayout = () => {
   const { pathname } = useLocation();
 
   return (
-    <div className="flex flex-col h-screen">
+    <div className="flex flex-col min-h-dvh">
       <AppHeader />
       <main className="flex-1 pt-20 px-[10%] pb-24 overflow-y-scroll">
         <motion.div

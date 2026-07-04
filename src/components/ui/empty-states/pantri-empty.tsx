@@ -9,10 +9,10 @@ interface PantriEmptyProps {
 
 export function PantriEmpty({ onAddItem }: PantriEmptyProps) {
   return (
-    <div className="flex flex-col items-center gap-6 text-card text-center">
+    <div className="flex flex-col h-full items-center justify-center gap-8 text-center">
       {/* SVG illustration */}
 
-      <PantriEmptySvg className="w-auto h-20 text-para" />
+      <PantriEmptySvg className="w-auto h-20 text-para/30 dark:text-card" />
 
       {/* Heading */}
       <div className="flex flex-col items-center gap-2">
@@ -26,14 +26,11 @@ export function PantriEmpty({ onAddItem }: PantriEmptyProps) {
       </div>
 
       {/* CTA */}
-      <div className="flex flex-col items-center gap-2">
-        <Button onClick={onAddItem}>
+      <div className="flex flex-col items-center">
+        <Button size="lg" onClick={onAddItem}>
           <Icon icon={Add01Icon} data-icon="inline-start" />
           Add first item
         </Button>
-        <span className="text-xs text-muted-foreground">
-          Takes less than 30 seconds
-        </span>
       </div>
 
       {/* Tips */}
