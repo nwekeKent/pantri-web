@@ -2,6 +2,7 @@ import { Outlet, useLocation } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { AppHeader } from "@/components/layouts/app/app-header";
 import { AppNav } from "@/components/layouts/app/app-nav";
+import { SheetManager } from "@/components/layouts/sheet-manager";
 
 export const AppLayout = () => {
   const { pathname } = useLocation();
@@ -21,6 +22,7 @@ export const AppLayout = () => {
         </motion.div>
       </main>
       <AppNav />
+      <SheetManager />
     </div>
   );
 };
