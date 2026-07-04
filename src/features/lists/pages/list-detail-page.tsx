@@ -35,7 +35,7 @@ export function ListDetailPage({ listId }: { listId: string }) {
     setItems((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const grouped = groupItems(items, "category");
+  const grouped = groupItems(items);
 
   return (
     <div className="flex flex-col gap-5 pb-32">

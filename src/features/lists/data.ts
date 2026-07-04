@@ -161,7 +161,6 @@ export function getListDetail(listId: string): ShoppingList | undefined {
 
 export function groupItems(
   items: ListItem[],
-  _groupBy: "category" | "aisle",
 ): [string, ListItem[]][] {
   const groups = new Map<string, ListItem[]>();
 
