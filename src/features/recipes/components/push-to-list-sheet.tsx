@@ -50,7 +50,7 @@ export function PushToListSheet({
       open={open}
       onOpenChange={handleClose}
       title="Push to list"
-      snapPoints={[0.92]}
+      snapPoints={["auto", 0.92]}
     >
       <div className="flex flex-col gap-6">
         {/* Step dots */}

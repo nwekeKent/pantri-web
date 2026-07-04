@@ -35,7 +35,7 @@ export interface BottomSheetProps {
 export function BottomSheet({
   open,
   onOpenChange,
-  snapPoints = [0.5, 0.92],
+  snapPoints = ["auto", 0.92],
   defaultSnap = 0,
   title,
   description,
