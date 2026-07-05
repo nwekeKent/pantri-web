@@ -63,7 +63,7 @@ categories
   id: string (primary key)
   householdId: string (ref households.id)
   name: string
-  icon: string (tabler icon name)
+  emoji: string (emoji character, e.g. "🥛")
   color: string (hex, e.g. "#1D9E75")
   isDefault: boolean
   order: number (for sorting)
@@ -72,11 +72,12 @@ pantryItems
   id: string (primary key)
   householdId: string (ref households.id)
   name: string
+  emoji: string (per-item emoji, e.g. "🧀")
   categoryId: string (ref categories.id)
-  qtyType: "count" | "amount"
   amount: number (current stock)
-  unit: string | null (if amount: "mL", "g", "kg", "oz", "lb", "tbsp", "tsp")
+  unit: string | null (null → count, set → amount; "mL", "g", "kg", "oz", "lb", "tbsp", "tsp")
   threshold: number (minimum quantity before auto-adding to restock list)
+  autoRestock: boolean (default true — gates auto-add to restock list when low)
   expiryDate: number | null (timestamp)
   addedAt: number (timestamp)
   addedBy: string (userId)
@@ -85,10 +86,10 @@ shoppingLists
   id: string (primary key)
   householdId: string (ref households.id)
   name: string
-  type: "monthly" | "custom"
+  type: "restock" | "custom"
   groupBy: "category" | "aisle"
   createdAt: number (timestamp)
-  archivedAt: number | null (null if active)
+  archivedAt: number | null (null if active — only set on custom lists; restock list never archives)
 
 listItems
   id: string (primary key)
@@ -98,8 +99,9 @@ listItems
   amount: number | null
   unit: string | null
   ticked: boolean
-  autoAdded: boolean (true if from low-stock, false if manual or from recipe)
-  pantryItemId: string | null (ref pantryItems.id, links to pantry for stock sync)
+  tickedAt: number | null (timestamp when ticked — drives tick-to-bottom sort + re-low untick)
+  origin: "auto" | "recipe" | "manual" (auto = from low-stock, recipe = pushed from recipe, manual = user-added)
+  pantryItemId: string | null (ref pantryItems.id, links to pantry for stock sync + auto-remove)
   recipeId: string | null (links to source recipe)
 
 recipes
@@ -136,7 +138,7 @@ recipeIngredients
 1. User lands on `/` (redirect to `/login` if not authed)
 2. Taps "Continue with Google" → OAuth
 3. Convex Auth checks if user exists
-4. If new: create user record + auto-create household + default categories + owner membership
+4. If new: create user record + auto-create household + default categories + owner membership + restock list (always exists, never archives)
 5. Redirect to `/pantry` (onboarded)
 
 ### Join Household (invite link)
@@ -189,23 +191,25 @@ UI hides controls for lower roles, but backend enforces all mutations.
 - Includes derived fields: daysUntilExpiry, isExpired, isLowStock
 
 **Mutation: addPantryItem(item)**
-- Input: name, categoryId, qtyType, amount, unit, threshold, expiryDate
+- Input: name, categoryId, emoji, amount, unit, threshold, autoRestock, expiryDate
 - Creates pantry item record
-- If amount ≤ threshold, auto-add to monthly restock list
+- If `autoRestock === true` and `amount <= threshold`, auto-add to restock list (see "Restock list semantics" in `docs/plans/schema-review.md`)
 - Role-check: editor+
 
 **Mutation: editPantryItem(id, updates)**
-- Updates item fields
-- Recomputes low-stock status
+- Updates item fields (including `autoRestock` toggle)
+- Recomputes low-stock status — if stock crossed threshold in either direction, syncs the restock list (auto-add when newly low, auto-remove when recovered, only for unticked auto-added rows)
 - Role-check: editor+
 
 **Mutation: deletePantryItem(id)**
-- Removes item and associated list items
+- Removes item and associated list items (auto-added rows in the restock list)
 - Role-check: editor+
 
 **Mutation: updateStock(id, newAmount)**
 - Quick +/- stock update
-- If newAmount ≤ threshold and not already in list, auto-add to restock
+- Auto-syncs the restock list per the rules in `schema-review.md` § Restock list semantics:
+  - If newly low (`autoRestock && newAmount <= threshold && not already in restock list unticked`) → auto-add
+  - If recovered (`origin: "auto" && unticked && newAmount >= threshold`) → auto-remove
 - Role-check: editor+
 
 **Mutation: addMultiplePantryItems(items)**
@@ -223,13 +227,13 @@ UI hides controls for lower roles, but backend enforces all mutations.
 
 **`/pantry/add`** (modal)
 - Multi-item form (useFieldArray)
-- Each item: name, category dropdown, qty type toggle, stock input, threshold input, expiry date picker
+- Each item: name, emoji, category dropdown, stock input, unit input (optional), threshold input, "Auto-add to restock list when low" toggle (default on), expiry date picker
 - "+ Add another item" button to append empty form
 - "Cancel" and "Save all items" buttons
 
 **`/pantry/:id/edit`** (modal)
 - Pre-filled form (single item)
-- All fields editable
+- All fields editable (including the autoRestock toggle)
 - Delete button at bottom
 - "Cancel" and "Save" buttons
 
@@ -248,12 +252,13 @@ UI hides controls for lower roles, but backend enforces all mutations.
 ### Data Operations
 
 **Query: getShoppingLists(householdId)**
-- Returns monthly list (always exists) + all custom lists, sorted by active/archived
+- Returns restock list (always exists, always active) + all custom lists, sorted by active/archived
 - Includes item counts, progress % (ticked/total)
 
 **Query: getListDetail(listId)**
 - Returns list + all items, grouped by category or aisle per `groupBy` setting
 - Includes item origin tags (auto/recipe/manual)
+- Sorts unticked items first (addedAt desc), ticked items second (tickedAt desc) — see "Restock list semantics" in `docs/plans/schema-review.md`
 
 **Mutation: createCustomList(name, groupBy)**
 - Creates new list of type "custom"
@@ -261,39 +266,45 @@ UI hides controls for lower roles, but backend enforces all mutations.
 
 **Mutation: addListItem(listId, item)**
 - Input: name, categoryId?, amount?, unit?, pantryItemId? (if from pantry)
-- Creates list item
+- Creates list item (origin: "manual")
 - Role-check: editor+
 
 **Mutation: addListItemsFromRecipe(listId, recipeId, servingMultiplier)**
 - Fetches recipe ingredients, scales by multiplier, merges into list (if ingredient name exists, sum amounts)
-- Tags each item with recipeId
+- Tags each item with recipeId and origin: "recipe"
 - Role-check: editor+
 
 **Mutation: toggleListItem(itemId, ticked)**
-- Marks item as ticked/unticked
-- If ticked and pantryItemId exists and user setting allows auto-update pantry: decrement pantry stock
-- Role-check: viewer+
+- Tick → `ticked: true`, `tickedAt: <now>` — item slides to bottom (line-through + check + 60% opacity)
+- Untick → `ticked: false`, `tickedAt: null` — item returns to top
+- If ticked, `pantryItemId` is set, and the household preference "Auto-update pantry on tick" is on: increment pantry stock by the suggested restock qty
+- If the item goes low again after being ticked (re-low), the existing ticked row is un-ticked and bumped to top — no duplicate row inserted
+- Role-check: viewer+ (viewers can tick)
 
 **Mutation: deleteListItem(itemId)**
 - Role-check: editor+
 
 **Mutation: archiveList(listId)**
 - Sets archivedAt timestamp
+- **Custom lists only** — the restock list cannot be archived
 - Role-check: editor+
 
 **Mutation: unarchiveList(listId)**
 - Clears archivedAt
+- Custom lists only
 - Role-check: editor+
 
-**Cron: resetMonthlyList (runs monthly, e.g. 1st of month)**
-- Archives current monthly list if exists
-- Creates new monthly list
-- Finds all pantry items with stock ≤ threshold and adds to new monthly list
+**Mutation: clearTickedItems(listId)**
+- Deletes all rows where `ticked === true`
+- Works on both restock and custom lists — quick cleanup without archiving
+- Role-check: editor+
+
+**No cron** — the restock list is self-maintaining via the auto-add / auto-remove rules wired into `updateStock` and `editPantryItem` (see `schema-review.md` § Restock list semantics). The list lives forever, never archives, reflects current pantry state in real time.
 
 ### Routes
 
 **`/lists`** (root tab)
-- Monthly list card pinned at top (always visible)
+- Restock list card pinned at top (always visible, always active)
 - Custom lists below (active first, archived collapsed)
 - Each list card shows: name, item count, progress bar, grouped-by indicator
 - "New list" button (top right)
@@ -302,10 +313,12 @@ UI hides controls for lower roles, but backend enforces all mutations.
 **`/lists/:id`** (detail screen, stack)
 - List name + groupBy setting (top)
 - Items grouped by category or aisle
+- Unticked items first (addedAt desc), ticked items second (tickedAt desc) with line-through + check + 60% opacity
 - Each item: checkbox, name, amount/unit, origin tag (auto/recipe/manual)
 - Item count + progress bar
 - Inline "add item" input at bottom
-- Three-dot menu: rename, change groupBy, archive/unarchive, delete
+- Three-dot menu (custom lists): rename, change groupBy, archive/unarchive, clear ticked, delete
+- Three-dot menu (restock list): rename, change groupBy, clear ticked — no archive/delete (always lives)
 - Back arrow nav
 
 **New List Modal**
@@ -427,11 +440,11 @@ UI hides controls for lower roles, but backend enforces all mutations.
 - Returns invite URL
 - Role-check: owner
 
-**Mutation: addCategory(householdId, name, icon, color)**
+**Mutation: addCategory(householdId, name, emoji, color)**
 - Creates category record
 - Role-check: owner
 
-**Mutation: editCategory(categoryId, name, icon, color)**
+**Mutation: editCategory(categoryId, name, emoji, color)**
 - Updates category
 - Role-check: owner
 
@@ -452,7 +465,9 @@ UI hides controls for lower roles, but backend enforces all mutations.
 **`/settings`** (root tab)
 - Profile section: avatar, name, email, "Edit profile" link
 - Household section: household name, member count, "Manage household" link
-- Preferences: toggles for notifications, auto-update pantry on tick, etc.
+- Preferences (household-level):
+  - "Auto-update pantry on tick" toggle (default off) — when on, ticking a list item with a linked `pantryItemId` increments pantry stock by the suggested restock qty
+  - Notifications toggle (post-MVP)
 - Danger zone: "Leave household" button
 - Top bar: Settings, clean header
 
@@ -471,13 +486,13 @@ UI hides controls for lower roles, but backend enforces all mutations.
 
 **`/settings/categories`** (stack screen)
 - Category list (drag to reorder)
-- Each category: icon, name, color swatch, edit/delete buttons (owner only)
+- Each category: emoji, name, color swatch, edit/delete buttons (owner only)
 - "+ Add category" button (owner only)
 - Back arrow nav
 
 **Add/Edit Category Modal**
 - Name input
-- Icon picker (dropdown of tabler icons)
+- Emoji picker (curated grid, searchable — see `docs/plans/schema-review.md` § [DECISION 1])
 - Color picker (9-color palette)
 - "Cancel" and "Save" buttons
 
@@ -488,7 +503,7 @@ UI hides controls for lower roles, but backend enforces all mutations.
 - `HouseholdProfile` — info + members list + invite generator
 - `MemberRow` — member name + role dropdown (owner only) + remove
 - `CategoryList` — drag-reorder list with actions
-- `CategoryForm` — name, icon, color pickers
+- `CategoryForm` — name, emoji, color pickers
 
 ---
 
@@ -522,9 +537,9 @@ UI hides controls for lower roles, but backend enforces all mutations.
 1. Initialize Vite + React + TypeScript + Tailwind
 2. Set up project structure (components, hooks, pages, utils, types)
 3. Install and configure dependencies:
-   - react-router-v6, react-hook-form, zod
-   - @tabler/icons-react, framer-motion
-   - Convex SDK
+   - react-hook-form, zod, @hookform/resolvers
+   - @hugeicons/react, motion
+   - convex, @convex-dev/auth
 4. Set up Convex project (`npx convex dev`)
 5. Configure Google OAuth in Convex Auth
 6. Create root layout with auth check + tab navigation skeleton
@@ -552,11 +567,11 @@ UI hides controls for lower roles, but backend enforces all mutations.
 
 ### Stage 3 — Lists Module
 24. Define Convex schema: shoppingLists, listItems
-25. Implement Convex mutations: createCustomList, addListItem, toggleListItem, archiveList, etc.
-26. Implement cron: resetMonthlyList (auto-create new list on 1st of month)
-27. Build `/lists` root screen (monthly list card + custom list grid)
+25. Implement Convex mutations: createCustomList, addListItem, toggleListItem, archiveList (custom only), clearTickedItems
+26. No cron — the restock list self-maintains via pantry mutations (see `docs/plans/schema-review.md` § Restock list semantics)
+27. Build `/lists` root screen (restock list card + custom list grid)
 28. Build `ListCard` component (summary with progress bar)
-29. Build `/lists/:id` detail screen (grouped items, tick-off, inline add)
+29. Build `/lists/:id` detail screen (grouped items, tick-to-bottom sort, inline add)
 30. Implement grouping: by category or by aisle (UI dropdown to change)
 31. Build "new list" modal
 32. Polish: tick animations, progress bar animations, empty state
@@ -618,10 +633,13 @@ React Hook Form + Zod for all forms:
 ```typescript
 const schema = z.object({
   name: z.string().min(1, 'Item name required'),
+  emoji: z.string().optional(),
   categoryId: z.string(),
-  qtyType: z.enum(['count', 'amount']),
-  amount: z.number().positive(),
-  unit: z.string().optional(),
+  amount: z.number().min(0),
+  unit: z.string().nullable().optional(), // null → count, set → amount
+  threshold: z.number().min(0),
+  autoRestock: z.boolean().default(true),
+  expiryDate: z.string().nullable().optional(),
 })
 
 const { register, handleSubmit, watch } = useForm({
@@ -676,9 +694,10 @@ export const editPantryItem = mutation({
 })
 ```
 
-### Auto Low-Stock
+### Auto Low-Stock → Restock List
 
-When stock is updated, check if it now ≤ threshold and add to monthly list:
+When stock is updated, sync the restock list per the rules in
+`docs/plans/schema-review.md` § Restock list semantics:
 
 ```typescript
 export const updateStock = mutation({
@@ -688,36 +707,52 @@ export const updateStock = mutation({
     
     // Update stock
     await ctx.db.patch(args.id, { amount: newAmount })
+
+    // Find the household's active restock list
+    const restockList = await ctx.db
+      .query('shoppingLists')
+      .filter(q => q.and(
+        q.eq(q.field('householdId'), item.householdId),
+        q.eq(q.field('type'), 'restock'),
+        q.eq(q.field('archivedAt'), null)
+      ))
+      .first()
     
-    // Check if low stock
-    if (newAmount <= item.threshold) {
-      const monthlyList = await ctx.db
-        .query('shoppingLists')
-        .filter(q => q.and(
-          q.eq(q.field('householdId'), item.householdId),
-          q.eq(q.field('type'), 'monthly'),
-          q.eq(q.field('archivedAt'), null)
-        ))
-        .first()
-      
-      // If not already in list, add it
-      const exists = await ctx.db
-        .query('listItems')
-        .filter(q => q.eq(q.field('pantryItemId'), item.id))
-        .first()
-      
-      if (!exists) {
-        await ctx.db.insert('listItems', {
-          listId: monthlyList._id,
-          name: item.name,
-          categoryId: item.categoryId,
-          amount: item.threshold - newAmount, // suggest buying to threshold
-          unit: item.unit,
-          ticked: false,
-          autoAdded: true,
-          pantryItemId: item.id,
-        })
-      }
+    // Find any existing unticked auto-added row for this pantry item
+    const existing = await ctx.db
+      .query('listItems')
+      .filter(q => q.and(
+        q.eq(q.field('listId'), restockList._id),
+        q.eq(q.field('pantryItemId'), item.id),
+        q.eq(q.field('origin'), 'auto'),
+      ))
+      .first()
+
+    // Auto-add when newly low (and autoRestock enabled, and not already on the list unticked)
+    if (item.autoRestock && newAmount <= item.threshold && !existing) {
+      await ctx.db.insert('listItems', {
+        listId: restockList._id,
+        name: item.name,
+        categoryId: item.categoryId,
+        amount: item.threshold - newAmount + 1, // buy enough to clear threshold + 1 unit buffer
+        unit: item.unit,
+        ticked: false,
+        tickedAt: null,
+        origin: 'auto',
+        pantryItemId: item.id,
+        recipeId: null,
+        addedAt: Date.now(),
+      })
+    }
+
+    // Auto-remove when recovered (only the unticked auto-added row — ticked rows are historical)
+    if (existing && existing.ticked === false && newAmount >= item.threshold) {
+      await ctx.db.delete(existing._id)
+    }
+
+    // Re-low after tick: un-tick the existing ticked row and bump to top (no duplicate)
+    if (item.autoRestock && newAmount <= item.threshold && existing && existing.ticked === true) {
+      await ctx.db.patch(existing._id, { ticked: false, tickedAt: null })
     }
   }
 })
@@ -762,9 +797,11 @@ export const addListItemsFromRecipe = mutation({
           amount: scaledAmount,
           unit: ingredient.unit,
           ticked: false,
-          autoAdded: false,
+          tickedAt: null,
+          origin: 'recipe',
           recipeId: args.recipeId,
           pantryItemId: null,
+          addedAt: Date.now(),
         })
       }
     }
@@ -779,15 +816,15 @@ export const addListItemsFromRecipe = mutation({
 On household creation, auto-insert:
 
 ```
-Grains (icon: ti-grain, color: #D2B48C)
-Proteins (icon: ti-meat, color: #C85432)
-Dairy (icon: ti-milk, color: #E8F4F8)
-Produce (icon: ti-leaf, color: #7CB342)
-Condiments (icon: ti-bottle, color: #8D6E63)
-Snacks (icon: ti-cookie, color: #FFB74D)
-Beverages (icon: ti-glass-full, color: #42A5F5)
-Cleaning (icon: ti-soap, color: #90CAF9)
-Personal Care (icon: ti-bath, color: #CE93D8)
+Grains (emoji: 🌾, color: #D2B48C)
+Proteins (emoji: 🥩, color: #C85432)
+Dairy (emoji: 🥛, color: #E8F4F8)
+Produce (emoji: 🥬, color: #7CB342)
+Condiments (emoji: 🍶, color: #8D6E63)
+Snacks (emoji: 🍪, color: #FFB74D)
+Beverages (emoji: ☕, color: #42A5F5)
+Cleaning (emoji: 🧼, color: #90CAF9)
+Personal Care (emoji: 🧴, color: #CE93D8)
 ```
 
 ---
