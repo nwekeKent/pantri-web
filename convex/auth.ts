@@ -17,14 +17,14 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
 // ── Default categories seeded on household creation ──
 // Matches pantri-web-plan.md § Default Categories (emoji variant).
 const DEFAULT_CATEGORIES = [
-  { name: "Grains", emoji: "🌾", color: "#D2B48C" },
+  { name: "Produce", emoji: "🥬", color: "#7CB342" },
   { name: "Proteins", emoji: "🥩", color: "#C85432" },
   { name: "Dairy", emoji: "🥛", color: "#E8F4F8" },
-  { name: "Produce", emoji: "🥬", color: "#7CB342" },
-  { name: "Condiments", emoji: "🍶", color: "#8D6E63" },
+  { name: "Grains", emoji: "🌾", color: "#D2B48C" },
   { name: "Snacks", emoji: "🍪", color: "#FFB74D" },
+  { name: "Condiments", emoji: "🍶", color: "#8D6E63" },
   { name: "Beverages", emoji: "☕", color: "#42A5F5" },
-  { name: "Cleaning", emoji: "🧼", color: "#90CAF9" },
+  { name: "Toiletries", emoji: "🧼", color: "#90CAF9" },
   { name: "Personal Care", emoji: "🧴", color: "#CE93D8" },
 ];
 
