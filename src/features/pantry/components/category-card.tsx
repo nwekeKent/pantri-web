@@ -96,7 +96,7 @@ export function CategoryCard({ category, index }: CategoryCardProps) {
               key={item.id}
               className="inline-flex items-center gap-1 rounded-lg bg-background/60 px-2 py-1 text-xs text-foreground"
             >
-              {item.emoji} {item.name}{" "}
+              {item.name}{" "}
               <span className="text-para">
                 {item.amount}
                 {item.unit ? ` ${item.unit}` : ""}

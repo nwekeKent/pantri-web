@@ -24,7 +24,7 @@ export function ListsPage() {
   const [showArchived, setShowArchived] = useState(false);
   const { open } = useSheetStore();
 
-  const monthlyList = lists.find((l) => l.type === "monthly");
+  const restockList = lists.find((l) => l.type === "restock");
   const activeCustom = lists.filter(
     (l) => l.type === "custom" && !l.archivedAt,
   );
@@ -45,15 +45,15 @@ export function ListsPage() {
         </Button>
       </motion.div>
 
-      {monthlyList && (
+      {restockList && (
         <div className="flex flex-col gap-2">
           <h2 className="text-sm font-medium text-foreground">
-            Monthly restock
+            Restock list
           </h2>
           <ListCard
-            list={monthlyList}
+            list={restockList}
             index={0}
-            originBreakdown={getOriginBreakdown(monthlyList.id)}
+            originBreakdown={getOriginBreakdown(restockList.id)}
           />
         </div>
       )}
@@ -101,9 +101,9 @@ export function ListsPage() {
       )}
 
       {/* Empty state */}
-      {!monthlyList && activeCustom.length === 0 && archived.length === 0 && (
+      {!restockList && activeCustom.length === 0 && archived.length === 0 && (
         <ListsEmpty
-          onMonthlyRestock={() => open("new-list")}
+          onRestockList={() => open("new-list")}
           onCustomList={() => open("new-list")}
         />
       )}

@@ -37,9 +37,9 @@ function makeItem(
 
 export const mockLists: ShoppingList[] = [
   {
-    id: "monthly-1",
-    name: "Monthly restock",
-    type: "monthly",
+    id: "restock-1",
+    name: "Restock",
+    type: "restock",
     groupBy: "category",
     createdAt: "2025-01-01",
     archivedAt: null,

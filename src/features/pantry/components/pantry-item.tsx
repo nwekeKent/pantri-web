@@ -72,11 +72,6 @@ export function PantryItem({ item, onUpdateStock }: PantryItemProps) {
       )}
     >
       <div className="flex items-center gap-3">
-        {/* Emoji */}
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-background text-2xl">
-          {item.emoji}
-        </div>
-
         {/* Info */}
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">

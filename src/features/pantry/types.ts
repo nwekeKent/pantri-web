@@ -5,7 +5,6 @@ export interface PantryItem {
   unit: string | null;
   threshold: number;
   expiryDate: string | null;
-  emoji: string;
 }
 
 export interface PantryCategory {

@@ -1,4 +1,4 @@
-export type ListType = "monthly" | "custom";
+export type ListType = "restock" | "custom";
 export type GroupBy = "category" | "aisle";
 export type ListOrigin = "auto" | "recipe" | "manual";
 

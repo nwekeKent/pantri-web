@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
+import { Icon } from "@/components/ui/icon";
+import { ShoppingCartCheck01Icon } from "@hugeicons/core-free-icons";
 import { ListProgressBar } from "./list-progress-bar";
 import type { ListSummary, ListOrigin } from "../types";
 
@@ -22,16 +24,8 @@ const ORIGIN_STYLES: Record<ListOrigin, string> = {
   manual: "bg-muted/50 text-para border-border",
 };
 
-const LIST_EMOJI: Record<string, string> = {
-  "monthly-1": "🔄",
-  "custom-1": "🔥",
-  "custom-2": "🦃",
-  "custom-3": "🏖️",
-};
-
 export function ListCard({ list, index, originBreakdown }: ListCardProps) {
-  const isMonthly = list.type === "monthly";
-  const emoji = LIST_EMOJI[list.id] ?? "📋";
+  const isRestock = list.type === "restock";
 
   return (
     <motion.div
@@ -45,7 +39,7 @@ export function ListCard({ list, index, originBreakdown }: ListCardProps) {
         className={cn(
           "group block rounded-2xl border bg-card p-4",
           "transition-all duration-200 active:scale-[0.98]",
-          isMonthly
+          isRestock
             ? "border-primary/20 hover:border-primary/40 hover:shadow-lg"
             : "border-border hover:border-primary/30 hover:shadow-lg",
         )}
@@ -56,10 +50,10 @@ export function ListCard({ list, index, originBreakdown }: ListCardProps) {
             <div
               className={cn(
                 "flex h-10 w-10 items-center justify-center rounded-xl text-lg",
-                isMonthly && "bg-primary/10",
+                isRestock && "bg-primary/10",
               )}
             >
-              {emoji}
+              <Icon icon={ShoppingCartCheck01Icon} size={20} />
             </div>
             <div>
               <h3 className="font-semibold text-foreground">{list.name}</h3>

@@ -39,7 +39,7 @@ export type AddMultiplePantryItemsFormValues = z.infer<
 
 // ── Shopping Lists ──
 
-export const listTypeSchema = z.enum(["monthly", "custom"]);
+export const listTypeSchema = z.enum(["restock", "custom"]);
 export const groupBySchema = z.enum(["category", "aisle"]);
 export const listOriginSchema = z.enum(["auto", "recipe", "manual"]);
 

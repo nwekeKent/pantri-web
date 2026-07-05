@@ -4,12 +4,12 @@ import { Calendar01Icon, Add01Icon } from "@hugeicons/core-free-icons";
 import { ListsEmptySvg } from "@/components/ui/empty-states/icons/lists-empty-svg";
 
 interface ListsEmptyProps {
-  onMonthlyRestock?: () => void;
+  onRestockList?: () => void;
   onCustomList?: () => void;
 }
 
 export function ListsEmpty({
-  onMonthlyRestock,
+  onRestockList,
   onCustomList,
 }: ListsEmptyProps) {
   return (
@@ -19,16 +19,16 @@ export function ListsEmpty({
       <div className="flex flex-col items-center gap-2">
         <h2 className="text-lg font-semibold text-foreground">No lists yet</h2>
         <p className="max-w-xs text-sm text-para leading-relaxed">
-          Create a shopping list for your monthly restock, a one-off trip, or
-          anything else you need to pick up.
+          Create a shopping list for your restock, a one-off trip, or anything
+          else you need to pick up.
         </p>
       </div>
 
       {/* CTAs */}
       <div className="flex flex-col items-center gap-2">
-        <Button onClick={onMonthlyRestock}>
+        <Button onClick={onRestockList}>
           <Icon icon={Calendar01Icon} data-icon="inline-start" />
-          Monthly restock
+          Restock list
         </Button>
         <Button variant="outline" onClick={onCustomList}>
           <Icon icon={Add01Icon} data-icon="inline-start" />
@@ -38,7 +38,7 @@ export function ListsEmpty({
 
       {/* Helper text */}
       <span className="max-w-xs text-xs text-para">
-        Low stock items from your pantry will auto-fill the monthly list
+        Low stock items from your pantry will auto-fill your restock list
       </span>
     </div>
   );
