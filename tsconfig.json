@@ -8,6 +8,7 @@
     "baseUrl": ".",
     "ignoreDeprecations": "6.0",
     "paths": {
+      "@/convex/*": ["./convex/*"],
       "@/*": ["./src/*"],
     },
   },

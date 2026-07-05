@@ -17,8 +17,10 @@ export default defineConfig({
     tailwindcss(),
   ],
   resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "./src"),
-    },
+    alias: [
+      // More specific first — vite matches longest prefix.
+      { find: "@/convex", replacement: path.resolve(__dirname, "./convex") },
+      { find: "@", replacement: path.resolve(__dirname, "./src") },
+    ],
   },
 });

@@ -147,15 +147,22 @@ The cross-cutting decisions above inform these recommendations.
 - **Recommendation:**
   ```ts
   users: defineTable({
-    name: v.string(),                   // renamed from displayName; matches the form field
-    avatarUrl: v.optional(v.string()),  // null/undefined → initials fallback
-    // `tokenIdentifier` and Convex Auth fields are managed by Convex Auth
-    // itself — don't define them here. The `users` table is created by us
-    // and linked by `userIdentity.tokenIdentifier` via a `by_token` index.
-  }).index("by_token", ["tokenIdentifier"])
+    name: v.optional(v.string()),
+    image: v.optional(v.string()),
+    email: v.optional(v.string()),
+    emailVerificationTime: v.optional(v.number()),
+    phone: v.optional(v.string()),
+    phoneVerificationTime: v.optional(v.number()),
+    isAnonymous: v.optional(v.boolean()),
+  })
+    .index("email", ["email"])
+    .index("phone", ["phone"])
   ```
-- **Open:** [DECISION 9] `displayName` vs `name`? My vote: `name` — matches
-  the form input label, matches `households.name`, consistent convention.
+  The `users` table must include all `authTables` fields to satisfy Convex
+  Auth. Application code looks up users via `getAuthUserId(ctx)` (returns
+  `_id`), so `tokenIdentifier` is no longer needed. The `name` field is
+  optional per Convex Auth but always populated by the Anonymous provider
+  profile callback (`"Anonymous"`).
 
 ### `households`
 
@@ -523,10 +530,18 @@ decisions above. Compact reference.
 // convex/schema.ts
 
 export default defineSchema({
+  ...authTables,
   users: defineTable({
-    name: v.string(),
-    avatarUrl: v.optional(v.string()),
-  }).index("by_token", ["tokenIdentifier"]),
+    name: v.optional(v.string()),
+    image: v.optional(v.string()),
+    email: v.optional(v.string()),
+    emailVerificationTime: v.optional(v.number()),
+    phone: v.optional(v.string()),
+    phoneVerificationTime: v.optional(v.number()),
+    isAnonymous: v.optional(v.boolean()),
+  })
+    .index("email", ["email"])
+    .index("phone", ["phone"]),
 
   households: defineTable({
     name: v.string(),

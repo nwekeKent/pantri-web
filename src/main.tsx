@@ -1,9 +1,12 @@
 import { StrictMode } from "react";
 import ReactDOM from "react-dom/client";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
+import { ConvexProvider } from "convex/react";
+import { ConvexAuthProvider } from "@convex-dev/auth/react";
 
 import "./index.css";
 import { Toaster } from "./lib/toast";
+import { convex } from "./convex";
 
 // Import the generated route tree
 import { routeTree } from "./routeTree.gen";
@@ -24,8 +27,12 @@ if (!rootElement.innerHTML) {
   const root = ReactDOM.createRoot(rootElement);
   root.render(
     <StrictMode>
-      <RouterProvider router={router} />
-      <Toaster />
+      <ConvexProvider client={convex}>
+        <ConvexAuthProvider client={convex}>
+          <RouterProvider router={router} />
+          <Toaster />
+        </ConvexAuthProvider>
+      </ConvexProvider>
     </StrictMode>,
   );
 }

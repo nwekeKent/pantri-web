@@ -434,7 +434,7 @@ convex/
 
 **Rules**
 - Every mutation validates the caller's household membership and role before executing
-- A shared `require-role` helper is called at the top of every write mutation
+- A shared `requireRole` helper is called at the top of every write mutation
 - Queries are scoped to the caller's household — no query returns cross-household data
 - The schema is the single source of truth — types flow from `convex/_generated/` into the app
 
