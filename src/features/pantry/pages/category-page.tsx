@@ -8,8 +8,10 @@ import {
   Add01Icon,
   MoreVerticalIcon,
 } from "@hugeicons/core-free-icons";
+import { useSheetStore } from "@/store";
 import { pantryCategories } from "../data";
 import { PantryItem } from "../components/pantry-item";
+import { PantryItemExpanded } from "../forms/pantry-item-expanded";
 import type { PantryItem as PantryItemType } from "../types";
 
 type FilterTab = "all" | "low" | "expiring" | "in-stock";
@@ -40,6 +42,8 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
     const category = pantryCategories.find((c) => c.id === categoryId);
     return category?.items ?? [];
   });
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const { open } = useSheetStore();
 
   const category = pantryCategories.find((c) => c.id === categoryId);
   if (!category) return null;
@@ -153,13 +157,40 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
             <h3 className="text-xs font-medium uppercase tracking-wider text-para">
               Needs attention
             </h3>
-            {attentionItems.map((item) => (
-              <PantryItem
-                key={item.id}
-                item={item}
-                onUpdateStock={handleUpdateStock}
-              />
-            ))}
+            {attentionItems.map((item) =>
+              editingItemId === item.id ? (
+                <PantryItemExpanded
+                  key={item.id}
+                  item={item}
+                  categoryId={categoryId}
+                  onSave={(data) => {
+                    setItems((prev) =>
+                      prev.map((i) =>
+                        i.id === item.id
+                          ? {
+                              ...i,
+                              name: data.name,
+                              amount: data.amount,
+                              unit: data.unit ?? null,
+                              threshold: data.threshold,
+                              expiryDate: data.expiryDate ?? null,
+                            }
+                          : i,
+                      ),
+                    );
+                    setEditingItemId(null);
+                  }}
+                  onCancel={() => setEditingItemId(null)}
+                />
+              ) : (
+                <PantryItem
+                  key={item.id}
+                  item={item}
+                  onUpdateStock={handleUpdateStock}
+                  onEdit={setEditingItemId}
+                />
+              ),
+            )}
           </>
         )}
 
@@ -174,13 +205,40 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
             >
               In stock
             </h3>
-            {stockItems.map((item) => (
-              <PantryItem
-                key={item.id}
-                item={item}
-                onUpdateStock={handleUpdateStock}
-              />
-            ))}
+            {stockItems.map((item) =>
+              editingItemId === item.id ? (
+                <PantryItemExpanded
+                  key={item.id}
+                  item={item}
+                  categoryId={categoryId}
+                  onSave={(data) => {
+                    setItems((prev) =>
+                      prev.map((i) =>
+                        i.id === item.id
+                          ? {
+                              ...i,
+                              name: data.name,
+                              amount: data.amount,
+                              unit: data.unit ?? null,
+                              threshold: data.threshold,
+                              expiryDate: data.expiryDate ?? null,
+                            }
+                          : i,
+                      ),
+                    );
+                    setEditingItemId(null);
+                  }}
+                  onCancel={() => setEditingItemId(null)}
+                />
+              ) : (
+                <PantryItem
+                  key={item.id}
+                  item={item}
+                  onUpdateStock={handleUpdateStock}
+                  onEdit={setEditingItemId}
+                />
+              ),
+            )}
           </>
         )}
       </div>
@@ -189,6 +247,7 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
       <Button
         variant="outline"
         className="mx-auto w-full max-w-xs gap-2 rounded-full"
+        onClick={() => open("add-items", { categoryId })}
       >
         <Icon icon={Add01Icon} size={16} />
         Add {category.name.toLowerCase()} item

@@ -5,6 +5,10 @@ import {
   RecipeOptionsSheet,
   PushToListSheet,
 } from "@/features/recipes";
+import {
+  AddItemsSheet,
+  CategoryFilterSheet,
+} from "@/features/pantry";
 import type { GroupBy } from "@/features/lists";
 
 export function SheetManager() {
@@ -12,6 +16,23 @@ export function SheetManager() {
 
   return (
     <>
+      {/* Pantry */}
+      <AddItemsSheet
+        open={activeSheet === "add-items"}
+        onClose={close}
+        defaultCategoryId={sheetProps.categoryId as string | undefined}
+      />
+
+      <CategoryFilterSheet
+        open={activeSheet === "category-filter"}
+        onClose={close}
+        selected={(sheetProps.selected as string | null) ?? null}
+        onSelect={(categoryId) => {
+          // TODO: wire to pantry page filter state when backend is ready
+          console.log("Category filter set to", categoryId);
+        }}
+      />
+
       {/* Lists */}
       <NewListSheet
         open={activeSheet === "new-list"}

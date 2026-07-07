@@ -2,12 +2,15 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import { PencilEdit01Icon } from "@hugeicons/core-free-icons";
 import { StockBar } from "./stock-bar";
 import type { PantryItem as PantryItemType } from "../types";
 
 interface PantryItemProps {
   item: PantryItemType;
   onUpdateStock?: (id: string, newAmount: number) => void;
+  onEdit?: (id: string) => void;
 }
 
 function getItemStatus(item: PantryItemType): {
@@ -39,7 +42,7 @@ const STATUS_STYLES = {
   good: "",
 };
 
-export function PantryItem({ item, onUpdateStock }: PantryItemProps) {
+export function PantryItem({ item, onUpdateStock, onEdit }: PantryItemProps) {
   const [amount, setAmount] = useState(item.amount);
   const status = getItemStatus({ ...item, amount });
   const isLow = amount <= item.threshold;
@@ -125,6 +128,18 @@ export function PantryItem({ item, onUpdateStock }: PantryItemProps) {
             +
           </Button>
         </div>
+
+        {/* Edit */}
+        {onEdit && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="shrink-0 text-para hover:text-foreground"
+            onClick={() => onEdit(item.id)}
+          >
+            <Icon icon={PencilEdit01Icon} size={16} />
+          </Button>
+        )}
       </div>
 
       {/* Stock bar */}

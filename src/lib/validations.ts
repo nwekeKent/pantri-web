@@ -14,17 +14,14 @@ export type CategoryFormValues = z.infer<typeof categorySchema>;
 
 // ── Pantry Items ──
 
-export const qtyTypeSchema = z.enum(["count", "amount"]);
-
 export const pantryItemSchema = z.object({
   name: z.string().trim().min(1, "Item name is required"),
   categoryId: z.string().min(1, "Category is required"),
-  qtyType: qtyTypeSchema,
-  amount: z.coerce.number().min(0, "Amount must be 0 or more"),
+  amount: z.number().min(0, "Amount must be 0 or more"),
   unit: z.string().nullable().optional(),
-  threshold: z.coerce.number().min(0, "Threshold must be 0 or more"),
+  threshold: z.number().min(0, "Threshold must be 0 or more"),
+  autoRestock: z.boolean(),
   expiryDate: z.string().nullable().optional(),
-  emoji: z.string().optional(),
 });
 
 export type PantryItemFormValues = z.infer<typeof pantryItemSchema>;
