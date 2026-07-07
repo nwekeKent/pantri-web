@@ -17,16 +17,15 @@ function getItemStatus(item: PantryItemType): {
   label: string;
   variant: "low" | "expiring" | "good";
 } {
-  const now = new Date();
-  const threeDaysFromNow = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+  const now = Date.now();
+  const threeDaysFromNow = now + 3 * 24 * 60 * 60 * 1000;
 
-  if (item.expiryDate && new Date(item.expiryDate) <= threeDaysFromNow) {
-    const days = Math.ceil(
-      (new Date(item.expiryDate).getTime() - now.getTime()) /
-        (24 * 60 * 60 * 1000),
-    );
+  if (item.expiryDate && item.expiryDate <= threeDaysFromNow) {
+    const days = item.expiryDate
+      ? Math.ceil((item.expiryDate - now) / (24 * 60 * 60 * 1000))
+      : 0;
     return {
-      label: days <= 0 ? "Expired" : `Expiring`,
+      label: days <= 0 ? "Expired" : "Expiring",
       variant: "expiring",
     };
   }
@@ -52,14 +51,14 @@ export function PantryItem({ item, onUpdateStock, onEdit }: PantryItemProps) {
     if (amount > 0) {
       const newAmount = amount - 1;
       setAmount(newAmount);
-      onUpdateStock?.(item.id, newAmount);
+      onUpdateStock?.(item._id, newAmount);
     }
   };
 
   const handleIncrement = () => {
     const newAmount = amount + 1;
     setAmount(newAmount);
-    onUpdateStock?.(item.id, newAmount);
+    onUpdateStock?.(item._id, newAmount);
   };
 
   return (
@@ -135,7 +134,7 @@ export function PantryItem({ item, onUpdateStock, onEdit }: PantryItemProps) {
             variant="ghost"
             size="icon-sm"
             className="shrink-0 text-para hover:text-foreground"
-            onClick={() => onEdit(item.id)}
+            onClick={() => onEdit(item._id)}
           >
             <Icon icon={PencilEdit01Icon} size={16} />
           </Button>

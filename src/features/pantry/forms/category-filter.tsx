@@ -1,12 +1,13 @@
 import { cn } from "@/lib/utils";
 import { BottomSheet } from "@/components/motion/bottom-sheet";
-import { pantryCategories } from "../data";
+import { usePantryCategories } from "../hooks/use-pantry-categories";
 
 interface CategoryFilterSheetProps {
   open: boolean;
   onClose: () => void;
   selected: string | null;
   onSelect: (categoryId: string | null) => void;
+  householdId?: string;
 }
 
 export function CategoryFilterSheet({
@@ -14,7 +15,9 @@ export function CategoryFilterSheet({
   onClose,
   selected,
   onSelect,
+  householdId,
 }: CategoryFilterSheetProps) {
+  const categories = usePantryCategories(householdId) ?? [];
   return (
     <BottomSheet
       open={open}
@@ -44,16 +47,16 @@ export function CategoryFilterSheet({
 
         <div className="my-1 h-px bg-border" />
 
-        {pantryCategories.map((cat) => (
+        {categories.map((cat) => (
           <button
-            key={cat.id}
+            key={cat._id}
             onClick={() => {
-              onSelect(cat.id);
+              onSelect(cat._id);
               onClose();
             }}
             className={cn(
               "flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors hover:bg-muted",
-              selected === cat.id
+              selected === cat._id
                 ? "bg-primary/10 text-primary"
                 : "text-foreground",
             )}
@@ -65,9 +68,6 @@ export function CategoryFilterSheet({
               {cat.emoji}
             </span>
             {cat.name}
-            <span className="ml-auto text-xs text-para">
-              {cat.items.length}
-            </span>
           </button>
         ))}
       </div>

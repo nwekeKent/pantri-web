@@ -2,22 +2,23 @@ import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { StockBar } from "./stock-bar";
-import type { PantryCategory } from "../types";
+import type { PantryCategory, PantryItem } from "../types";
 
 interface CategoryCardProps {
   category: PantryCategory;
   index: number;
+  items: PantryItem[];
 }
 
-function getCategoryStatus(category: PantryCategory) {
+function getCategoryStatus(items: PantryItem[]) {
   let lowCount = 0;
   let expiringCount = 0;
-  const now = new Date();
-  const threeDaysFromNow = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+  const now = Date.now();
+  const threeDaysFromNow = now + 3 * 24 * 60 * 60 * 1000;
 
-  for (const item of category.items) {
+  for (const item of items) {
     if (item.amount <= item.threshold) lowCount++;
-    if (item.expiryDate && new Date(item.expiryDate) <= threeDaysFromNow) {
+    if (item.expiryDate && item.expiryDate <= threeDaysFromNow) {
       expiringCount++;
     }
   }
@@ -37,14 +38,13 @@ const STATUS_STYLES = {
   good: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
 };
 
-export function CategoryCard({ category, index }: CategoryCardProps) {
-  const status = getCategoryStatus(category);
-  const topItems = category.items.slice(0, 3);
-  const remaining = category.items.length - topItems.length;
+export function CategoryCard({ category, index, items }: CategoryCardProps) {
+  const status = getCategoryStatus(items);
+  const topItems = items.slice(0, 3);
+  const remaining = items.length - topItems.length;
 
-  // Calculate aggregate stock ratio
-  const totalAmount = category.items.reduce((sum, item) => sum + item.amount, 0);
-  const totalThreshold = category.items.reduce(
+  const totalAmount = items.reduce((sum, item) => sum + item.amount, 0);
+  const totalThreshold = items.reduce(
     (sum, item) => sum + item.threshold,
     0,
   );
@@ -57,7 +57,7 @@ export function CategoryCard({ category, index }: CategoryCardProps) {
     >
       <Link
         to="/app/$categoryId"
-        params={{ categoryId: category.id }}
+        params={{ categoryId: category._id }}
         className={cn(
           "group block rounded-2xl border border-border bg-card p-4",
           "transition-all duration-200 hover:border-primary/30 hover:shadow-lg",
@@ -75,7 +75,7 @@ export function CategoryCard({ category, index }: CategoryCardProps) {
             <div>
               <h3 className="font-semibold text-foreground">{category.name}</h3>
               <p className="text-xs text-para">
-                {category.items.length} items
+                {items.length} items
               </p>
             </div>
           </div>
@@ -93,7 +93,7 @@ export function CategoryCard({ category, index }: CategoryCardProps) {
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           {topItems.map((item) => (
             <span
-              key={item.id}
+              key={item._id}
               className="inline-flex items-center gap-1 rounded-lg bg-background/60 px-2 py-1 text-xs text-foreground"
             >
               {item.name}{" "}

@@ -27,8 +27,10 @@ export function useEditItemForm({
       amount: item.amount,
       unit: item.unit,
       threshold: item.threshold,
-      autoRestock: true,
-      expiryDate: item.expiryDate,
+      autoRestock: item.autoRestock,
+      expiryDate: item.expiryDate
+        ? new Date(item.expiryDate).toISOString().slice(0, 10)
+        : null,
     },
   });
 

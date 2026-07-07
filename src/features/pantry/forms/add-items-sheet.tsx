@@ -6,13 +6,8 @@ import { SelectInput } from "@/components/ui/select-input";
 import { Icon } from "@/components/ui/icon";
 import { Add01Icon, Delete01Icon } from "@hugeicons/core-free-icons";
 import { UNIT_OPTIONS, isCustomUnit } from "@/lib/constants";
-import { pantryCategories } from "../data";
+import { usePantryCategories } from "../hooks/use-pantry-categories";
 import { useAddItemsForm } from "../hooks/use-add-items-form";
-
-const CATEGORY_OPTIONS = pantryCategories.map((cat) => ({
-  value: cat.id,
-  label: `${cat.emoji} ${cat.name}`,
-}));
 
 const UNIT_SELECT_OPTIONS = UNIT_OPTIONS.map((u) => ({
   value: u.value,
@@ -23,11 +18,20 @@ export function AddItemsSheet({
   open,
   onClose,
   defaultCategoryId,
+  householdId,
 }: {
   open: boolean;
   onClose: () => void;
   defaultCategoryId?: string;
+  householdId?: string;
 }) {
+  const categories = usePantryCategories(householdId) ?? [];
+
+  const categoryOptions = categories.map((cat) => ({
+    value: cat._id,
+    label: `${cat.emoji} ${cat.name}`,
+  }));
+
   const {
     register,
     control,
@@ -40,7 +44,7 @@ export function AddItemsSheet({
     handleClose,
     handleAppend,
     handleRemove,
-  } = useAddItemsForm({ defaultCategoryId, onClose });
+  } = useAddItemsForm({ defaultCategoryId, householdId, onClose });
 
   return (
     <BottomSheet
@@ -56,39 +60,23 @@ export function AddItemsSheet({
             return (
               <div
                 key={fieldId}
-                className="relative rounded-2xl border border-border  p-4"
+                className="relative rounded-2xl border border-border bg-card p-4"
               >
                 <div className="mb-3 flex items-center justify-between">
                   <span className="text-xs font-medium text-para">
                     Item {index + 1}
                   </span>
-
-                  <div>
+                  {fields.length > 1 && (
                     <Button
-                      variant="outline"
+                      variant="ghost"
                       size="icon-xs"
-                      className="text-para mr-2"
+                      className="text-para"
                       type="button"
-                      onClick={handleAppend}
+                      onClick={() => handleRemove(fieldId, index)}
                     >
-                      <Icon icon={Add01Icon} size={24} />
+                      <Icon icon={Delete01Icon} size={14} />
                     </Button>
-                    {fields.length > 1 && (
-                      <Button
-                        variant="outline"
-                        size="icon-xs"
-                        className="text-para"
-                        type="button"
-                        onClick={() => handleRemove(fieldId, index)}
-                      >
-                        <Icon
-                          icon={Delete01Icon}
-                          size={24}
-                          className="text-destructive"
-                        />
-                      </Button>
-                    )}
-                  </div>
+                  )}
                 </div>
 
                 <div className="flex flex-col gap-3">
@@ -119,7 +107,7 @@ export function AddItemsSheet({
                             value={fp.value}
                             onValueChange={fp.onChange}
                             placeholder="Select"
-                            options={CATEGORY_OPTIONS}
+                            options={categoryOptions}
                           />
                         )}
                       />
@@ -227,12 +215,16 @@ export function AddItemsSheet({
                           aria-checked={fp.value}
                           onClick={() => fp.onChange(!fp.value)}
                           className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
-                            fp.value ? "bg-primary" : "bg-muted-foreground/30"
+                            fp.value
+                              ? "bg-primary"
+                              : "bg-muted-foreground/30"
                           }`}
                         >
                           <span
                             className={`inline-block h-5 w-5 rounded-full bg-background shadow-sm transition-transform ${
-                              fp.value ? "translate-x-5" : "translate-x-0.5"
+                              fp.value
+                                ? "translate-x-5"
+                                : "translate-x-0.5"
                             }`}
                           />
                         </button>
@@ -241,34 +233,46 @@ export function AddItemsSheet({
                   </div>
 
                   {/* Expiry date */}
-                  {/*<div className="flex flex-col gap-1">
+                  <div className="flex flex-col gap-1">
                     <label className="text-xs text-para">Expiry date</label>
                     <Input
                       type="date"
                       {...register(`items.${index}.expiryDate`)}
                       className="[color-scheme:dark]"
                     />
-                  </div>*/}
+                  </div>
                 </div>
               </div>
             );
           })}
 
           {errors.items && !Array.isArray(errors.items) && (
-            <p className="text-xs text-destructive">{errors.items.message}</p>
+            <p className="text-xs text-destructive">
+              {errors.items.message}
+            </p>
           )}
         </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full gap-1.5 rounded-xl"
+          onClick={handleAppend}
+        >
+          <Icon icon={Add01Icon} size={16} />
+          Add another item
+        </Button>
 
         <div className="flex gap-2">
           <Button
             type="button"
             variant="outline"
-            className="flex-1 "
+            className="flex-1 rounded-xl"
             onClick={handleClose}
           >
             Cancel
           </Button>
-          <Button type="submit" className="flex-1 " disabled={isSubmitting}>
+          <Button type="submit" className="flex-1 rounded-xl" disabled={isSubmitting}>
             Save all items
           </Button>
         </div>

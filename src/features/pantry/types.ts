@@ -5,10 +5,10 @@ export interface PantryItem {
   name: string;
   categoryId: string;
   amount: number;
-  unit: string | null;
+  unit?: string | undefined;
   threshold: number;
   autoRestock: boolean;
-  expiryDate: number | null;
+  expiryDate?: number | undefined;
   addedAt: number;
   addedBy: string;
 }

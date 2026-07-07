@@ -5,6 +5,8 @@ import {
   addMultiplePantryItemsSchema,
   type AddMultiplePantryItemsFormValues,
 } from "@/lib/validations";
+import { useAddItems } from "./use-add-items";
+import type { Id } from "@/convex/_generated/dataModel";
 
 const EMPTY_ITEM = {
   name: "",
@@ -18,9 +20,11 @@ const EMPTY_ITEM = {
 
 export function useAddItemsForm({
   defaultCategoryId,
+  householdId,
   onClose,
 }: {
   defaultCategoryId?: string;
+  householdId?: string;
   onClose: () => void;
 }) {
   const {
@@ -40,6 +44,8 @@ export function useAddItemsForm({
     control,
     name: "items",
   });
+
+  const addItems = useAddItems();
 
   const [customUnits, setCustomUnits] = useState<Record<string, boolean>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -63,8 +69,24 @@ export function useAddItemsForm({
   };
 
   const submit = handleSubmit(async (data) => {
+    if (!householdId) return;
     setIsSubmitting(true);
-    console.log("Add items", data);
+    try {
+      await addItems(
+        householdId as Id<"households">,
+        data.items.map((item) => ({
+          name: item.name,
+          categoryId: item.categoryId,
+          amount: item.amount,
+          unit: item.unit ?? null,
+          threshold: item.threshold,
+          autoRestock: item.autoRestock,
+          expiryDate: item.expiryDate ?? null,
+        })),
+      );
+    } catch {
+      // mutation will surface error via Convex
+    }
     setIsSubmitting(false);
     handleClose();
   });

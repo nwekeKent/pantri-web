@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,13 @@ import {
   MoreVerticalIcon,
 } from "@hugeicons/core-free-icons";
 import { useSheetStore } from "@/store";
-import { pantryCategories } from "../data";
+import { useHousehold } from "@/hooks/use-household";
+import {
+  usePantryCategories,
+  usePantryItems,
+  useEditItem,
+  useUpdateStock,
+} from "../hooks";
 import { PantryItem } from "../components/pantry-item";
 import { PantryItemExpanded } from "../forms/pantry-item-expanded";
 import type { PantryItem as PantryItemType } from "../types";
@@ -23,11 +29,11 @@ const TABS: { id: FilterTab; label: string }[] = [
   { id: "in-stock", label: "In stock" },
 ];
 
-function getItemStatus(item: PantryItemType) {
-  const now = new Date();
-  const threeDaysFromNow = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+function getItemStatus(item: { amount: number; threshold: number; expiryDate?: number | undefined }) {
+  const now = Date.now();
+  const threeDaysFromNow = now + 3 * 24 * 60 * 60 * 1000;
 
-  if (item.expiryDate && new Date(item.expiryDate) <= threeDaysFromNow) {
+  if (item.expiryDate && item.expiryDate <= threeDaysFromNow) {
     return "expiring";
   }
   if (item.amount <= item.threshold) {
@@ -38,46 +44,78 @@ function getItemStatus(item: PantryItemType) {
 
 export function CategoryPage({ categoryId }: { categoryId: string }) {
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
-  const [items, setItems] = useState(() => {
-    const category = pantryCategories.find((c) => c.id === categoryId);
-    return category?.items ?? [];
-  });
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const { open } = useSheetStore();
 
-  const category = pantryCategories.find((c) => c.id === categoryId);
-  if (!category) return null;
+  const { household } = useHousehold();
+  const householdId = household?._id;
+  const categories = usePantryCategories(householdId);
+  const { items, isLoading } = usePantryItems(householdId);
+  const editItem = useEditItem();
+  const updateStock = useUpdateStock();
 
-  const filteredItems = items.filter((item) => {
-    const status = getItemStatus(item);
-    switch (activeTab) {
-      case "low":
-        return status === "low";
-      case "expiring":
-        return status === "expiring";
-      case "in-stock":
-        return status === "good";
-      default:
-        return true;
-    }
-  });
-
-  const attentionItems = filteredItems.filter(
-    (item) => getItemStatus(item) !== "good",
-  );
-  const stockItems = filteredItems.filter(
-    (item) => getItemStatus(item) === "good",
+  const category = useMemo(
+    () => categories?.find((c) => c._id === categoryId) ?? null,
+    [categories, categoryId],
   );
 
-  const lowCount = items.filter((item) => getItemStatus(item) === "low").length;
-  const expiringCount = items.filter(
-    (item) => getItemStatus(item) === "expiring",
-  ).length;
+  const categoryItems = useMemo(
+    () => items.filter((item) => item.categoryId === categoryId),
+    [items, categoryId],
+  );
 
-  const handleUpdateStock = (id: string, newAmount: number) => {
-    setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, amount: newAmount } : item)),
-    );
+  const filteredItems = useMemo(
+    () =>
+      categoryItems.filter((item) => {
+        const status = getItemStatus(item);
+        switch (activeTab) {
+          case "low":
+            return status === "low";
+          case "expiring":
+            return status === "expiring";
+          case "in-stock":
+            return status === "good";
+          default:
+            return true;
+        }
+      }),
+    [categoryItems, activeTab],
+  );
+
+  const attentionItems = useMemo(
+    () => filteredItems.filter((item) => getItemStatus(item) !== "good"),
+    [filteredItems],
+  );
+  const stockItems = useMemo(
+    () => filteredItems.filter((item) => getItemStatus(item) === "good"),
+    [filteredItems],
+  );
+
+  const lowCount = useMemo(
+    () => categoryItems.filter((item) => getItemStatus(item) === "low").length,
+    [categoryItems],
+  );
+  const expiringCount = useMemo(
+    () => categoryItems.filter((item) => getItemStatus(item) === "expiring").length,
+    [categoryItems],
+  );
+
+  if (!category || isLoading) return null;
+
+  const handleUpdateStock = (itemId: string, newAmount: number) => {
+    void updateStock(itemId as never, newAmount);
+  };
+
+  const handleEditSave = (item: PantryItemType) => (data: Parameters<typeof editItem>[1]) => {
+    void editItem(item._id as never, {
+      name: data.name,
+      amount: data.amount,
+      unit: data.unit,
+      threshold: data.threshold,
+      autoRestock: data.autoRestock,
+      expiryDate: data.expiryDate,
+    });
+    setEditingItemId(null);
   };
 
   return (
@@ -116,7 +154,7 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
             {category.name}
           </h2>
           <p className="text-xs text-para">
-            {items.length} items · last updated 2h ago
+            {categoryItems.length} items
           </p>
           <div className="mt-1.5 flex gap-2">
             {lowCount > 0 && (
@@ -158,33 +196,17 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
               Needs attention
             </h3>
             {attentionItems.map((item) =>
-              editingItemId === item.id ? (
+              editingItemId === item._id ? (
                 <PantryItemExpanded
-                  key={item.id}
+                  key={item._id}
                   item={item}
                   categoryId={categoryId}
-                  onSave={(data) => {
-                    setItems((prev) =>
-                      prev.map((i) =>
-                        i.id === item.id
-                          ? {
-                              ...i,
-                              name: data.name,
-                              amount: data.amount,
-                              unit: data.unit ?? null,
-                              threshold: data.threshold,
-                              expiryDate: data.expiryDate ?? null,
-                            }
-                          : i,
-                      ),
-                    );
-                    setEditingItemId(null);
-                  }}
+                  onSave={handleEditSave(item)}
                   onCancel={() => setEditingItemId(null)}
                 />
               ) : (
                 <PantryItem
-                  key={item.id}
+                  key={item._id}
                   item={item}
                   onUpdateStock={handleUpdateStock}
                   onEdit={setEditingItemId}
@@ -206,33 +228,17 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
               In stock
             </h3>
             {stockItems.map((item) =>
-              editingItemId === item.id ? (
+              editingItemId === item._id ? (
                 <PantryItemExpanded
-                  key={item.id}
+                  key={item._id}
                   item={item}
                   categoryId={categoryId}
-                  onSave={(data) => {
-                    setItems((prev) =>
-                      prev.map((i) =>
-                        i.id === item.id
-                          ? {
-                              ...i,
-                              name: data.name,
-                              amount: data.amount,
-                              unit: data.unit ?? null,
-                              threshold: data.threshold,
-                              expiryDate: data.expiryDate ?? null,
-                            }
-                          : i,
-                      ),
-                    );
-                    setEditingItemId(null);
-                  }}
+                  onSave={handleEditSave(item)}
                   onCancel={() => setEditingItemId(null)}
                 />
               ) : (
                 <PantryItem
-                  key={item.id}
+                  key={item._id}
                   item={item}
                   onUpdateStock={handleUpdateStock}
                   onEdit={setEditingItemId}
