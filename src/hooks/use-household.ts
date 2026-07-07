@@ -1,5 +1,5 @@
 import { useQuery } from "convex/react";
-import { useConvexAuth } from "convex/react";
+import { useConvexAuth } from "@convex-dev/auth/react";
 import { api } from "@/convex/_generated/api";
 
 // useHousehold returns the caller's household document + role membership.

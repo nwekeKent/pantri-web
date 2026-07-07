@@ -2,9 +2,13 @@ import { useEffect } from "react";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { createRootRoute, Outlet } from "@tanstack/react-router";
 import { ThemeProvider } from "next-themes";
-import { useConvexAuth, useMutation } from "convex/react";
-import { useAuthActions } from "@convex-dev/auth/react";
+import { useMutation } from "convex/react";
+import { useConvexAuth, useAuthActions } from "@convex-dev/auth/react";
 import { api } from "@/convex/_generated/api";
+
+// Module-level flag survives StrictMode double-mount. Ensures anonymous
+// sign-in fires exactly once per page load, not once per mount.
+let authStarted = false;
 
 // Auto-signs in as anonymous when not authenticated, and runs the
 // idempotent getOrCreateUser mutation on first authentication to onboard
@@ -14,14 +18,13 @@ function AnonymousAuthGate() {
   const { signIn } = useAuthActions();
   const getOrCreateUser = useMutation(api.auth.getOrCreateUser);
 
-  // 1. Auto anonymous sign-in
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+    if (!isLoading && !isAuthenticated && !authStarted) {
+      authStarted = true;
       void signIn("anonymous");
     }
   }, [isLoading, isAuthenticated, signIn]);
 
-  // 2. Idempotent onboarding mutation
   useEffect(() => {
     if (isAuthenticated) {
       void getOrCreateUser({});
