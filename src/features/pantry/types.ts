@@ -1,18 +1,27 @@
 export interface PantryItem {
-  id: string;
+  _id: string;
+  _creationTime: number;
+  householdId: string;
   name: string;
+  categoryId: string;
   amount: number;
   unit: string | null;
   threshold: number;
-  expiryDate: string | null;
+  autoRestock: boolean;
+  expiryDate: number | null;
+  addedAt: number;
+  addedBy: string;
 }
 
 export interface PantryCategory {
-  id: string;
+  _id: string;
+  _creationTime: number;
+  householdId: string;
   name: string;
   emoji: string;
   color: string;
-  items: PantryItem[];
+  isDefault: boolean;
+  order: number;
 }
 
 export type ItemStatus = "low" | "expiring" | "good";

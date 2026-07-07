@@ -68,7 +68,6 @@ export default defineSchema({
   pantryItems: defineTable({
     householdId: v.id("households"),
     name: v.string(),
-    emoji: v.optional(v.string()),
     categoryId: v.id("categories"),
     amount: v.number(),
     unit: v.optional(v.string()),
