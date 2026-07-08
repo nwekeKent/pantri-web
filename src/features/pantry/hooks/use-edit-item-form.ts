@@ -3,15 +3,18 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { isCustomUnit } from "@/lib/constants";
 import { pantryItemSchema, type PantryItemFormValues } from "@/lib/validations";
+import { useCustomUnits } from "./use-custom-units";
 import type { PantryItem } from "../types";
 
 export function useEditItemForm({
   item,
   categoryId,
+  householdId,
   onSave,
 }: {
   item: PantryItem;
   categoryId: string;
+  householdId?: string;
   onSave: (data: PantryItemFormValues) => void;
 }) {
   const {
@@ -25,7 +28,7 @@ export function useEditItemForm({
       name: item.name,
       categoryId,
       amount: item.amount,
-      unit: item.unit,
+      unit: item.unit ?? null,
       threshold: item.threshold,
       autoRestock: item.autoRestock,
       expiryDate: item.expiryDate
@@ -34,11 +37,21 @@ export function useEditItemForm({
     },
   });
 
+  const { unitOptions, customUnitNames, addCustomUnit } =
+    useCustomUnits(householdId);
+
   const [showCustomUnit, setShowCustomUnit] = useState(
     isCustomUnit(item.unit),
   );
 
-  const submit = handleSubmit((data) => {
+  const submit = handleSubmit(async (data) => {
+    if (
+      data.unit &&
+      isCustomUnit(data.unit) &&
+      !customUnitNames.includes(data.unit)
+    ) {
+      await addCustomUnit(data.unit);
+    }
     onSave(data);
   });
 
@@ -46,6 +59,7 @@ export function useEditItemForm({
     register,
     control,
     errors,
+    unitOptions,
     showCustomUnit,
     setShowCustomUnit,
     submit,

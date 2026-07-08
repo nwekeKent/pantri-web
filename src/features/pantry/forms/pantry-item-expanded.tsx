@@ -4,19 +4,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SelectInput } from "@/components/ui/select-input";
 import { cn } from "@/lib/utils";
-import { UNIT_OPTIONS, isCustomUnit } from "@/lib/constants";
+import { isCustomUnit } from "@/lib/constants";
 import { type PantryItemFormValues } from "@/lib/validations";
 import { useEditItemForm } from "../hooks/use-edit-item-form";
 import type { PantryItem } from "../types";
 
-const UNIT_SELECT_OPTIONS = UNIT_OPTIONS.map((u) => ({
-  value: u.value,
-  label: u.label,
-}));
-
 interface PantryItemExpandedProps {
   item: PantryItem;
   categoryId: string;
+  householdId?: string;
   onSave: (data: PantryItemFormValues) => void;
   onCancel: () => void;
 }
@@ -24,6 +20,7 @@ interface PantryItemExpandedProps {
 export function PantryItemExpanded({
   item,
   categoryId,
+  householdId,
   onSave,
   onCancel,
 }: PantryItemExpandedProps) {
@@ -31,10 +28,11 @@ export function PantryItemExpanded({
     register,
     control,
     errors,
+    unitOptions,
     showCustomUnit,
     setShowCustomUnit,
     submit,
-  } = useEditItemForm({ item, categoryId, onSave });
+  } = useEditItemForm({ item, categoryId, householdId, onSave });
 
   return (
     <AnimatePresence mode="wait">
@@ -107,7 +105,7 @@ export function PantryItemExpanded({
                           }
                         }}
                         placeholder="—"
-                        options={UNIT_SELECT_OPTIONS}
+                        options={unitOptions}
                       />
                       {showCustomUnit && (
                         <Input

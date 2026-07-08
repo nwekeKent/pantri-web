@@ -252,3 +252,45 @@ export const deleteItem = mutation({
     await ctx.db.delete(args.itemId);
   },
 });
+
+// ── Custom Units ──
+
+export const getCustomUnits = query({
+  args: { householdId: v.id("households") },
+  handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    await getMember(ctx, userId, args.householdId);
+    const units = await ctx.db
+      .query("customUnits")
+      .withIndex("by_household", (q) =>
+        q.eq("householdId", args.householdId),
+      )
+      .collect();
+    return units.map((u) => u.name);
+  },
+});
+
+export const addCustomUnit = mutation({
+  args: {
+    householdId: v.id("households"),
+    name: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    await requireRole(ctx, userId, args.householdId, "write");
+    const existing = await ctx.db
+      .query("customUnits")
+      .withIndex("by_household", (q) =>
+        q.eq("householdId", args.householdId),
+      )
+      .filter((q) => q.eq(q.field("name"), args.name))
+      .first();
+    if (!existing) {
+      await ctx.db.insert("customUnits", {
+        householdId: args.householdId,
+        name: args.name,
+      });
+    }
+  },
+});

@@ -4,5 +4,6 @@ export { useAddItems } from "./use-add-items";
 export { useEditItem } from "./use-edit-item";
 export { useUpdateStock } from "./use-update-stock";
 export { useDeleteItem } from "./use-delete-item";
+export { useCustomUnits } from "./use-custom-units";
 export { useAddItemsForm } from "./use-add-items-form";
 export { useEditItemForm } from "./use-edit-item-form";

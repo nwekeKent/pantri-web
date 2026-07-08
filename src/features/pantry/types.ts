@@ -24,7 +24,7 @@ export interface PantryCategory {
   order: number;
 }
 
-export type ItemStatus = "low" | "expiring" | "good";
+export type ItemStatus = "low" | "expiring" | "empty" | "good";
 
 export interface PantryStats {
   totalItems: number;

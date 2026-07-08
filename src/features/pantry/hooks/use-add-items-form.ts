@@ -5,7 +5,9 @@ import {
   addMultiplePantryItemsSchema,
   type AddMultiplePantryItemsFormValues,
 } from "@/lib/validations";
+import { isCustomUnit } from "@/lib/constants";
 import { useAddItems } from "./use-add-items";
+import { useCustomUnits } from "./use-custom-units";
 import type { Id } from "@/convex/_generated/dataModel";
 
 const EMPTY_ITEM = {
@@ -46,6 +48,8 @@ export function useAddItemsForm({
   });
 
   const addItems = useAddItems();
+  const { unitOptions, customUnitNames, addCustomUnit } =
+    useCustomUnits(householdId);
 
   const [customUnits, setCustomUnits] = useState<Record<string, boolean>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -84,6 +88,16 @@ export function useAddItemsForm({
           expiryDate: item.expiryDate ?? null,
         })),
       );
+
+      for (const item of data.items) {
+        if (
+          item.unit &&
+          isCustomUnit(item.unit) &&
+          !customUnitNames.includes(item.unit)
+        ) {
+          await addCustomUnit(item.unit);
+        }
+      }
     } catch {
       // mutation will surface error via Convex
     }
@@ -96,6 +110,7 @@ export function useAddItemsForm({
     control,
     errors,
     fields,
+    unitOptions,
     customUnits,
     setCustomUnits,
     isSubmitting,

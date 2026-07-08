@@ -13,18 +13,24 @@ interface CategoryCardProps {
 function getCategoryStatus(items: PantryItem[]) {
   let lowCount = 0;
   let expiringCount = 0;
+  let emptyCount = 0;
   const now = Date.now();
   const threeDaysFromNow = now + 3 * 24 * 60 * 60 * 1000;
 
   for (const item of items) {
-    if (item.amount <= item.threshold) lowCount++;
-    if (item.expiryDate && item.expiryDate <= threeDaysFromNow) {
+    if (item.amount === 0) emptyCount++;
+    else if (item.expiryDate && item.expiryDate <= threeDaysFromNow) {
       expiringCount++;
+    } else if (item.amount <= item.threshold) {
+      lowCount++;
     }
   }
 
   if (expiringCount > 0) {
     return { label: `${expiringCount} expiring`, variant: "expiring" as const };
+  }
+  if (emptyCount > 0) {
+    return { label: `${emptyCount} empty`, variant: "empty" as const };
   }
   if (lowCount > 0) {
     return { label: `${lowCount} low`, variant: "low" as const };
@@ -35,6 +41,7 @@ function getCategoryStatus(items: PantryItem[]) {
 const STATUS_STYLES = {
   low: "bg-amber-500/10 text-amber-500 border-amber-500/20",
   expiring: "bg-rose-500/10 text-rose-500 border-rose-500/20",
+  empty: "bg-destructive/10 text-destructive border-destructive/20",
   good: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
 };
 
@@ -79,14 +86,16 @@ export function CategoryCard({ category, index, items }: CategoryCardProps) {
               </p>
             </div>
           </div>
-          <span
-            className={cn(
-              "shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
-              STATUS_STYLES[status.variant],
-            )}
-          >
-            {status.label}
-          </span>
+          {items.length > 0 && (
+            <span
+              className={cn(
+                "shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
+                STATUS_STYLES[status.variant],
+              )}
+            >
+              {status.label}
+            </span>
+          )}
         </div>
 
         {/* Item chips */}
@@ -109,11 +118,13 @@ export function CategoryCard({ category, index, items }: CategoryCardProps) {
         </div>
 
         {/* Stock bar */}
-        <StockBar
-          amount={totalAmount}
-          threshold={totalThreshold}
-          className="mt-3"
-        />
+        {items.length > 0 && (
+          <StockBar
+            amount={totalAmount}
+            threshold={totalThreshold}
+            className="mt-3"
+          />
+        )}
       </Link>
     </motion.div>
   );

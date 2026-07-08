@@ -65,6 +65,11 @@ export default defineSchema({
     .index("by_household", ["householdId"])
     .index("by_household_order", ["householdId", "order"]),
 
+  customUnits: defineTable({
+    householdId: v.id("households"),
+    name: v.string(),
+  }).index("by_household", ["householdId"]),
+
   pantryItems: defineTable({
     householdId: v.id("households"),
     name: v.string(),

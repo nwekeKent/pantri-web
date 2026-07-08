@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { PencilEdit01Icon } from "@hugeicons/core-free-icons";
 import { StockBar } from "./stock-bar";
-import type { PantryItem as PantryItemType } from "../types";
+import type { PantryItem as PantryItemType, ItemStatus } from "../types";
 
 interface PantryItemProps {
   item: PantryItemType;
@@ -15,8 +15,11 @@ interface PantryItemProps {
 
 function getItemStatus(item: PantryItemType): {
   label: string;
-  variant: "low" | "expiring" | "good";
+  variant: ItemStatus;
 } {
+  if (item.amount === 0) {
+    return { label: "Empty", variant: "empty" };
+  }
   const now = Date.now();
   const threeDaysFromNow = now + 3 * 24 * 60 * 60 * 1000;
 
@@ -38,6 +41,7 @@ function getItemStatus(item: PantryItemType): {
 const STATUS_STYLES = {
   low: "bg-amber-500/10 text-amber-500 border-amber-500/20",
   expiring: "bg-rose-500/10 text-rose-500 border-rose-500/20",
+  empty: "bg-destructive/10 text-destructive border-destructive/20",
   good: "",
 };
 
@@ -67,9 +71,9 @@ export function PantryItem({ item, onUpdateStock, onEdit }: PantryItemProps) {
       className={cn(
         "rounded-2xl border bg-card p-4",
         isExpiring
-          ? "border-rose-500/30"
+          ? "border-red-300"
           : isLow
-            ? "border-amber-500/30"
+            ? "border-amber-500"
             : "border-border",
       )}
     >
@@ -142,7 +146,7 @@ export function PantryItem({ item, onUpdateStock, onEdit }: PantryItemProps) {
       </div>
 
       {/* Stock bar */}
-      <StockBar amount={amount} threshold={item.threshold} className="mt-3" />
+      <StockBar amount={amount} threshold={item.threshold} className="mt-3 " />
     </motion.div>
   );
 }

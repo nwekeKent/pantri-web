@@ -20,25 +20,22 @@ import { PantryItem } from "../components/pantry-item";
 import { PantryItemExpanded } from "../forms/pantry-item-expanded";
 import type { PantryItem as PantryItemType } from "../types";
 
-type FilterTab = "all" | "low" | "expiring" | "in-stock";
+type FilterTab = "all" | "low" | "empty" | "expiring" | "in-stock";
 
 const TABS: { id: FilterTab; label: string }[] = [
   { id: "all", label: "All" },
   { id: "low", label: "Running low" },
+  { id: "empty", label: "Out of stock" },
   { id: "expiring", label: "Expiring soon" },
   { id: "in-stock", label: "In stock" },
 ];
 
 function getItemStatus(item: { amount: number; threshold: number; expiryDate?: number | undefined }) {
+  if (item.amount === 0) return "empty";
   const now = Date.now();
   const threeDaysFromNow = now + 3 * 24 * 60 * 60 * 1000;
-
-  if (item.expiryDate && item.expiryDate <= threeDaysFromNow) {
-    return "expiring";
-  }
-  if (item.amount <= item.threshold) {
-    return "low";
-  }
+  if (item.expiryDate && item.expiryDate <= threeDaysFromNow) return "expiring";
+  if (item.amount <= item.threshold) return "low";
   return "good";
 }
 
@@ -71,6 +68,8 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
         switch (activeTab) {
           case "low":
             return status === "low";
+          case "empty":
+            return status === "empty";
           case "expiring":
             return status === "expiring";
           case "in-stock":
@@ -201,6 +200,7 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
                   key={item._id}
                   item={item}
                   categoryId={categoryId}
+                  householdId={householdId}
                   onSave={handleEditSave(item)}
                   onCancel={() => setEditingItemId(null)}
                 />
@@ -233,6 +233,7 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
                   key={item._id}
                   item={item}
                   categoryId={categoryId}
+                  householdId={householdId}
                   onSave={handleEditSave(item)}
                   onCancel={() => setEditingItemId(null)}
                 />

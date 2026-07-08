@@ -15,7 +15,7 @@ export function ListProgressBar({
 
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <div className="h-1.5 flex-1 rounded-full bg-muted/30 overflow-hidden">
+      <div className="h-1.5 flex-1 rounded-full bg-muted/90 overflow-hidden">
         <div
           className="h-full rounded-full bg-primary transition-all duration-500 ease-out"
           style={{ width: `${ratio * 100}%` }}
