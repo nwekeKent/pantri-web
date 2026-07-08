@@ -5,6 +5,8 @@ import {
   addMultiplePantryItemsSchema,
   type AddMultiplePantryItemsFormValues,
 } from "@/lib/validations";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/toast-utils";
 import { isCustomUnit } from "@/lib/constants";
 import { useAddItems } from "./use-add-items";
 import { useCustomUnits } from "./use-custom-units";
@@ -76,17 +78,24 @@ export function useAddItemsForm({
     if (!householdId) return;
     setIsSubmitting(true);
     try {
-      await addItems(
-        householdId as Id<"households">,
-        data.items.map((item) => ({
-          name: item.name,
-          categoryId: item.categoryId,
-          amount: item.amount,
-          unit: item.unit ?? null,
-          threshold: item.threshold,
-          autoRestock: item.autoRestock,
-          expiryDate: item.expiryDate ?? null,
-        })),
+      await toast.promise(
+        addItems(
+          householdId as Id<"households">,
+          data.items.map((item) => ({
+            name: item.name,
+            categoryId: item.categoryId,
+            amount: item.amount,
+            unit: item.unit ?? null,
+            threshold: item.threshold,
+            autoRestock: item.autoRestock,
+            expiryDate: item.expiryDate ?? null,
+          })),
+        ),
+        {
+          loading: "Saving items…",
+          success: `${data.items.length} item${data.items.length !== 1 ? "s" : ""} added`,
+          error: (err) => `Could not add items: ${getErrorMessage(err)}`,
+        },
       );
 
       for (const item of data.items) {

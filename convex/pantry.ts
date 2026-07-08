@@ -139,12 +139,11 @@ export const editItem = mutation({
 
     const updates: Record<string, unknown> = {};
     for (const [key, val] of Object.entries(args.updates)) {
-      if (val !== undefined) {
-        if (key === "expiryDate") {
-          updates[key] = val ? new Date(val as string).getTime() : null;
-        } else {
-          updates[key] = val;
-        }
+      if (val === undefined || val === null) continue;
+      if (key === "expiryDate") {
+        updates[key] = val ? new Date(val as string).getTime() : null;
+      } else {
+        updates[key] = val;
       }
     }
 

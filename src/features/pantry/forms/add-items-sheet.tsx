@@ -156,13 +156,13 @@ export function AddItemsSheet({
                                   ...prev,
                                   [fieldId]: true,
                                 }));
-                                fp.onChange(null);
+                                fp.onChange(undefined);
                               } else if (val === "_none") {
                                 setCustomUnits((prev) => ({
                                   ...prev,
                                   [fieldId]: false,
                                 }));
-                                fp.onChange(null);
+                                fp.onChange(undefined);
                               } else {
                                 setCustomUnits((prev) => ({
                                   ...prev,
@@ -184,7 +184,7 @@ export function AddItemsSheet({
                                   : ""
                               }
                               onChange={(e) => {
-                                fp.onChange(e.target.value || null);
+                                fp.onChange(e.target.value || undefined);
                               }}
                               className="mt-2"
                             />

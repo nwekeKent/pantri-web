@@ -16,7 +16,7 @@ type ToastApi = {
     messages: {
       loading: string;
       success: string;
-      error: string;
+      error: string | ((error: unknown) => string);
     },
   ) => Promise<T>;
   dismiss: (id: string) => void;
@@ -59,7 +59,11 @@ export function Toaster() {
         stack.showToast({ title, description, status: "loading", duration: 0 }),
       promise: async <T,>(
         promise: Promise<T>,
-        messages: { loading: string; success: string; error: string },
+        messages: {
+          loading: string;
+          success: string;
+          error: string | ((error: unknown) => string);
+        },
       ) => {
         const id = stack.showToast({
           title: messages.loading,
@@ -74,13 +78,17 @@ export function Toaster() {
             duration: 3200,
           });
           return result;
-        } catch {
+        } catch (err) {
+          const errorTitle =
+            typeof messages.error === "function"
+              ? messages.error(err)
+              : messages.error;
           stack.updateToast(id, {
-            title: messages.error,
+            title: errorTitle,
             status: "error",
-            duration: 4200,
+            duration: 8000,
           });
-          throw new Error(messages.error);
+          throw err;
         }
       },
       dismiss: (id: string) => stack.dismissToast(id),

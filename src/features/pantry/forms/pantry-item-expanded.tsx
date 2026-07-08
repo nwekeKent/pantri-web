@@ -95,10 +95,10 @@ export function PantryItemExpanded({
                         onValueChange={(val) => {
                           if (val === "_other") {
                             setShowCustomUnit(true);
-                            fp.onChange(null);
+                            fp.onChange(undefined);
                           } else if (val === "_none") {
                             setShowCustomUnit(false);
-                            fp.onChange(null);
+                            fp.onChange(undefined);
                           } else {
                             setShowCustomUnit(false);
                             fp.onChange(val);
@@ -115,7 +115,7 @@ export function PantryItemExpanded({
                             fp.value && isCustomUnit(fp.value) ? fp.value : ""
                           }
                           onChange={(e) => {
-                            fp.onChange(e.target.value || null);
+                            fp.onChange(e.target.value || undefined);
                           }}
                           className="mt-2"
                         />

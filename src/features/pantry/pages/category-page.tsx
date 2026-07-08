@@ -9,6 +9,8 @@ import {
   MoreVerticalIcon,
 } from "@hugeicons/core-free-icons";
 import { useSheetStore } from "@/store";
+import { toast } from "@/lib/toast";
+import { getErrorMessage } from "@/lib/toast-utils";
 import { useHousehold } from "@/hooks/use-household";
 import {
   usePantryCategories,
@@ -102,11 +104,15 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
   if (!category || isLoading) return null;
 
   const handleUpdateStock = (itemId: string, newAmount: number) => {
-    void updateStock(itemId as never, newAmount);
+    void toast.promise(updateStock(itemId as never, newAmount), {
+      loading: "Updating…",
+      success: "Stock updated",
+      error: (err) => `Could not update stock: ${getErrorMessage(err)}`,
+    });
   };
 
-  const handleEditSave = (item: PantryItemType) => (data: Parameters<typeof editItem>[1]) => {
-    void editItem(item._id as never, {
+  const handleEditSave = (item: PantryItemType) => async (data: Parameters<typeof editItem>[1]) => {
+    await editItem(item._id as never, {
       name: data.name,
       amount: data.amount,
       unit: data.unit,
