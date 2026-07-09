@@ -3,11 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import {
-  ArrowLeft01Icon,
-  Add01Icon,
-  MoreVerticalIcon,
-} from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, Add01Icon } from "@hugeicons/core-free-icons";
 import { useSheetStore } from "@/store";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
@@ -114,12 +110,12 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
     };
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-8">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="relative flex items-center justify-center">
         <Link
           to="/app"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground transition-colors hover:text-primary"
+          className="absolute left-0 inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground transition-colors hover:text-primary"
         >
           <Icon icon={ArrowLeft01Icon} size={16} />
           Pantry
@@ -127,9 +123,6 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
         <h1 className="text-lg font-semibold text-foreground">
           {category.name}
         </h1>
-        <Button variant="outline" size="icon" className="h-9 w-9">
-          <Icon icon={MoreVerticalIcon} size={18} />
-        </Button>
       </div>
 
       {/* Category info */}

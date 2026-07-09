@@ -114,6 +114,15 @@
         font-style: normal;
     }
 
+    html {
+        scrollbar-width: none;
+    }
+
+    /* Chrome, Safari, Edge */
+    ::-webkit-scrollbar {
+        display: none;
+    }
+
     h1,
     h2,
     h3,

@@ -10,7 +10,7 @@ export const AppLayout = () => {
   return (
     <div className="flex flex-col min-h-dvh">
       <AppHeader />
-      <main className="flex-1 pt-20 px-4 md:px-[10%] pb-24 overflow-y-scroll">
+      <main className="flex-1 pt-24 px-4 md:px-[10%] pb-24 overflow-y-scroll">
         <motion.div
           key={pathname}
           initial={{ opacity: 0, y: 8 }}
