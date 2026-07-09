@@ -237,7 +237,9 @@ features/[feature]/
 │   └── index.ts
 ├── components/        # UI components scoped to this feature
 │   └── index.ts
-├── hooks/             # Data hooks — wrap Convex queries and mutations
+├── api/               # Backend hooks — Convex queries, mutations, computed stats
+│   └── index.ts
+├── hooks/             # Form hooks — react-hook-form, local UI state
 │   └── index.ts
 ├── types.ts           # TypeScript types owned by this feature
 └── index.ts           # Public barrel — only exports what other layers need
@@ -248,7 +250,8 @@ features/[feature]/
 - A feature does not import from another feature's internals
 - Cross-feature shared components (e.g. `add-to-list-sheet` used by pantry and recipes) live in the feature that conceptually owns the concept — lists owns it, other features import it via the lists barrel
 - Pages are thin — they compose components and pass data down, they do not contain logic
-- Hooks own all data fetching and mutation calls
+- `api/` owns all data fetching and mutation calls (backend layer)
+- `hooks/` owns form state and UI-only logic (frontend layer)
 - Sheets are opened via `useSheetStore`, not via local `useState` passed as props
 
 ---
@@ -286,19 +289,25 @@ pantry/
 │   ├── category-page.tsx      # Category detail — filtered item list
 │   └── index.ts
 ├── components/
-│   ├── dashboard-stats.tsx    # Total items / low stock / expiring counts
+│   ├── dashboard-stats.tsx    # Total items / running low / out of stock counts
 │   ├── category-card.tsx      # Card shown on pantry-page — preview + progress bar
 │   ├── pantry-item.tsx        # Collapsed item row — name, qty, +/- buttons
 │   ├── pantry-item-expanded.tsx # Inline edit state — expands in place
 │   ├── add-items-sheet.tsx    # Multi-item add form (useFieldArray)
 │   ├── stock-bar.tsx          # Visual stock level indicator
 │   └── index.ts
-├── hooks/
-│   ├── use-pantry-items.ts    # Query — all items for household, with filters
+├── api/                       # Backend hooks — Convex queries + mutations
+│   ├── use-pantry-items.ts    # Query — all items + computed stats
+│   ├── use-pantry-categories.ts # Query — category list
 │   ├── use-add-items.ts       # Mutation — bulk add
 │   ├── use-update-stock.ts    # Mutation — quick +/-
 │   ├── use-edit-item.ts       # Mutation — update item fields
-│   ├── use-delete-item.ts     # Mutation — delete (triggers confirm-delete sheet)
+│   ├── use-delete-item.ts     # Mutation — delete + cleanup
+│   ├── use-custom-units.ts    # Query + mutation — unit management
+│   └── index.ts
+├── hooks/                     # Form hooks — react-hook-form + local state
+│   ├── use-add-items-form.ts  # Multi-item form state (useFieldArray)
+│   ├── use-edit-item-form.ts  # Inline edit form state
 │   └── index.ts
 ├── types.ts
 └── index.ts

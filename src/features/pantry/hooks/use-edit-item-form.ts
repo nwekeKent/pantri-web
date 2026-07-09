@@ -5,7 +5,7 @@ import { isCustomUnit } from "@/lib/constants";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/toast-utils";
 import { pantryItemSchema, type PantryItemFormValues } from "@/lib/validations";
-import { useCustomUnits } from "./use-custom-units";
+import { useCustomUnits } from "../api/use-custom-units";
 import type { PantryItem } from "../types";
 
 export function useEditItemForm({

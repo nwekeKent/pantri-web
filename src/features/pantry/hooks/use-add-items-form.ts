@@ -8,8 +8,8 @@ import {
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/toast-utils";
 import { isCustomUnit } from "@/lib/constants";
-import { useAddItems } from "./use-add-items";
-import { useCustomUnits } from "./use-custom-units";
+import { useAddItems } from "../api/use-add-items";
+import { useCustomUnits } from "../api/use-custom-units";
 import type { Id } from "@/convex/_generated/dataModel";
 
 const EMPTY_ITEM = {

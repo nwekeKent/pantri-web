@@ -17,7 +17,7 @@ import {
   usePantryItems,
   useEditItem,
   useUpdateStock,
-} from "../hooks";
+} from "../api";
 import { PantryItem } from "../components/pantry-item";
 import { PantryItemExpanded } from "../forms/pantry-item-expanded";
 import type { PantryItem as PantryItemType } from "../types";

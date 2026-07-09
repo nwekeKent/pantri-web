@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { useSheetStore } from "@/store";
 import { useHousehold } from "@/hooks/use-household";
-import { usePantryCategories, usePantryItems } from "../hooks";
+import { usePantryCategories, usePantryItems } from "../api";
 import { DashboardStats } from "../components/dashboard-stats";
 import { CategoryCard } from "../components/category-card";
 import { PantriEmpty } from "@/components/ui/empty-states/pantri-empty";
