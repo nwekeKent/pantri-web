@@ -8,7 +8,6 @@ export interface PantryItem {
   unit?: string | undefined;
   threshold: number;
   autoRestock: boolean;
-  expiryDate?: number | undefined;
   addedAt: number;
   addedBy: string;
 }
@@ -24,10 +23,10 @@ export interface PantryCategory {
   order: number;
 }
 
-export type ItemStatus = "low" | "expiring" | "empty" | "good";
+export type ItemStatus = "low" | "empty" | "good";
 
 export interface PantryStats {
   totalItems: number;
   runningLow: number;
-  expiringSoon: number;
+  outOfStock: number;
 }

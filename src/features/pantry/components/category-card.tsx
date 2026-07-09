@@ -12,23 +12,15 @@ interface CategoryCardProps {
 
 function getCategoryStatus(items: PantryItem[]) {
   let lowCount = 0;
-  let expiringCount = 0;
   let emptyCount = 0;
-  const now = Date.now();
-  const threeDaysFromNow = now + 3 * 24 * 60 * 60 * 1000;
 
   for (const item of items) {
     if (item.amount === 0) emptyCount++;
-    else if (item.expiryDate && item.expiryDate <= threeDaysFromNow) {
-      expiringCount++;
-    } else if (item.amount <= item.threshold) {
+    else if (item.amount <= item.threshold) {
       lowCount++;
     }
   }
 
-  if (expiringCount > 0) {
-    return { label: `${expiringCount} expiring`, variant: "expiring" as const };
-  }
   if (emptyCount > 0) {
     return { label: `${emptyCount} empty`, variant: "empty" as const };
   }
@@ -40,7 +32,6 @@ function getCategoryStatus(items: PantryItem[]) {
 
 const STATUS_STYLES = {
   low: "bg-amber-500/10 text-amber-500 border-amber-500/20",
-  expiring: "bg-rose-500/10 text-rose-500 border-rose-500/20",
   empty: "bg-destructive/10 text-destructive border-destructive/20",
   good: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
 };
@@ -51,10 +42,7 @@ export function CategoryCard({ category, index, items }: CategoryCardProps) {
   const remaining = items.length - topItems.length;
 
   const totalAmount = items.reduce((sum, item) => sum + item.amount, 0);
-  const totalThreshold = items.reduce(
-    (sum, item) => sum + item.threshold,
-    0,
-  );
+  const totalThreshold = items.reduce((sum, item) => sum + item.threshold, 0);
 
   return (
     <motion.div
@@ -81,9 +69,7 @@ export function CategoryCard({ category, index, items }: CategoryCardProps) {
             </div>
             <div>
               <h3 className="font-semibold text-foreground">{category.name}</h3>
-              <p className="text-xs text-para">
-                {items.length} items
-              </p>
+              <p className="text-xs text-para">{items.length} items</p>
             </div>
           </div>
           {items.length > 0 && (

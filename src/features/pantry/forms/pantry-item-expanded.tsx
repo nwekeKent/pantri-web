@@ -164,12 +164,6 @@ export function PantryItemExpanded({
               />
             </div>
 
-            {/* Expiry date */}
-            <div className="flex flex-col gap-1">
-              <label className="text-xs text-para">Expiry date</label>
-              <Input type="date" {...register("expiryDate")} />
-            </div>
-
             {/* Actions */}
             <div className="flex gap-2 pt-1">
               <Button

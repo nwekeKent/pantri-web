@@ -16,7 +16,6 @@ export function useAddItems() {
         unit: string | null;
         threshold: number;
         autoRestock: boolean;
-        expiryDate: string | null;
       }>,
     ) => {
       await addItemsMutation({
@@ -28,7 +27,6 @@ export function useAddItems() {
           unit: item.unit ?? undefined,
           threshold: item.threshold,
           autoRestock: item.autoRestock,
-          expiryDate: item.expiryDate ?? undefined,
         })),
       });
     },

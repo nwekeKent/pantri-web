@@ -33,18 +33,13 @@ export function useEditItemForm({
       unit: item.unit ?? undefined,
       threshold: item.threshold,
       autoRestock: item.autoRestock,
-      expiryDate: item.expiryDate
-        ? new Date(item.expiryDate).toISOString().slice(0, 10)
-        : null,
     },
   });
 
   const { unitOptions, customUnitNames, addCustomUnit } =
     useCustomUnits(householdId);
 
-  const [showCustomUnit, setShowCustomUnit] = useState(
-    isCustomUnit(item.unit),
-  );
+  const [showCustomUnit, setShowCustomUnit] = useState(isCustomUnit(item.unit));
 
   const submit = handleSubmit(async (data) => {
     await toast.promise(

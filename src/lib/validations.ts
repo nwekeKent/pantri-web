@@ -21,7 +21,6 @@ export const pantryItemSchema = z.object({
   unit: z.string().nullable().optional(),
   threshold: z.number().min(0, "Threshold must be 0 or more"),
   autoRestock: z.boolean(),
-  expiryDate: z.string().nullable().optional(),
 });
 
 export type PantryItemFormValues = z.infer<typeof pantryItemSchema>;
@@ -66,9 +65,7 @@ export const recipeIngredientSchema = z.object({
   categoryId: z.string().nullable().optional(),
 });
 
-export type RecipeIngredientFormValues = z.infer<
-  typeof recipeIngredientSchema
->;
+export type RecipeIngredientFormValues = z.infer<typeof recipeIngredientSchema>;
 
 export const recipeSchema = z.object({
   name: z.string().trim().min(1, "Recipe name is required"),

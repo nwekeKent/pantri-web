@@ -22,21 +22,17 @@ import { PantryItem } from "../components/pantry-item";
 import { PantryItemExpanded } from "../forms/pantry-item-expanded";
 import type { PantryItem as PantryItemType } from "../types";
 
-type FilterTab = "all" | "low" | "empty" | "expiring" | "in-stock";
+type FilterTab = "all" | "low" | "empty" | "in-stock";
 
 const TABS: { id: FilterTab; label: string }[] = [
   { id: "all", label: "All" },
   { id: "low", label: "Running low" },
   { id: "empty", label: "Out of stock" },
-  { id: "expiring", label: "Expiring soon" },
   { id: "in-stock", label: "In stock" },
 ];
 
-function getItemStatus(item: { amount: number; threshold: number; expiryDate?: number | undefined }) {
+function getItemStatus(item: { amount: number; threshold: number }) {
   if (item.amount === 0) return "empty";
-  const now = Date.now();
-  const threeDaysFromNow = now + 3 * 24 * 60 * 60 * 1000;
-  if (item.expiryDate && item.expiryDate <= threeDaysFromNow) return "expiring";
   if (item.amount <= item.threshold) return "low";
   return "good";
 }
@@ -72,8 +68,6 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
             return status === "low";
           case "empty":
             return status === "empty";
-          case "expiring":
-            return status === "expiring";
           case "in-stock":
             return status === "good";
           default:
@@ -96,10 +90,6 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
     () => categoryItems.filter((item) => getItemStatus(item) === "low").length,
     [categoryItems],
   );
-  const expiringCount = useMemo(
-    () => categoryItems.filter((item) => getItemStatus(item) === "expiring").length,
-    [categoryItems],
-  );
 
   if (!category || isLoading) return null;
 
@@ -111,17 +101,17 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
     });
   };
 
-  const handleEditSave = (item: PantryItemType) => async (data: Parameters<typeof editItem>[1]) => {
-    await editItem(item._id as never, {
-      name: data.name,
-      amount: data.amount,
-      unit: data.unit,
-      threshold: data.threshold,
-      autoRestock: data.autoRestock,
-      expiryDate: data.expiryDate,
-    });
-    setEditingItemId(null);
-  };
+  const handleEditSave =
+    (item: PantryItemType) => async (data: Parameters<typeof editItem>[1]) => {
+      await editItem(item._id as never, {
+        name: data.name,
+        amount: data.amount,
+        unit: data.unit,
+        threshold: data.threshold,
+        autoRestock: data.autoRestock,
+      });
+      setEditingItemId(null);
+    };
 
   return (
     <div className="flex flex-col gap-5">
@@ -158,18 +148,11 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
           <h2 className="text-lg font-semibold text-foreground">
             {category.name}
           </h2>
-          <p className="text-xs text-para">
-            {categoryItems.length} items
-          </p>
+          <p className="text-xs text-para">{categoryItems.length} items</p>
           <div className="mt-1.5 flex gap-2">
             {lowCount > 0 && (
               <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-500">
                 {lowCount} running low
-              </span>
-            )}
-            {expiringCount > 0 && (
-              <span className="rounded-full bg-rose-500/10 px-2 py-0.5 text-[11px] font-medium text-rose-500">
-                {expiringCount} expiring soon
               </span>
             )}
           </div>

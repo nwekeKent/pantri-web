@@ -20,18 +20,6 @@ function getItemStatus(item: PantryItemType): {
   if (item.amount === 0) {
     return { label: "Empty", variant: "empty" };
   }
-  const now = Date.now();
-  const threeDaysFromNow = now + 3 * 24 * 60 * 60 * 1000;
-
-  if (item.expiryDate && item.expiryDate <= threeDaysFromNow) {
-    const days = item.expiryDate
-      ? Math.ceil((item.expiryDate - now) / (24 * 60 * 60 * 1000))
-      : 0;
-    return {
-      label: days <= 0 ? "Expired" : "Expiring",
-      variant: "expiring",
-    };
-  }
   if (item.amount <= item.threshold) {
     return { label: "Low", variant: "low" };
   }
@@ -40,7 +28,6 @@ function getItemStatus(item: PantryItemType): {
 
 const STATUS_STYLES = {
   low: "bg-amber-500/10 text-amber-500 border-amber-500/20",
-  expiring: "bg-rose-500/10 text-rose-500 border-rose-500/20",
   empty: "bg-destructive/10 text-destructive border-destructive/20",
   good: "",
 };
@@ -49,7 +36,6 @@ export function PantryItem({ item, onUpdateStock, onEdit }: PantryItemProps) {
   const [amount, setAmount] = useState(item.amount);
   const status = getItemStatus({ ...item, amount });
   const isLow = amount <= item.threshold;
-  const isExpiring = status.variant === "expiring";
 
   const handleDecrement = () => {
     if (amount > 0) {
@@ -70,11 +56,7 @@ export function PantryItem({ item, onUpdateStock, onEdit }: PantryItemProps) {
       layout
       className={cn(
         "rounded-2xl border bg-card p-4",
-        isExpiring
-          ? "border-red-300"
-          : isLow
-            ? "border-amber-500"
-            : "border-border",
+        isLow ? "border-amber-500" : "border-border",
       )}
     >
       <div className="flex items-center gap-3">

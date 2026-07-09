@@ -31,11 +31,7 @@ export default defineSchema({
   householdMembers: defineTable({
     householdId: v.id("households"),
     userId: v.id("users"),
-    role: v.union(
-      v.literal("owner"),
-      v.literal("editor"),
-      v.literal("viewer"),
-    ),
+    role: v.union(v.literal("owner"), v.literal("editor"), v.literal("viewer")),
     joinedAt: v.number(),
   })
     .index("by_user", ["userId"])
@@ -78,7 +74,6 @@ export default defineSchema({
     unit: v.optional(v.string()),
     threshold: v.number(),
     autoRestock: v.boolean(),
-    expiryDate: v.optional(v.number()),
     addedAt: v.number(),
     addedBy: v.id("users"),
   })

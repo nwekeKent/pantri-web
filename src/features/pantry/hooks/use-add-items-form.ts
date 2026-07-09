@@ -19,7 +19,6 @@ const EMPTY_ITEM = {
   unit: null as string | null,
   threshold: 0,
   autoRestock: true,
-  expiryDate: null as string | null,
 };
 
 export function useAddItemsForm({
@@ -88,7 +87,6 @@ export function useAddItemsForm({
             unit: item.unit ?? null,
             threshold: item.threshold,
             autoRestock: item.autoRestock,
-            expiryDate: item.expiryDate ?? null,
           })),
         ),
         {

@@ -33,9 +33,7 @@ export const getPantryItems = query({
     await getMember(ctx, userId, args.householdId);
     return await ctx.db
       .query("pantryItems")
-      .withIndex("by_household", (q) =>
-        q.eq("householdId", args.householdId),
-      )
+      .withIndex("by_household", (q) => q.eq("householdId", args.householdId))
       .collect();
   },
 });
@@ -49,7 +47,6 @@ const pantryItemInput = v.object({
   unit: v.optional(v.string()),
   threshold: v.number(),
   autoRestock: v.boolean(),
-  expiryDate: v.optional(v.string()),
 });
 
 export const addItems = mutation({
@@ -74,10 +71,6 @@ export const addItems = mutation({
       .first();
 
     for (const item of args.items) {
-      const expiryTimestamp = item.expiryDate
-        ? new Date(item.expiryDate).getTime()
-        : undefined;
-
       const pantryItemId = await ctx.db.insert("pantryItems", {
         householdId: args.householdId,
         name: item.name,
@@ -86,17 +79,12 @@ export const addItems = mutation({
         unit: item.unit,
         threshold: item.threshold,
         autoRestock: item.autoRestock,
-        expiryDate: expiryTimestamp,
         addedAt: now,
         addedBy: userId,
       });
 
       // Auto-add to restock list if low and autoRestock enabled
-      if (
-        restockList &&
-        item.autoRestock &&
-        item.amount <= item.threshold
-      ) {
+      if (restockList && item.autoRestock && item.amount <= item.threshold) {
         await ctx.db.insert("listItems", {
           listId: restockList._id,
           name: item.name,
@@ -125,7 +113,6 @@ export const editItem = mutation({
       unit: v.optional(v.nullable(v.string())),
       threshold: v.optional(v.number()),
       autoRestock: v.optional(v.boolean()),
-      expiryDate: v.optional(v.nullable(v.string())),
     }),
   },
   handler: async (ctx, args) => {
@@ -140,11 +127,7 @@ export const editItem = mutation({
     const updates: Record<string, unknown> = {};
     for (const [key, val] of Object.entries(args.updates)) {
       if (val === undefined || val === null) continue;
-      if (key === "expiryDate") {
-        updates[key] = val ? new Date(val as string).getTime() : null;
-      } else {
-        updates[key] = val;
-      }
+      updates[key] = val;
     }
 
     await ctx.db.patch(args.itemId, updates);
@@ -181,12 +164,8 @@ export const updateStock = mutation({
     // Find existing auto-added row for this pantry item
     const existingRow = await ctx.db
       .query("listItems")
-      .withIndex("by_pantryItem", (q) =>
-        q.eq("pantryItemId", args.itemId),
-      )
-      .filter((q) =>
-        q.eq(q.field("listId"), restockList._id),
-      )
+      .withIndex("by_pantryItem", (q) => q.eq("pantryItemId", args.itemId))
+      .filter((q) => q.eq(q.field("listId"), restockList._id))
       .first();
 
     if (item.autoRestock && args.newAmount <= item.threshold) {
@@ -239,9 +218,7 @@ export const deleteItem = mutation({
     // Also remove any linked auto-added list items
     const linkedItems = await ctx.db
       .query("listItems")
-      .withIndex("by_pantryItem", (q) =>
-        q.eq("pantryItemId", args.itemId),
-      )
+      .withIndex("by_pantryItem", (q) => q.eq("pantryItemId", args.itemId))
       .collect();
 
     for (const li of linkedItems) {
@@ -252,6 +229,18 @@ export const deleteItem = mutation({
   },
 });
 
+const DEFAULT_UNITS = [
+  "g",
+  "kg",
+  "mL",
+  "L",
+  "pcs",
+  "tbsp",
+  "tsp",
+  "cups",
+  "oz",
+];
+
 // ── Custom Units ──
 
 export const getCustomUnits = query({
@@ -259,13 +248,18 @@ export const getCustomUnits = query({
   handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
     await getMember(ctx, userId, args.householdId);
-    const units = await ctx.db
+    const dbUnits = await ctx.db
       .query("customUnits")
-      .withIndex("by_household", (q) =>
-        q.eq("householdId", args.householdId),
-      )
+      .withIndex("by_household", (q) => q.eq("householdId", args.householdId))
       .collect();
-    return units.map((u) => u.name);
+    const dbNames = new Set(dbUnits.map((u) => u.name));
+    const merged = [
+      ...DEFAULT_UNITS.filter((name) => !dbNames.has(name)).map((name) => ({
+        name,
+      })),
+      ...dbUnits.map((u) => ({ name: u.name })),
+    ];
+    return merged.map((u) => u.name);
   },
 });
 
@@ -280,9 +274,7 @@ export const addCustomUnit = mutation({
     await requireRole(ctx, userId, args.householdId, "write");
     const existing = await ctx.db
       .query("customUnits")
-      .withIndex("by_household", (q) =>
-        q.eq("householdId", args.householdId),
-      )
+      .withIndex("by_household", (q) => q.eq("householdId", args.householdId))
       .filter((q) => q.eq(q.field("name"), args.name))
       .first();
     if (!existing) {

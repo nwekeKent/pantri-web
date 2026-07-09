@@ -15,7 +15,6 @@ export function useEditItem() {
         unit?: string | null;
         threshold?: number;
         autoRestock?: boolean;
-        expiryDate?: string | null;
       },
     ) => {
       await editItemMutation({

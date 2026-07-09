@@ -45,17 +45,6 @@ export function PantriEmpty({ onAddItem }: PantriEmptyProps) {
             stock runs low.
           </p>
         </div>
-
-        <div className="flex items-start gap-3 rounded-lg bg-card/50 px-3 py-2.5">
-          <span className="mt-0.5 size-1.5 rounded-full bg-destructive shrink-0" />
-          <p className="text-left text-xs text-para leading-relaxed">
-            <span className="font-medium text-foreground">
-              Add an expiry date
-            </span>{" "}
-            to perishables so you never find something that&apos;s gone off at
-            the back of the fridge.
-          </p>
-        </div>
       </div>
     </div>
   );

@@ -10,7 +10,11 @@ export function DashboardStats({ stats }: DashboardStatsProps) {
   const items = [
     { label: "Total items", value: stats.totalItems, color: "text-foreground" },
     { label: "Running low", value: stats.runningLow, color: "text-amber-500" },
-    { label: "Expiring soon", value: stats.expiringSoon, color: "text-rose-500" },
+    {
+      label: "Out of stock",
+      value: stats.outOfStock,
+      color: "text-destructive",
+    },
   ];
 
   return (

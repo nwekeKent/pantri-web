@@ -1,6 +1,5 @@
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
-import { UNIT_OPTIONS } from "@/lib/constants";
 import type { Id } from "@/convex/_generated/dataModel";
 
 export function useCustomUnits(householdId: string | undefined) {
@@ -18,7 +17,6 @@ export function useCustomUnits(householdId: string | undefined) {
 
   const unitOptions = [
     { value: "_none", label: "—" },
-    ...UNIT_OPTIONS.filter((u) => u.value !== "_none" && u.value !== "_other"),
     ...customUnitOptions,
     { value: "_other", label: "Other…" },
   ];

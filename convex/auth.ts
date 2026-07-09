@@ -28,6 +28,18 @@ const DEFAULT_CATEGORIES = [
   { name: "Personal Care", emoji: "🧴", color: "#CE93D8" },
 ];
 
+const DEFAULT_UNITS = [
+  "g",
+  "kg",
+  "mL",
+  "L",
+  "pcs",
+  "tbsp",
+  "tsp",
+  "cups",
+  "oz",
+];
+
 // Shared lookup — used by every query/mutation that needs the caller's user doc.
 async function getCurrentUserInner(ctx: QueryCtx) {
   const userId = await getAuthUserId(ctx);
@@ -77,6 +89,10 @@ export const getOrCreateUser = mutation({
         isDefault: true,
         order: i,
       });
+    }
+
+    for (const unitName of DEFAULT_UNITS) {
+      await ctx.db.insert("customUnits", { householdId, name: unitName });
     }
 
     await ctx.db.insert("shoppingLists", {
