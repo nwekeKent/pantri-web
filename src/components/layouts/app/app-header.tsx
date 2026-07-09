@@ -1,4 +1,3 @@
-import { motion } from "motion/react";
 import { Icon } from "@/components/ui/icon";
 import { BellIcon, Search01Icon } from "@hugeicons/core-free-icons";
 import { useState, useEffect } from "react";
@@ -8,6 +7,12 @@ import LogoDark from "@/assets/branding/pantri-logo.svg";
 import { Button } from "@/components/ui/button";
 import { Search } from "@/components/ui/search";
 import { ThemeToggle } from "@/components/motion/theme-toggle";
+import { EASE_OUT_CSS } from "@/lib/ease";
+import { cn } from "@/lib/utils";
+
+const GLASS_TRANSITION =
+  `background-color 250ms ${EASE_OUT_CSS}, backdrop-filter 250ms ${EASE_OUT_CSS}` as const;
+const FADE_TRANSITION = `opacity 250ms ${EASE_OUT_CSS}` as const;
 
 export const AppHeader = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -15,24 +20,26 @@ export const AppHeader = () => {
   const logoSrc = resolvedTheme === "dark" ? LogoLight : LogoDark;
 
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 0);
-    window.addEventListener("scroll", onScroll);
+    // Small dead zone prevents glass from flickering on micro-scrolls
+    // and sub-pixel scroll events (e.g. trackpad resting touch).
+    const onScroll = () => setIsScrolled(window.scrollY > 5);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   return (
-    <motion.header
-      className="fixed top-0 left-0 right-0 z-10 border-b border-border flex items-center justify-between h-15 py-3 px-4 md:px-[10%]"
-      animate={{
-        backgroundColor: isScrolled ? "var(--color-background)" : "transparent",
-        backdropFilter: isScrolled ? "blur(50px)" : "blur(0px)",
-      }}
-      transition={{ duration: 0.3, ease: "easeInOut" }}
+    <header
+      className={cn(
+        "fixed top-0 left-0 right-0 z-10 border-b border-border flex items-center justify-between h-15 py-3 px-4 md:px-[10%]",
+        isScrolled
+          ? "bg-background/10 backdrop-blur-xl backdrop-saturate-150"
+          : "bg-transparent",
+      )}
+      style={{ transition: GLASS_TRANSITION }}
     >
-      <motion.div
+      <div
         className="absolute inset-x-0 bottom-0 h-px bg-card"
-        animate={{ opacity: isScrolled ? 1 : 0 }}
-        transition={{ duration: 0.3 }}
+        style={{ opacity: isScrolled ? 1 : 0, transition: FADE_TRANSITION }}
       />
 
       <img src={logoSrc} alt="Pantree Logo" className="w-auto h-8" />
@@ -59,6 +66,6 @@ export const AppHeader = () => {
           iconClassName="h-5 w-5"
         />
       </div>
-    </motion.header>
+    </header>
   );
 };
