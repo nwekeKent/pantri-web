@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { BottomSheet } from "@/components/motion/bottom-sheet";
-import { usePantryCategories } from "../hooks/use-pantry-categories";
+import { usePantryCategories } from "../api/use-pantry-categories";
 
 interface CategoryFilterSheetProps {
   open: boolean;

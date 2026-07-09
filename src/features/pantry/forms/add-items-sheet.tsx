@@ -6,7 +6,7 @@ import { SelectInput } from "@/components/ui/select-input";
 import { Icon } from "@/components/ui/icon";
 import { Add01Icon, Delete01Icon } from "@hugeicons/core-free-icons";
 import { isCustomUnit } from "@/lib/constants";
-import { usePantryCategories } from "../hooks/use-pantry-categories";
+import { usePantryCategories } from "../api/use-pantry-categories";
 import { useAddItemsForm } from "../hooks/use-add-items-form";
 
 export function AddItemsSheet({
