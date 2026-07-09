@@ -8,18 +8,19 @@ import { Add01Icon, Delete01Icon } from "@hugeicons/core-free-icons";
 import { isCustomUnit } from "@/lib/constants";
 import { usePantryCategories } from "../api/use-pantry-categories";
 import { useAddItemsForm } from "../hooks/use-add-items-form";
+import { useHousehold } from "@/hooks/use-household";
 
 export function AddItemsSheet({
   open,
   onClose,
   defaultCategoryId,
-  householdId,
 }: {
   open: boolean;
   onClose: () => void;
   defaultCategoryId?: string;
-  householdId?: string;
 }) {
+  const { household } = useHousehold();
+  const householdId = household?._id;
   const categories = usePantryCategories(householdId) ?? [];
 
   const categoryOptions = categories.map((cat) => ({
@@ -56,7 +57,7 @@ export function AddItemsSheet({
             return (
               <div
                 key={fieldId}
-                className="relative rounded-2xl border border-border p-4"
+                className="relative rounded-2xl border bg-background border-border p-4"
               >
                 <div className="mb-3 flex items-center justify-between">
                   <span className="text-xs font-medium text-para">
@@ -120,6 +121,7 @@ export function AddItemsSheet({
                             onValueChange={fp.onChange}
                             placeholder="Select"
                             options={categoryOptions}
+                            disabled={!!defaultCategoryId}
                           />
                         )}
                       />

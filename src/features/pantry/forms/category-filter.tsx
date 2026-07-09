@@ -1,13 +1,13 @@
 import { cn } from "@/lib/utils";
 import { BottomSheet } from "@/components/motion/bottom-sheet";
 import { usePantryCategories } from "../api/use-pantry-categories";
+import { useHousehold } from "@/hooks/use-household";
 
 interface CategoryFilterSheetProps {
   open: boolean;
   onClose: () => void;
   selected: string | null;
   onSelect: (categoryId: string | null) => void;
-  householdId?: string;
 }
 
 export function CategoryFilterSheet({
@@ -15,9 +15,9 @@ export function CategoryFilterSheet({
   onClose,
   selected,
   onSelect,
-  householdId,
 }: CategoryFilterSheetProps) {
-  const categories = usePantryCategories(householdId) ?? [];
+  const { household } = useHousehold();
+  const categories = usePantryCategories(household?._id) ?? [];
   return (
     <BottomSheet
       open={open}

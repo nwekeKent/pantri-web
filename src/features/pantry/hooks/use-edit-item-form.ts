@@ -39,7 +39,7 @@ export function useEditItemForm({
   const { unitOptions, customUnitNames, addCustomUnit } =
     useCustomUnits(householdId);
 
-  const [showCustomUnit, setShowCustomUnit] = useState(isCustomUnit(item.unit));
+  const [showCustomUnit, setShowCustomUnit] = useState(false);
 
   const submit = handleSubmit(async (data) => {
     await toast.promise(

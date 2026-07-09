@@ -31,11 +31,7 @@ export function PantryPage() {
   if (householdLoading || itemsLoading) return null;
 
   if (items.length === 0) {
-    return (
-      <PantriEmpty
-        onAddItem={() => open("add-items", { householdId: household?._id })}
-      />
-    );
+    return <PantriEmpty onAddItem={() => open("add-items")} />;
   }
 
   return (
@@ -51,11 +47,7 @@ export function PantryPage() {
         className="flex items-center justify-between"
       >
         <h2 className="text-sm font-medium text-foreground">All categories</h2>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => open("add-items", { householdId: household?._id })}
-        >
+        <Button variant="outline" size="sm" onClick={() => open("add-items")}>
           <Icon icon={Add01Icon} size={16} />
           Add Items
         </Button>

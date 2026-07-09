@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SelectInput } from "@/components/ui/select-input";
 import { cn } from "@/lib/utils";
-import { isCustomUnit } from "@/lib/constants";
 import { type PantryItemFormValues } from "@/lib/validations";
 import { useEditItemForm } from "../hooks/use-edit-item-form";
 import type { PantryItem } from "../types";
@@ -111,9 +110,7 @@ export function PantryItemExpanded({
                         <Input
                           type="text"
                           placeholder="Enter custom unit"
-                          value={
-                            fp.value && isCustomUnit(fp.value) ? fp.value : ""
-                          }
+
                           onChange={(e) => {
                             fp.onChange(e.target.value || undefined);
                           }}

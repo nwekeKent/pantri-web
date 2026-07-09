@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -30,17 +30,21 @@ export function useAddItemsForm({
   householdId?: string;
   onClose: () => void;
 }) {
+  const formValues = useMemo(
+    () => ({
+      items: [{ ...EMPTY_ITEM, categoryId: defaultCategoryId ?? "" }],
+    }),
+    [defaultCategoryId],
+  );
+
   const {
     register,
     control,
     handleSubmit,
-    reset,
     formState: { errors },
   } = useForm<AddMultiplePantryItemsFormValues>({
     resolver: zodResolver(addMultiplePantryItemsSchema),
-    defaultValues: {
-      items: [{ ...EMPTY_ITEM, categoryId: defaultCategoryId ?? "" }],
-    },
+    values: formValues,
   });
 
   const { fields, append, remove } = useFieldArray({
@@ -56,10 +60,9 @@ export function useAddItemsForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleClose = useCallback(() => {
-    reset();
     setCustomUnits({});
     onClose();
-  }, [reset, onClose]);
+  }, [onClose]);
 
   const handleAppend = () =>
     append({ ...EMPTY_ITEM, categoryId: defaultCategoryId ?? "" });
