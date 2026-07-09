@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { SelectInput } from "@/components/ui/select-input";
 import { Icon } from "@/components/ui/icon";
 import { Add01Icon, Delete01Icon } from "@hugeicons/core-free-icons";
-import { isCustomUnit } from "@/lib/constants";
 import { usePantryCategories } from "../api/use-pantry-categories";
 import { useAddItemsForm } from "../hooks/use-add-items-form";
 import { useHousehold } from "@/hooks/use-household";
@@ -63,7 +62,6 @@ export function AddItemsSheet({
                   <span className="text-xs font-medium text-para">
                     Item {index + 1}
                   </span>
-
                   <div>
                     <Button
                       variant="outline"
@@ -150,23 +148,13 @@ export function AddItemsSheet({
                         <>
                           <SelectInput
                             value={
-                              customUnits[fieldId]
-                                ? "_other"
-                                : fp.value != null
-                                  ? fp.value
-                                  : "_none"
+                              customUnits[fieldId] ? "_other" : (fp.value ?? "")
                             }
                             onValueChange={(val) => {
                               if (val === "_other") {
                                 setCustomUnits((prev) => ({
                                   ...prev,
                                   [fieldId]: true,
-                                }));
-                                fp.onChange(undefined);
-                              } else if (val === "_none") {
-                                setCustomUnits((prev) => ({
-                                  ...prev,
-                                  [fieldId]: false,
                                 }));
                                 fp.onChange(undefined);
                               } else {
@@ -184,11 +172,7 @@ export function AddItemsSheet({
                             <Input
                               type="text"
                               placeholder="Enter custom unit"
-                              value={
-                                fp.value && isCustomUnit(fp.value)
-                                  ? fp.value
-                                  : ""
-                              }
+                              value={fp.value ?? ""}
                               onChange={(e) => {
                                 fp.onChange(e.target.value || undefined);
                               }}
@@ -228,14 +212,10 @@ export function AddItemsSheet({
                           role="switch"
                           aria-checked={fp.value}
                           onClick={() => fp.onChange(!fp.value)}
-                          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
-                            fp.value ? "bg-primary" : "bg-muted-foreground/30"
-                          }`}
+                          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${fp.value ? "bg-primary" : "bg-muted-foreground/30"}`}
                         >
                           <span
-                            className={`inline-block h-5 w-5 rounded-full bg-background shadow-sm transition-transform ${
-                              fp.value ? "translate-x-5" : "translate-x-0.5"
-                            }`}
+                            className={`inline-block h-5 w-5 rounded-full bg-background shadow-sm transition-transform ${fp.value ? "translate-x-5" : "translate-x-0.5"}`}
                           />
                         </button>
                       )}

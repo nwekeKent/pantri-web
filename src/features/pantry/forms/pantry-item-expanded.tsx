@@ -84,19 +84,10 @@ export function PantryItemExpanded({
                   render={({ field: fp }) => (
                     <>
                       <SelectInput
-                        value={
-                          showCustomUnit
-                            ? "_other"
-                            : fp.value != null
-                              ? fp.value
-                              : "_none"
-                        }
+                        value={showCustomUnit ? "_other" : (fp.value ?? "")}
                         onValueChange={(val) => {
                           if (val === "_other") {
                             setShowCustomUnit(true);
-                            fp.onChange(undefined);
-                          } else if (val === "_none") {
-                            setShowCustomUnit(false);
                             fp.onChange(undefined);
                           } else {
                             setShowCustomUnit(false);
@@ -110,7 +101,7 @@ export function PantryItemExpanded({
                         <Input
                           type="text"
                           placeholder="Enter custom unit"
-
+                          value={fp.value ?? ""}
                           onChange={(e) => {
                             fp.onChange(e.target.value || undefined);
                           }}
@@ -147,14 +138,10 @@ export function PantryItemExpanded({
                     role="switch"
                     aria-checked={fp.value}
                     onClick={() => fp.onChange(!fp.value)}
-                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
-                      fp.value ? "bg-primary" : "bg-muted-foreground/30"
-                    }`}
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${fp.value ? "bg-primary" : "bg-muted-foreground/30"}`}
                   >
                     <span
-                      className={`inline-block h-5 w-5 rounded-full bg-background shadow-sm transition-transform ${
-                        fp.value ? "translate-x-5" : "translate-x-0.5"
-                      }`}
+                      className={`inline-block h-5 w-5 rounded-full bg-background shadow-sm transition-transform ${fp.value ? "translate-x-5" : "translate-x-0.5"}`}
                     />
                   </button>
                 )}

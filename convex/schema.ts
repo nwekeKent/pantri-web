@@ -2,13 +2,8 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { authTables } from "@convex-dev/auth/server";
 
-// Schema is the locked source of truth — see docs/plans/schema-review.md for
-// decisions. Refinements vs the original plan are inline-commented.
-
 export default defineSchema({
   ...authTables,
-
-  // ── Application tables ──
 
   users: defineTable({
     name: v.optional(v.string()),
@@ -61,7 +56,7 @@ export default defineSchema({
     .index("by_household", ["householdId"])
     .index("by_household_order", ["householdId", "order"]),
 
-  customUnits: defineTable({
+  units: defineTable({
     householdId: v.id("households"),
     name: v.string(),
   }).index("by_household", ["householdId"]),

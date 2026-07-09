@@ -26,7 +26,7 @@ export const AppNav = () => {
   const { pathname } = useLocation();
 
   return (
-    <nav className="fixed bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-lg border border-border bg-card/10 px-1.5 py-1.5 shadow-lg backdrop-blur-xl backdrop-saturate-250 min-h-11.5">
+    <nav className="fixed bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-lg border border-border bg-card/20 px-1.5 py-1.5 shadow-lg backdrop-blur-xl backdrop-saturate-250 min-h-11.5">
       {navItems.map((item) => {
         const isActive =
           pathname === item.to ||
@@ -51,7 +51,7 @@ export const AppNav = () => {
             {isActive && (
               <motion.div
                 layoutId="app-nav-indicator"
-                className="absolute inset-0 bg-background/40 shadow-sm rounded-lg"
+                className="absolute inset-0 bg-background shadow-sm rounded-lg"
                 transition={{
                   type: "spring",
                   stiffness: 500,

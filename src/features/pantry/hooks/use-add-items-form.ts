@@ -7,9 +7,8 @@ import {
 } from "@/lib/validations";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/toast-utils";
-import { isCustomUnit } from "@/lib/constants";
 import { useAddItems } from "../api/use-add-items";
-import { useCustomUnits } from "../api/use-custom-units";
+import { useUnits } from "../api/use-units";
 import type { Id } from "@/convex/_generated/dataModel";
 
 const EMPTY_ITEM = {
@@ -31,9 +30,7 @@ export function useAddItemsForm({
   onClose: () => void;
 }) {
   const formValues = useMemo(
-    () => ({
-      items: [{ ...EMPTY_ITEM, categoryId: defaultCategoryId ?? "" }],
-    }),
+    () => ({ items: [{ ...EMPTY_ITEM, categoryId: defaultCategoryId ?? "" }] }),
     [defaultCategoryId],
   );
 
@@ -47,14 +44,9 @@ export function useAddItemsForm({
     values: formValues,
   });
 
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: "items",
-  });
-
+  const { fields, append, remove } = useFieldArray({ control, name: "items" });
   const addItems = useAddItems();
-  const { unitOptions, customUnitNames, addCustomUnit } =
-    useCustomUnits(householdId);
+  const { unitOptions, unitNames, addUnit } = useUnits(householdId);
 
   const [customUnits, setCustomUnits] = useState<Record<string, boolean>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -100,16 +92,12 @@ export function useAddItemsForm({
       );
 
       for (const item of data.items) {
-        if (
-          item.unit &&
-          isCustomUnit(item.unit) &&
-          !customUnitNames.includes(item.unit)
-        ) {
-          await addCustomUnit(item.unit);
+        if (item.unit && !unitNames.includes(item.unit)) {
+          await addUnit(item.unit);
         }
       }
     } catch {
-      // mutation will surface error via Convex
+      /* mutation will surface error via Convex */
     }
     setIsSubmitting(false);
     handleClose();

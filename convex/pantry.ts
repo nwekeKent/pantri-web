@@ -50,18 +50,13 @@ const pantryItemInput = v.object({
 });
 
 export const addItems = mutation({
-  args: {
-    householdId: v.id("households"),
-    items: v.array(pantryItemInput),
-  },
+  args: { householdId: v.id("households"), items: v.array(pantryItemInput) },
   handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
     await requireRole(ctx, userId, args.householdId, "write");
-
     const now = Date.now();
 
-    // Find the household's restock list
     const restockList = await ctx.db
       .query("shoppingLists")
       .withIndex("by_household_type", (q) =>
@@ -83,7 +78,6 @@ export const addItems = mutation({
         addedBy: userId,
       });
 
-      // Auto-add to restock list if low and autoRestock enabled
       if (restockList && item.autoRestock && item.amount <= item.threshold) {
         await ctx.db.insert("listItems", {
           listId: restockList._id,
@@ -118,10 +112,8 @@ export const editItem = mutation({
   handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
-
     const existing = await ctx.db.get(args.itemId);
     if (!existing) throw new Error("Item not found");
-
     await requireRole(ctx, userId, existing.householdId, "write");
 
     const updates: Record<string, unknown> = {};
@@ -129,28 +121,20 @@ export const editItem = mutation({
       if (val === undefined || val === null) continue;
       updates[key] = val;
     }
-
     await ctx.db.patch(args.itemId, updates);
   },
 });
 
 export const updateStock = mutation({
-  args: {
-    itemId: v.id("pantryItems"),
-    newAmount: v.number(),
-  },
+  args: { itemId: v.id("pantryItems"), newAmount: v.number() },
   handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
-
     const item = await ctx.db.get(args.itemId);
     if (!item) throw new Error("Item not found");
-
     await requireRole(ctx, userId, item.householdId, "write");
-
     await ctx.db.patch(args.itemId, { amount: args.newAmount });
 
-    // Sync restock list per schema-review.md § Restock list semantics
     const restockList = await ctx.db
       .query("shoppingLists")
       .withIndex("by_household_type", (q) =>
@@ -158,10 +142,8 @@ export const updateStock = mutation({
       )
       .filter((q) => q.eq(q.field("archivedAt"), undefined))
       .first();
-
     if (!restockList) return;
 
-    // Find existing auto-added row for this pantry item
     const existingRow = await ctx.db
       .query("listItems")
       .withIndex("by_pantryItem", (q) => q.eq("pantryItemId", args.itemId))
@@ -170,7 +152,6 @@ export const updateStock = mutation({
 
     if (item.autoRestock && args.newAmount <= item.threshold) {
       if (!existingRow) {
-        // Newly low — auto-add to restock list
         await ctx.db.insert("listItems", {
           listId: restockList._id,
           name: item.name,
@@ -186,19 +167,16 @@ export const updateStock = mutation({
           addedBy: userId,
         });
       } else if (existingRow.ticked === true) {
-        // Re-low after tick — untick and bump to top (no duplicate)
         await ctx.db.patch(existingRow._id, {
           ticked: false,
           tickedAt: undefined,
         });
       }
-      // If existingRow exists and is unticked — already on the list, no-op
     } else if (
       existingRow &&
       existingRow.ticked === false &&
       args.newAmount >= item.threshold
     ) {
-      // Recovered — remove the auto-added row
       await ctx.db.delete(existingRow._id);
     }
   },
@@ -209,22 +187,15 @@ export const deleteItem = mutation({
   handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
-
     const item = await ctx.db.get(args.itemId);
     if (!item) throw new Error("Item not found");
-
     await requireRole(ctx, userId, item.householdId, "write");
 
-    // Also remove any linked auto-added list items
     const linkedItems = await ctx.db
       .query("listItems")
       .withIndex("by_pantryItem", (q) => q.eq("pantryItemId", args.itemId))
       .collect();
-
-    for (const li of linkedItems) {
-      await ctx.db.delete(li._id);
-    }
-
+    for (const li of linkedItems) await ctx.db.delete(li._id);
     await ctx.db.delete(args.itemId);
   },
 });
@@ -241,15 +212,15 @@ const DEFAULT_UNITS = [
   "oz",
 ];
 
-// ── Custom Units ──
+// ── Units ──
 
-export const getCustomUnits = query({
+export const getUnits = query({
   args: { householdId: v.id("households") },
   handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
     await getMember(ctx, userId, args.householdId);
     const dbUnits = await ctx.db
-      .query("customUnits")
+      .query("units")
       .withIndex("by_household", (q) => q.eq("householdId", args.householdId))
       .collect();
     const dbNames = new Set(dbUnits.map((u) => u.name));
@@ -263,22 +234,19 @@ export const getCustomUnits = query({
   },
 });
 
-export const addCustomUnit = mutation({
-  args: {
-    householdId: v.id("households"),
-    name: v.string(),
-  },
+export const addUnit = mutation({
+  args: { householdId: v.id("households"), name: v.string() },
   handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
     await requireRole(ctx, userId, args.householdId, "write");
     const existing = await ctx.db
-      .query("customUnits")
+      .query("units")
       .withIndex("by_household", (q) => q.eq("householdId", args.householdId))
       .filter((q) => q.eq(q.field("name"), args.name))
       .first();
     if (!existing) {
-      await ctx.db.insert("customUnits", {
+      await ctx.db.insert("units", {
         householdId: args.householdId,
         name: args.name,
       });

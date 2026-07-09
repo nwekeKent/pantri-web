@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { isCustomUnit } from "@/lib/constants";
 import { toast } from "@/lib/toast";
 import { getErrorMessage } from "@/lib/toast-utils";
 import { pantryItemSchema, type PantryItemFormValues } from "@/lib/validations";
-import { useCustomUnits } from "../api/use-custom-units";
+import { useUnits } from "../api/use-units";
 import type { PantryItem } from "../types";
 
 export function useEditItemForm({
@@ -36,20 +35,14 @@ export function useEditItemForm({
     },
   });
 
-  const { unitOptions, customUnitNames, addCustomUnit } =
-    useCustomUnits(householdId);
-
+  const { unitOptions, unitNames, addUnit } = useUnits(householdId);
   const [showCustomUnit, setShowCustomUnit] = useState(false);
 
   const submit = handleSubmit(async (data) => {
     await toast.promise(
       (async () => {
-        if (
-          data.unit &&
-          isCustomUnit(data.unit) &&
-          !customUnitNames.includes(data.unit)
-        ) {
-          await addCustomUnit(data.unit);
+        if (data.unit && !unitNames.includes(data.unit)) {
+          await addUnit(data.unit);
         }
         onSave(data);
       })(),

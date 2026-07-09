@@ -17,5 +17,5 @@ export {
   useEditItem,
   useUpdateStock,
   useDeleteItem,
-  useCustomUnits,
+  useUnits,
 } from "./api";
