@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "@/lib/toast";
-import { getErrorMessage } from "@/lib/toast-utils";
+import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/utils";
 import { pantryItemSchema, type PantryItemFormValues } from "@/lib/validations";
 import { useUnits } from "../api/use-units";
 import type { PantryItem } from "../types";
@@ -44,7 +44,7 @@ export function useEditItemForm({
         if (data.unit && !unitNames.includes(data.unit)) {
           await addUnit(data.unit);
         }
-        onSave(data);
+        await onSave(data);
       })(),
       {
         loading: "Saving…",

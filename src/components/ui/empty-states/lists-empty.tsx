@@ -8,13 +8,10 @@ interface ListsEmptyProps {
   onCustomList?: () => void;
 }
 
-export function ListsEmpty({
-  onRestockList,
-  onCustomList,
-}: ListsEmptyProps) {
+export function ListsEmpty({ onRestockList, onCustomList }: ListsEmptyProps) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6 text-center">
-      <ListsEmptySvg className="w-full max-w-[600px] h-40 text-card" />
+      <ListsEmptySvg className="w-auto max-w-full h-40 text-card" />
       {/* Heading */}
       <div className="flex flex-col items-center gap-2">
         <h2 className="text-lg font-semibold text-foreground">No lists yet</h2>

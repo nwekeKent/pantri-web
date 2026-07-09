@@ -4,7 +4,7 @@ import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { ConvexAuthProvider } from "@convex-dev/auth/react";
 
 import "./index.css";
-import { Toaster } from "./lib/toast";
+import { Toaster } from "@/components/ui/sonner";
 import { convex } from "./convex";
 
 // Import the generated route tree

@@ -9,10 +9,10 @@ interface PantriEmptyProps {
 
 export function PantriEmpty({ onAddItem }: PantriEmptyProps) {
   return (
-    <div className="flex flex-col h-full items-center justify-center gap-8 text-center">
+    <div className="flex flex-col h-[70vh] items-center justify-center gap-8 text-center">
       {/* SVG illustration */}
 
-      <PantriEmptySvg className="w-auto h-20 text-para/30 dark:text-card" />
+      <PantriEmptySvg className="w-auto max-w-full h-15 text-para/30 dark:text-card" />
 
       {/* Heading */}
       <div className="flex flex-col items-center gap-2">
