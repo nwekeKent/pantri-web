@@ -5,6 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { ArrowLeft01Icon, Add01Icon } from "@hugeicons/core-free-icons";
 import { useSheetStore } from "@/store";
 import { useHousehold } from "@/hooks/use-household";
+import { SwipeableList } from "@/components/motion/swipeable-list";
 import { PantryItem } from "../components/pantry-item";
 import { PantryItemExpanded } from "../forms/pantry-item-expanded";
 import { usePantry, TABS } from "../hooks/use-pantry";
@@ -18,8 +19,9 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
     category,
     itemCount,
     lowCount,
-    attentionItems,
-    stockItems,
+    attentionListItems,
+    stockListItems,
+    itemsById,
     isLoading,
     activeTab,
     setActiveTab,
@@ -27,9 +29,29 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
     setEditingItemId,
     updateStock,
     editItem,
+    handleSwipeAction,
   } = usePantry(categoryId, householdId);
 
   if (!category || isLoading) return null;
+
+  const renderItem = ({ id }: { id: string }) => {
+    const pantryItem = itemsById.get(id);
+    if (!pantryItem) return null;
+
+    if (editingItemId === pantryItem._id) {
+      return (
+        <PantryItemExpanded
+          item={pantryItem}
+          categoryId={categoryId}
+          householdId={householdId}
+          onSave={(data) => editItem(pantryItem._id, data)}
+          onCancel={() => setEditingItemId(null)}
+        />
+      );
+    }
+
+    return <PantryItem item={pantryItem} onUpdateStock={updateStock} />;
+  };
 
   return (
     <div className="flex flex-col gap-8">
@@ -93,63 +115,35 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
 
       {/* Items list */}
       <div className="flex flex-col gap-3">
-        {attentionItems.length > 0 && (
+        {attentionListItems.length > 0 && (
           <>
             <h3 className="text-xs font-medium uppercase tracking-wider text-para">
               Needs attention
             </h3>
-            {attentionItems.map((item) =>
-              editingItemId === item._id ? (
-                <PantryItemExpanded
-                  key={item._id}
-                  item={item}
-                  categoryId={categoryId}
-                  householdId={householdId}
-                  onSave={(data) => editItem(item._id, data)}
-                  onCancel={() => setEditingItemId(null)}
-                />
-              ) : (
-                <PantryItem
-                  key={item._id}
-                  item={item}
-                  onUpdateStock={updateStock}
-                  onEdit={setEditingItemId}
-                />
-              ),
-            )}
+            <SwipeableList
+              items={attentionListItems}
+              renderItem={renderItem}
+              onAction={handleSwipeAction}
+            />
           </>
         )}
 
-        {stockItems.length > 0 && (
+        {stockListItems.length > 0 && (
           <>
             <h3
               className={
-                attentionItems.length > 0
+                attentionListItems.length > 0
                   ? "mt-2 text-xs font-medium uppercase tracking-wider text-para"
                   : "text-xs font-medium uppercase tracking-wider text-para"
               }
             >
               In stock
             </h3>
-            {stockItems.map((item) =>
-              editingItemId === item._id ? (
-                <PantryItemExpanded
-                  key={item._id}
-                  item={item}
-                  categoryId={categoryId}
-                  householdId={householdId}
-                  onSave={(data) => editItem(item._id, data)}
-                  onCancel={() => setEditingItemId(null)}
-                />
-              ) : (
-                <PantryItem
-                  key={item._id}
-                  item={item}
-                  onUpdateStock={updateStock}
-                  onEdit={setEditingItemId}
-                />
-              ),
-            )}
+            <SwipeableList
+              items={stockListItems}
+              renderItem={renderItem}
+              onAction={handleSwipeAction}
+            />
           </>
         )}
       </div>

@@ -278,6 +278,50 @@ export const deleteItem = mutation({
   },
 });
 
+export const addToRestockList = mutation({
+  args: { itemId: v.id("pantryItems") },
+  handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+    const item = await ctx.db.get(args.itemId);
+    if (!item) throw new Error("Item not found");
+    await requireRole(ctx, userId, item.householdId, "write");
+
+    const restockList = await ctx.db
+      .query("shoppingLists")
+      .withIndex("by_household_type", (q) =>
+        q.eq("householdId", item.householdId).eq("type", "restock"),
+      )
+      .filter((q) => q.eq(q.field("archivedAt"), undefined))
+      .first();
+
+    if (!restockList) throw new Error("No restock list found");
+
+    const existing = await ctx.db
+      .query("listItems")
+      .withIndex("by_pantryItem", (q) => q.eq("pantryItemId", args.itemId))
+      .filter((q) => q.eq(q.field("listId"), restockList._id))
+      .first();
+
+    if (existing) throw new Error("Already on restock list");
+
+    await ctx.db.insert("listItems", {
+      listId: restockList._id,
+      name: item.name,
+      categoryId: item.categoryId,
+      amount: item.threshold - item.amount + 1,
+      unit: item.unit,
+      ticked: false,
+      tickedAt: undefined,
+      origin: "manual",
+      pantryItemId: args.itemId,
+      recipeId: undefined,
+      addedAt: Date.now(),
+      addedBy: userId,
+    });
+  },
+});
+
 const DEFAULT_UNITS = [
   "g",
   "kg",

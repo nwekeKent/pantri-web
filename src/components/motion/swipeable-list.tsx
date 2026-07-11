@@ -45,6 +45,7 @@ export type SwipeableListItem = {
   leftActions?: SwipeAction[];
   rightActions?: SwipeAction[];
   disabled?: boolean;
+  surfaceClassName?: string;
 };
 
 export type SwipeableListClassNames = {
@@ -440,6 +441,7 @@ function SwipeableListRow({
         className={cn(
           "relative z-10 min-h-[72px] cursor-grab touch-pan-y select-none rounded-2xl border border-border bg-card px-4 py-3 shadow-sm active:cursor-grabbing",
           classNames?.surface,
+          item.surfaceClassName,
         )}
       >
         {renderItem ? renderItem(item) : (item.content ?? defaultContent)}

@@ -5,4 +5,5 @@ export { useAddItems } from "./use-add-items";
 export { useEditItem } from "./use-edit-item";
 export { useUpdateStock } from "./use-update-stock";
 export { useDeleteItem } from "./use-delete-item";
+export { useAddToRestockList } from "./use-add-to-restock-list";
 export { useUnits } from "./use-units";

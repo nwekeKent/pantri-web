@@ -6,6 +6,7 @@ export {
   useEditItem,
   useUpdateStock,
   useDeleteItem,
+  useAddToRestockList,
   useUnits,
 } from "../api";
 
