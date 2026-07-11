@@ -151,7 +151,7 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
       {/* Add button */}
       <Button
         variant="outline"
-        className="mx-auto w-full max-w-xs gap-2 rounded-full"
+        className="mx-auto w-full max-w-xs gap-2"
         onClick={() => open("add-items", { categoryId })}
       >
         <Icon icon={Add01Icon} size={16} />
