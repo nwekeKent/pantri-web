@@ -30,3 +30,19 @@ export interface PantryStats {
   runningLow: number;
   outOfStock: number;
 }
+
+export interface CategorySummary {
+  category: PantryCategory;
+  items: PantryItem[];
+  remainingCount: number;
+  totalItems: number;
+  status: ItemStatus;
+  statusLabel: string;
+  totalAmount: number;
+  totalThreshold: number;
+}
+
+export interface PantryDashboard {
+  categories: CategorySummary[];
+  stats: PantryStats;
+}

@@ -1,43 +1,30 @@
-import { useMemo } from "react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { useSheetStore } from "@/store";
 import { useHousehold } from "@/hooks/use-household";
-import { usePantryCategories, usePantryItems } from "../api";
+import { usePantryDashboard } from "../api";
 import { DashboardStats } from "../components/dashboard-stats";
 import { CategoryCard } from "../components/category-card";
 import { PantriEmpty } from "@/components/ui/empty-states/pantri-empty";
-import type { PantryItem } from "../types";
 
 export function PantryPage() {
   const { household, isLoading: householdLoading } = useHousehold();
   const householdId = household?._id;
-  const categories = usePantryCategories(householdId);
-  const { items, stats, isLoading: itemsLoading } = usePantryItems(householdId);
+  const { data, isLoading: dashboardLoading } = usePantryDashboard(householdId);
   const { open } = useSheetStore();
 
-  const itemsByCategory = useMemo(() => {
-    const map = new Map<string, PantryItem[]>();
-    for (const item of items) {
-      const list = map.get(item.categoryId) ?? [];
-      list.push(item);
-      map.set(item.categoryId, list);
-    }
-    return map;
-  }, [items]);
+  if (householdLoading || dashboardLoading) return null;
 
-  if (householdLoading || itemsLoading) return null;
-
-  if (items.length === 0) {
+  if (!data || data.stats.totalItems === 0) {
     return <PantriEmpty onAddItem={() => open("add-items")} />;
   }
 
   return (
     <div className="flex flex-col gap-6">
       {/* Stats */}
-      <DashboardStats stats={stats} />
+      <DashboardStats stats={data.stats} />
 
       {/* Section header */}
       <motion.div
@@ -55,12 +42,11 @@ export function PantryPage() {
 
       {/* Category grid */}
       <div className="flex flex-col gap-3">
-        {categories?.map((category, index) => (
+        {data.categories.map((summary, index) => (
           <CategoryCard
-            key={category._id}
-            category={category}
+            key={summary.category._id}
+            summary={summary}
             index={index}
-            items={itemsByCategory.get(category._id) ?? []}
           />
         ))}
       </div>

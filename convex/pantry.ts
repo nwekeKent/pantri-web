@@ -38,6 +38,84 @@ export const getPantryItems = query({
   },
 });
 
+export const getCategorySummaries = query({
+  args: { householdId: v.id("households") },
+  handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    await getMember(ctx, userId, args.householdId);
+
+    const categories = await ctx.db
+      .query("categories")
+      .withIndex("by_household_order", (q) =>
+        q.eq("householdId", args.householdId),
+      )
+      .collect();
+
+    const summaries = [];
+    let totalItems = 0;
+    let runningLow = 0;
+    let outOfStock = 0;
+
+    for (const category of categories) {
+      const items = await ctx.db
+        .query("pantryItems")
+        .withIndex("by_household_category", (q) =>
+          q.eq("householdId", args.householdId).eq("categoryId", category._id),
+        )
+        .collect();
+
+      let catLowCount = 0;
+      let catEmptyCount = 0;
+      let catTotalAmount = 0;
+      let catTotalThreshold = 0;
+
+      for (const item of items) {
+        totalItems++;
+        catTotalAmount += item.amount;
+        catTotalThreshold += item.threshold;
+
+        if (item.amount === 0) {
+          outOfStock++;
+          catEmptyCount++;
+        } else if (item.amount <= item.threshold) {
+          runningLow++;
+          catLowCount++;
+        }
+      }
+
+      let status: "good" | "low" | "empty";
+      let statusLabel: string;
+
+      if (catEmptyCount > 0) {
+        status = "empty";
+        statusLabel = `${catEmptyCount} empty`;
+      } else if (catLowCount > 0) {
+        status = "low";
+        statusLabel = `${catLowCount} low`;
+      } else {
+        status = "good";
+        statusLabel = "All good";
+      }
+
+      summaries.push({
+        category,
+        items: items.slice(0, 3),
+        remainingCount: Math.max(0, items.length - 3),
+        totalItems: items.length,
+        status,
+        statusLabel,
+        totalAmount: catTotalAmount,
+        totalThreshold: catTotalThreshold,
+      });
+    }
+
+    return {
+      categories: summaries,
+      stats: { totalItems, runningLow, outOfStock },
+    };
+  },
+});
+
 // ── Mutations ──
 
 const pantryItemInput = v.object({

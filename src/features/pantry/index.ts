@@ -9,10 +9,13 @@ export type {
   PantryItem,
   PantryStats,
   ItemStatus,
+  CategorySummary,
+  PantryDashboard,
 } from "./types";
 export {
   usePantryCategories,
   usePantryItems,
+  usePantryDashboard,
   useAddItems,
   useEditItem,
   useUpdateStock,

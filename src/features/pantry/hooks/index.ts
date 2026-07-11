@@ -1,6 +1,7 @@
 export {
   usePantryCategories,
   usePantryItems,
+  usePantryDashboard,
   useAddItems,
   useEditItem,
   useUpdateStock,

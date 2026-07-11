@@ -2,32 +2,11 @@ import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { StockBar } from "./stock-bar";
-import type { PantryCategory, PantryItem } from "../types";
+import type { CategorySummary } from "../types";
 
 interface CategoryCardProps {
-  category: PantryCategory;
+  summary: CategorySummary;
   index: number;
-  items: PantryItem[];
-}
-
-function getCategoryStatus(items: PantryItem[]) {
-  let lowCount = 0;
-  let emptyCount = 0;
-
-  for (const item of items) {
-    if (item.amount === 0) emptyCount++;
-    else if (item.amount <= item.threshold) {
-      lowCount++;
-    }
-  }
-
-  if (emptyCount > 0) {
-    return { label: `${emptyCount} empty`, variant: "empty" as const };
-  }
-  if (lowCount > 0) {
-    return { label: `${lowCount} low`, variant: "low" as const };
-  }
-  return { label: "All good", variant: "good" as const };
 }
 
 const STATUS_STYLES = {
@@ -36,13 +15,17 @@ const STATUS_STYLES = {
   good: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
 };
 
-export function CategoryCard({ category, index, items }: CategoryCardProps) {
-  const status = getCategoryStatus(items);
-  const topItems = items.slice(0, 3);
-  const remaining = items.length - topItems.length;
-
-  const totalAmount = items.reduce((sum, item) => sum + item.amount, 0);
-  const totalThreshold = items.reduce((sum, item) => sum + item.threshold, 0);
+export function CategoryCard({ summary, index }: CategoryCardProps) {
+  const {
+    category,
+    items,
+    remainingCount,
+    totalItems,
+    status,
+    statusLabel,
+    totalAmount,
+    totalThreshold,
+  } = summary;
 
   return (
     <motion.div
@@ -69,24 +52,24 @@ export function CategoryCard({ category, index, items }: CategoryCardProps) {
             </div>
             <div>
               <h3 className="font-semibold text-foreground">{category.name}</h3>
-              <p className="text-xs text-para">{items.length} items</p>
+              <p className="text-xs text-para">{totalItems} items</p>
             </div>
           </div>
-          {items.length > 0 && (
+          {totalItems > 0 && (
             <span
               className={cn(
                 "shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
-                STATUS_STYLES[status.variant],
+                STATUS_STYLES[status],
               )}
             >
-              {status.label}
+              {statusLabel}
             </span>
           )}
         </div>
 
         {/* Item chips */}
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          {topItems.map((item) => (
+          {items.map((item) => (
             <span
               key={item._id}
               className="inline-flex items-center gap-1 rounded-lg bg-background/60 px-2 py-1 text-xs text-foreground"
@@ -98,13 +81,13 @@ export function CategoryCard({ category, index, items }: CategoryCardProps) {
               </span>
             </span>
           ))}
-          {remaining > 0 && (
-            <span className="text-xs text-para">+{remaining}</span>
+          {remainingCount > 0 && (
+            <span className="text-xs text-para">+{remainingCount}</span>
           )}
         </div>
 
         {/* Stock bar */}
-        {items.length > 0 && (
+        {totalItems > 0 && (
           <StockBar
             amount={totalAmount}
             threshold={totalThreshold}
