@@ -57,45 +57,32 @@ export function useListDetail(listId: string, categories?: PantryCategory[]) {
 
   const tickedCount = items?.filter((i) => i.ticked).length ?? 0;
 
-  const toggleItem = async (itemId: string, ticked: boolean) => {
-    await toast.promise(
-      toggleMutation({ itemId: itemId as Id<"listItems">, ticked }),
-      {
-        loading: "Updating…",
-        success: ticked ? "Item ticked" : "Item unticked",
-        error: (err) => `Could not update: ${getErrorMessage(err)}`,
+  const toggleItem = (itemId: string, ticked: boolean) => {
+    toggleMutation({ itemId: itemId as Id<"listItems">, ticked }).catch(
+      (err) => {
+        toast.error(`Could not update: ${getErrorMessage(err)}`);
       },
     );
   };
 
-  const addItem = async (name: string) => {
-    await toast.promise(
-      addMutation({ listId: listId as Id<"shoppingLists">, name }),
-      {
-        loading: "Adding…",
-        success: `${name} added`,
-        error: (err) => `Could not add: ${getErrorMessage(err)}`,
+  const addItem = (name: string) => {
+    addMutation({ listId: listId as Id<"shoppingLists">, name }).catch(
+      (err) => {
+        toast.error(`Could not add: ${getErrorMessage(err)}`);
       },
     );
   };
 
-  const deleteItem = async (itemId: string) => {
-    await toast.promise(deleteMutation({ itemId: itemId as Id<"listItems"> }), {
-      loading: "Removing…",
-      success: "Item removed",
-      error: (err) => `Could not remove: ${getErrorMessage(err)}`,
+  const deleteItem = (itemId: string) => {
+    deleteMutation({ itemId: itemId as Id<"listItems"> }).catch((err) => {
+      toast.error(`Could not remove: ${getErrorMessage(err)}`);
     });
   };
 
-  const clearTicked = async () => {
-    await toast.promise(
-      clearTickedMutation({ listId: listId as Id<"shoppingLists"> }),
-      {
-        loading: "Clearing ticked…",
-        success: "Ticked items cleared",
-        error: (err) => `Could not clear: ${getErrorMessage(err)}`,
-      },
-    );
+  const clearTicked = () => {
+    clearTickedMutation({ listId: listId as Id<"shoppingLists"> })
+      .then(() => toast.success("Ticked items cleared"))
+      .catch((err) => toast.error(`Could not clear: ${getErrorMessage(err)}`));
   };
 
   return {

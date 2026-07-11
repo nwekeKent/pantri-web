@@ -1,13 +1,26 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
+import { useMutation } from "convex/react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import {
   ArrowLeft01Icon,
   MoreVerticalIcon,
   CheckIcon,
+  Archive01Icon,
+  Delete01Icon,
 } from "@hugeicons/core-free-icons";
-import { useSheetStore } from "@/store";
+import { getErrorMessage } from "@/lib/utils";
+import { api } from "@/convex/_generated/api";
+import type { Id } from "@/convex/_generated/dataModel";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu";
 import { useHousehold } from "@/hooks/use-household";
 import { usePantryCategories } from "@/features/pantry";
 import { useListDetail } from "../hooks";
@@ -17,6 +30,7 @@ import { ListGroupHeader } from "../components/list-group-header";
 import { ListItemRow } from "../components/list-item-row";
 
 export function ListDetailPage({ listId }: { listId: string }) {
+  const router = useRouter();
   const { household } = useHousehold();
   const householdId = household?._id;
   const categories = usePantryCategories(householdId) ?? [];
@@ -30,14 +44,47 @@ export function ListDetailPage({ listId }: { listId: string }) {
     addItem,
     deleteItem,
   } = useListDetail(listId, categories);
-  const { open } = useSheetStore();
+
+  const archiveListMutation = useMutation(api.lists.archiveList);
+  const unarchiveListMutation = useMutation(api.lists.unarchiveList);
+  const deleteListMutation = useMutation(api.lists.deleteList);
 
   if (isLoading || !list) return null;
 
   const allTicked = items.length > 0 && tickedCount === items.length;
+  const isRestock = list.type === "restock";
+  const isArchived = !!list.archivedAt;
+
+  const handleArchive = () => {
+    if (isArchived) {
+      unarchiveListMutation({
+        listId: list._id as Id<"shoppingLists">,
+      })
+        .then(() => toast.success("List restored"))
+        .catch((err) => {
+          toast.error(`Could not restore: ${getErrorMessage(err)}`);
+        });
+    } else {
+      const listId = list._id as Id<"shoppingLists">;
+      router.navigate({ to: "/app/shopping-lists" });
+      archiveListMutation({ listId })
+        .then(() => toast.success("List archived"))
+        .catch((err) => {
+          toast.error(`Could not archive: ${getErrorMessage(err)}`);
+        });
+    }
+  };
+
+  const handleDelete = () => {
+    const listId = list._id as Id<"shoppingLists">;
+    router.navigate({ to: "/app/shopping-lists" });
+    deleteListMutation({ listId }).catch((err) => {
+      toast.error(`Could not delete: ${getErrorMessage(err)}`);
+    });
+  };
 
   return (
-    <div className="flex flex-col gap-5 pb-32">
+    <div className="flex flex-col gap-5 pb-24">
       <div className="relative flex items-center justify-center">
         <Link
           to="/app/shopping-lists"
@@ -46,22 +93,34 @@ export function ListDetailPage({ listId }: { listId: string }) {
           <Icon icon={ArrowLeft01Icon} size={16} />
           Lists
         </Link>
-        <h1 className="text-lg font-semibold text-foreground">{list.name}</h1>
-        <Button
-          variant="outline"
-          size="icon"
-          className="absolute right-0 h-9 w-9"
-          onClick={() =>
-            open("list-options", {
-              listId: list._id,
-              listName: list.name,
-              isRestock: list.type === "restock",
-              isArchived: !!list.archivedAt,
-            })
-          }
-        >
-          <Icon icon={MoreVerticalIcon} size={18} />
-        </Button>
+        <h1 className="text-lg font-semibold text-foreground">
+            {list.name}
+          </h1>
+
+        {!isRestock && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                className="absolute right-0 h-9 w-9"
+              >
+                <Icon icon={MoreVerticalIcon} size={18} />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-40">
+              <DropdownMenuItem onClick={handleArchive}>
+                <Icon icon={Archive01Icon} size={16} />
+                {isArchived ? "Unarchive" : "Archive"}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onClick={handleDelete}>
+                <Icon icon={Delete01Icon} size={16} />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </div>
 
       <motion.div
@@ -122,10 +181,12 @@ export function ListDetailPage({ listId }: { listId: string }) {
         ))}
       </div>
 
-      <InlineAddItem
-        onAdd={(name) => addItem(name)}
-        placeholder="Add item..."
-      />
+      <div className="mt-3">
+        <InlineAddItem
+          onAdd={(name) => addItem(name)}
+          placeholder="Add item..."
+        />
+      </div>
     </div>
   );
 }

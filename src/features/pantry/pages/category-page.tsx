@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { ArrowLeft01Icon, Add01Icon } from "@hugeicons/core-free-icons";
@@ -19,8 +19,10 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
     category,
     itemCount,
     lowCount,
-    attentionListItems,
-    stockListItems,
+    emptyCount,
+    outOfStockListItems,
+    lowListItems,
+    inStockListItems,
     itemsById,
     isLoading,
     activeTab,
@@ -87,6 +89,11 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
           </h2>
           <p className="text-xs text-para">{itemCount} items</p>
           <div className="mt-1.5 flex gap-2">
+            {emptyCount > 0 && (
+              <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[11px] font-medium text-destructive">
+                {emptyCount} out of stock
+              </span>
+            )}
             {lowCount > 0 && (
               <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-500">
                 {lowCount} running low
@@ -115,37 +122,70 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
 
       {/* Items list */}
       <div className="flex flex-col gap-3">
-        {attentionListItems.length > 0 && (
-          <>
-            <h3 className="text-xs font-medium uppercase tracking-wider text-para">
-              Needs attention
-            </h3>
-            <SwipeableList
-              items={attentionListItems}
-              renderItem={renderItem}
-              onAction={handleSwipeAction}
-            />
-          </>
-        )}
-
-        {stockListItems.length > 0 && (
-          <>
-            <h3
-              className={
-                attentionListItems.length > 0
-                  ? "mt-2 text-xs font-medium uppercase tracking-wider text-para"
-                  : "text-xs font-medium uppercase tracking-wider text-para"
-              }
+        <AnimatePresence mode="popLayout">
+          {outOfStockListItems.length > 0 && (
+            <motion.div
+              key="out-of-stock-section"
+              layout
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ type: "spring", stiffness: 500, damping: 30 }}
+              className="flex flex-col gap-2"
             >
-              In stock
-            </h3>
-            <SwipeableList
-              items={stockListItems}
-              renderItem={renderItem}
-              onAction={handleSwipeAction}
-            />
-          </>
-        )}
+              <h3 className="text-xs font-medium uppercase tracking-wider text-destructive">
+                Out of stock
+              </h3>
+              <SwipeableList
+                items={outOfStockListItems}
+                renderItem={renderItem}
+                onAction={handleSwipeAction}
+              />
+            </motion.div>
+          )}
+
+          {lowListItems.length > 0 && (
+            <motion.div
+              key="low-section"
+              layout
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ type: "spring", stiffness: 500, damping: 30 }}
+              className="flex flex-col gap-2"
+            >
+              <h3 className="text-xs font-medium uppercase tracking-wider text-amber-500">
+                Running low
+              </h3>
+              <SwipeableList
+                items={lowListItems}
+                renderItem={renderItem}
+                onAction={handleSwipeAction}
+              />
+            </motion.div>
+          )}
+
+          {inStockListItems.length > 0 && (
+            <motion.div
+              key="stock-section"
+              layout
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ type: "spring", stiffness: 500, damping: 30 }}
+              className="flex flex-col gap-2"
+            >
+              <h3 className="text-xs font-medium uppercase tracking-wider text-para">
+                In stock
+              </h3>
+              <SwipeableList
+                items={inStockListItems}
+                renderItem={renderItem}
+                onAction={handleSwipeAction}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Add button */}

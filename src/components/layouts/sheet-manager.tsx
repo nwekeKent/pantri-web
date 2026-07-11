@@ -1,3 +1,4 @@
+import { useRouter } from "@tanstack/react-router";
 import { useSheetStore } from "@/store";
 import { NewListSheet, ListOptionsSheet } from "@/features/lists";
 import {
@@ -13,9 +14,13 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 
 export function SheetManager() {
+  const router = useRouter();
   const { activeSheet, sheetProps, close } = useSheetStore();
 
   const createListMutation = useMutation(api.lists.createList);
+  const navigateToListRoot = () =>
+    router.navigate({ to: "/app/shopping-lists" });
+
   const renameListMutation = useMutation(api.lists.renameList);
   const archiveListMutation = useMutation(api.lists.archiveList);
   const unarchiveListMutation = useMutation(api.lists.unarchiveList);
@@ -45,21 +50,16 @@ export function SheetManager() {
       <NewListSheet
         open={activeSheet === "new-list"}
         onClose={close}
-        onCreate={async (name, groupBy) => {
+        onCreate={(name) => {
           if (!householdId) return;
-          await toast.promise(
-            createListMutation({
-              householdId: householdId as Id<"households">,
-              name,
-              groupBy,
-            }),
-            {
-              loading: "Creating list…",
-              success: `"${name}" created`,
-              error: (err) => `Could not create list: ${getErrorMessage(err)}`,
-            },
-          );
           close();
+          createListMutation({
+            householdId: householdId as Id<"households">,
+            name,
+            groupBy: "category",
+          }).catch((err) => {
+            toast.error(`Could not create list: ${getErrorMessage(err)}`);
+          });
         }}
       />
 
@@ -70,21 +70,14 @@ export function SheetManager() {
         isRestock={Boolean(sheetProps.isRestock)}
         isArchived={Boolean(sheetProps.isArchived)}
         onRename={() => {
-          // Opens inline rename via prompt or separate sheet
           const newName = prompt("New name", sheetProps.listName as string);
           if (newName?.trim()) {
-            void toast.promise(
-              renameListMutation({
-                listId: sheetProps.listId as Id<"shoppingLists">,
-                name: newName.trim(),
-              }),
-              {
-                loading: "Renaming…",
-                success: `Renamed to "${newName.trim()}"`,
-                error: (err) =>
-                  `Could not rename: ${getErrorMessage(err)}`,
-              },
-            );
+            renameListMutation({
+              listId: sheetProps.listId as Id<"shoppingLists">,
+              name: newName.trim(),
+            }).catch((err) => {
+              toast.error(`Could not rename: ${getErrorMessage(err)}`);
+            });
           }
         }}
         onChangeGroupBy={() => {
@@ -93,46 +86,28 @@ export function SheetManager() {
           console.log("Change group by", sheetProps.listId);
         }}
         onArchive={() => {
-          void toast.promise(
-            archiveListMutation({
-              listId: sheetProps.listId as Id<"shoppingLists">,
-            }),
-            {
-              loading: "Archiving…",
-              success: "List archived",
-              error: (err) =>
-                `Could not archive: ${getErrorMessage(err)}`,
-            },
-          );
           close();
+          archiveListMutation({
+            listId: sheetProps.listId as Id<"shoppingLists">,
+          }).catch((err) => {
+            toast.error(`Could not archive: ${getErrorMessage(err)}`);
+          });
         }}
         onUnarchive={() => {
-          void toast.promise(
-            unarchiveListMutation({
-              listId: sheetProps.listId as Id<"shoppingLists">,
-            }),
-            {
-              loading: "Restoring…",
-              success: "List restored",
-              error: (err) =>
-                `Could not restore: ${getErrorMessage(err)}`,
-            },
-          );
           close();
+          unarchiveListMutation({
+            listId: sheetProps.listId as Id<"shoppingLists">,
+          }).catch((err) => {
+            toast.error(`Could not restore: ${getErrorMessage(err)}`);
+          });
         }}
         onDelete={() => {
-          void toast.promise(
-            deleteListMutation({
-              listId: sheetProps.listId as Id<"shoppingLists">,
-            }),
-            {
-              loading: "Deleting…",
-              success: "List deleted",
-              error: (err) =>
-                `Could not delete: ${getErrorMessage(err)}`,
-            },
-          );
+          const listId = sheetProps.listId as Id<"shoppingLists">;
           close();
+          navigateToListRoot();
+          deleteListMutation({ listId }).catch((err) => {
+            toast.error(`Could not delete: ${getErrorMessage(err)}`);
+          });
         }}
       />
 

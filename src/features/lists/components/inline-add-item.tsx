@@ -31,12 +31,12 @@ export function InlineAddItem({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      layout
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: 0.2 }}
-      className="fixed bottom-20 left-4 right-4 z-40"
+      transition={{ duration: 0.25 }}
     >
-      <div className="mx-auto flex max-w-2xl items-center gap-2 rounded-lg border border-border bg-card p-2 shadow-xl">
+      <div className="mx-auto flex w-full items-center gap-2 rounded-lg border border-border bg-card p-2 shadow-sm">
         <input
           type="text"
           value={value}

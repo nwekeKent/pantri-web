@@ -1,4 +1,5 @@
 import { useState } from "react";
+import NumberFlow from "@number-flow/react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { StockBar } from "./stock-bar";
@@ -82,22 +83,24 @@ export function PantryItem({ item, onUpdateStock }: PantryItemProps) {
         </div>
 
         {/* Controls */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center p-1 rounded-lg gap-1 bg-background">
           <Button
             variant="outline"
             size="icon"
-            className="h-8 w-8 rounded-full"
+            className="h-8 w-8 bg-card"
             onClick={handleDecrement}
           >
             −
           </Button>
-          <span className="w-6 text-center text-sm font-medium tabular-nums">
-            {amount}
-          </span>
+          <NumberFlow
+            value={amount}
+            className="w-6 text-center text-sm font-medium tabular-nums"
+            format={{ notation: "standard" }}
+          />
           <Button
             variant="outline"
             size="icon"
-            className="h-8 w-8 rounded-full"
+            className="h-8 w-8 bg-card"
             onClick={handleIncrement}
           >
             +

@@ -309,7 +309,7 @@ export const addToRestockList = mutation({
       listId: restockList._id,
       name: item.name,
       categoryId: item.categoryId,
-      amount: item.threshold - item.amount + 1,
+      amount: Math.max(1, item.threshold - item.amount + 1),
       unit: item.unit,
       ticked: false,
       tickedAt: undefined,

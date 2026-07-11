@@ -39,7 +39,7 @@ export const getListDetail = query({
   handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
     const list = await ctx.db.get(args.listId);
-    if (!list) throw new Error("List not found");
+    if (!list) return null;
     await getMember(ctx, userId, list.householdId);
     return list;
   },
@@ -50,7 +50,7 @@ export const getListItems = query({
   handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
     const list = await ctx.db.get(args.listId);
-    if (!list) throw new Error("List not found");
+    if (!list) return [];
     await getMember(ctx, userId, list.householdId);
     return await ctx.db
       .query("listItems")

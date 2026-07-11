@@ -402,7 +402,7 @@ function SwipeableListRow({
           classNames?.rail,
         )}
       >
-        <div className="flex h-full overflow-hidden rounded-l-2xl">
+        <div className="flex h-full overflow-hidden rounded-l-lg">
           {leftActions.map((action) => (
             <SwipeActionButton
               key={action.id}
@@ -415,7 +415,7 @@ function SwipeableListRow({
             />
           ))}
         </div>
-        <div className="ml-auto flex h-full overflow-hidden rounded-r-2xl">
+        <div className="ml-auto flex h-full overflow-hidden rounded-r-lg">
           {rightActions.map((action) => (
             <SwipeActionButton
               key={action.id}
@@ -431,6 +431,7 @@ function SwipeableListRow({
       </div>
 
       <motion.div
+        layout
         drag={item.disabled ? false : "x"}
         dragConstraints={{ left: -rightWidth, right: leftWidth }}
         dragElastic={0.04}

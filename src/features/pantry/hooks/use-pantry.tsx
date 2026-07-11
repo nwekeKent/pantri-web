@@ -42,7 +42,7 @@ const RIGHT_ACTIONS: SwipeAction[] = [
     id: "add-to-list",
     label: "Add to list",
     icon: <Icon icon={ShoppingCartCheck01Icon} size={18} />,
-    tone: "success",
+    tone: "neutral",
   },
   {
     id: "delete",
@@ -117,8 +117,13 @@ export function usePantry(categoryId: string, householdId: string | undefined) {
     [categoryItems, activeTab],
   );
 
-  const attentionItems = useMemo(
-    () => filteredItems.filter((item) => getItemStatus(item) !== "good"),
+  const emptyItems = useMemo(
+    () => filteredItems.filter((item) => getItemStatus(item) === "empty"),
+    [filteredItems],
+  );
+
+  const lowItems = useMemo(
+    () => filteredItems.filter((item) => getItemStatus(item) === "low"),
     [filteredItems],
   );
 
@@ -127,22 +132,28 @@ export function usePantry(categoryId: string, householdId: string | undefined) {
     [filteredItems],
   );
 
-  const attentionListItems = useMemo(
-    () => attentionItems.map((item) => toListItem(item, editingItemId)),
-    [attentionItems, editingItemId],
+  const outOfStockListItems = useMemo(
+    () => emptyItems.map((item) => toListItem(item, editingItemId)),
+    [emptyItems, editingItemId],
   );
 
-  const stockListItems = useMemo(
+  const lowListItems = useMemo(
+    () => lowItems.map((item) => toListItem(item, editingItemId)),
+    [lowItems, editingItemId],
+  );
+
+  const inStockListItems = useMemo(
     () => stockItems.map((item) => toListItem(item, editingItemId)),
     [stockItems, editingItemId],
   );
 
   const itemsById = useMemo(() => {
     const map = new Map<string, PantryItem>();
-    for (const item of attentionItems) map.set(item._id, item);
+    for (const item of emptyItems) map.set(item._id, item);
+    for (const item of lowItems) map.set(item._id, item);
     for (const item of stockItems) map.set(item._id, item);
     return map;
-  }, [attentionItems, stockItems]);
+  }, [emptyItems, lowItems, stockItems]);
 
   const itemCount = categoryItems.length;
 
@@ -151,14 +162,16 @@ export function usePantry(categoryId: string, householdId: string | undefined) {
     [categoryItems],
   );
 
+  const emptyCount = useMemo(
+    () => categoryItems.filter((item) => getItemStatus(item) === "empty").length,
+    [categoryItems],
+  );
+
   const updateStock = useCallback(
     (itemId: string, newAmount: number) => {
-      void toast.promise(
-        updateStockMutation(itemId as Id<"pantryItems">, newAmount),
-        {
-          loading: "Updating…",
-          success: "Stock updated",
-          error: (err) => `Could not update stock: ${getErrorMessage(err)}`,
+      updateStockMutation(itemId as Id<"pantryItems">, newAmount).catch(
+        (err) => {
+          toast.error(`Could not update stock: ${getErrorMessage(err)}`);
         },
       );
     },
@@ -184,10 +197,8 @@ export function usePantry(categoryId: string, householdId: string | undefined) {
 
   const deleteItem = useCallback(
     (itemId: string) => {
-      void toast.promise(deleteItemMutation(itemId as Id<"pantryItems">), {
-        loading: "Deleting…",
-        success: "Item deleted",
-        error: (err) => `Could not delete: ${getErrorMessage(err)}`,
+      deleteItemMutation(itemId as Id<"pantryItems">).catch((err) => {
+        toast.error(`Could not delete: ${getErrorMessage(err)}`);
       });
     },
     [deleteItemMutation],
@@ -195,14 +206,9 @@ export function usePantry(categoryId: string, householdId: string | undefined) {
 
   const addToList = useCallback(
     (itemId: string) => {
-      void toast.promise(
-        addToRestockListMutation(itemId as Id<"pantryItems">),
-        {
-          loading: "Adding to list…",
-          success: "Added to restock list",
-          error: (err) => `Could not add to list: ${getErrorMessage(err)}`,
-        },
-      );
+      addToRestockListMutation(itemId as Id<"pantryItems">)
+        .then(() => toast.success("Added to restock list"))
+        .catch((err) => toast.error(`Could not add to list: ${getErrorMessage(err)}`));
     },
     [addToRestockListMutation],
   );
@@ -228,8 +234,10 @@ export function usePantry(categoryId: string, householdId: string | undefined) {
     category,
     itemCount,
     lowCount,
-    attentionListItems,
-    stockListItems,
+    emptyCount,
+    outOfStockListItems,
+    lowListItems,
+    inStockListItems,
     itemsById,
     isLoading,
     activeTab,
