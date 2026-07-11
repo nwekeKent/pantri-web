@@ -6,10 +6,22 @@ import {
   PushToListSheet,
 } from "@/features/recipes";
 import { AddItemsSheet, CategoryFilterSheet } from "@/features/pantry";
-import type { GroupBy } from "@/features/lists";
+import { useMutation } from "convex/react";
+import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/utils";
+import { api } from "@/convex/_generated/api";
+import type { Id } from "@/convex/_generated/dataModel";
 
 export function SheetManager() {
   const { activeSheet, sheetProps, close } = useSheetStore();
+
+  const createListMutation = useMutation(api.lists.createList);
+  const renameListMutation = useMutation(api.lists.renameList);
+  const archiveListMutation = useMutation(api.lists.archiveList);
+  const unarchiveListMutation = useMutation(api.lists.unarchiveList);
+  const deleteListMutation = useMutation(api.lists.deleteList);
+
+  const householdId = sheetProps.householdId as string | undefined;
 
   return (
     <>
@@ -25,7 +37,6 @@ export function SheetManager() {
         onClose={close}
         selected={(sheetProps.selected as string | null) ?? null}
         onSelect={(categoryId) => {
-          // TODO: wire to pantry page filter state when backend is ready
           console.log("Category filter set to", categoryId);
         }}
       />
@@ -34,9 +45,20 @@ export function SheetManager() {
       <NewListSheet
         open={activeSheet === "new-list"}
         onClose={close}
-        onCreate={(name: string, groupBy: GroupBy) => {
-          // TODO: wire to Convex mutation when backend is ready
-          console.log("Create list", { name, groupBy });
+        onCreate={async (name, groupBy) => {
+          if (!householdId) return;
+          await toast.promise(
+            createListMutation({
+              householdId: householdId as Id<"households">,
+              name,
+              groupBy,
+            }),
+            {
+              loading: "Creating list…",
+              success: `"${name}" created`,
+              error: (err) => `Could not create list: ${getErrorMessage(err)}`,
+            },
+          );
           close();
         }}
       />
@@ -45,28 +67,71 @@ export function SheetManager() {
         open={activeSheet === "list-options"}
         onClose={close}
         listName={(sheetProps.listName as string) ?? "List"}
+        isRestock={Boolean(sheetProps.isRestock)}
         isArchived={Boolean(sheetProps.isArchived)}
         onRename={() => {
-          // TODO: implement rename sheet
-          console.log("Rename list", sheetProps.listId);
+          // Opens inline rename via prompt or separate sheet
+          const newName = prompt("New name", sheetProps.listName as string);
+          if (newName?.trim()) {
+            void toast.promise(
+              renameListMutation({
+                listId: sheetProps.listId as Id<"shoppingLists">,
+                name: newName.trim(),
+              }),
+              {
+                loading: "Renaming…",
+                success: `Renamed to "${newName.trim()}"`,
+                error: (err) =>
+                  `Could not rename: ${getErrorMessage(err)}`,
+              },
+            );
+          }
         }}
         onChangeGroupBy={() => {
-          // TODO: implement group-by change
+          close();
+          // TODO: implement group-by change sheet
           console.log("Change group by", sheetProps.listId);
         }}
         onArchive={() => {
-          // TODO: wire to Convex mutation
-          console.log("Archive list", sheetProps.listId);
+          void toast.promise(
+            archiveListMutation({
+              listId: sheetProps.listId as Id<"shoppingLists">,
+            }),
+            {
+              loading: "Archiving…",
+              success: "List archived",
+              error: (err) =>
+                `Could not archive: ${getErrorMessage(err)}`,
+            },
+          );
           close();
         }}
         onUnarchive={() => {
-          // TODO: wire to Convex mutation
-          console.log("Unarchive list", sheetProps.listId);
+          void toast.promise(
+            unarchiveListMutation({
+              listId: sheetProps.listId as Id<"shoppingLists">,
+            }),
+            {
+              loading: "Restoring…",
+              success: "List restored",
+              error: (err) =>
+                `Could not restore: ${getErrorMessage(err)}`,
+            },
+          );
           close();
         }}
         onDelete={() => {
-          // TODO: wire to Convex mutation
-          console.log("Delete list", sheetProps.listId);
+          void toast.promise(
+            deleteListMutation({
+              listId: sheetProps.listId as Id<"shoppingLists">,
+            }),
+            {
+              loading: "Deleting…",
+              success: "List deleted",
+              error: (err) =>
+                `Could not delete: ${getErrorMessage(err)}`,
+            },
+          );
           close();
         }}
       />
@@ -84,7 +149,6 @@ export function SheetManager() {
         recipeName={(sheetProps.recipeName as string) ?? "Recipe"}
         onEdit={() => {
           close();
-          // Re-open as edit mode
           setTimeout(() => {
             useSheetStore
               .getState()
