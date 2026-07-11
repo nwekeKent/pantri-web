@@ -25,7 +25,7 @@ const ORIGIN_LABELS = {
 
 export function ListItemRow({ item, onToggle, onDelete }: ListItemRowProps) {
   const handleToggle = () => {
-    onToggle(item.id, !item.ticked);
+    onToggle(item._id, !item.ticked);
   };
 
   const qtyText = item.amount
@@ -106,9 +106,7 @@ export function ListItemRow({ item, onToggle, onDelete }: ListItemRowProps) {
             ORIGIN_STYLES[item.origin],
           )}
         >
-          {item.origin === "recipe" && item.recipeName
-            ? item.recipeName
-            : ORIGIN_LABELS[item.origin]}
+          {ORIGIN_LABELS[item.origin]}
         </span>
       )}
 
@@ -118,7 +116,7 @@ export function ListItemRow({ item, onToggle, onDelete }: ListItemRowProps) {
           variant="ghost"
           size="icon"
           className="h-8 w-8 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
-          onClick={() => onDelete?.(item.id)}
+          onClick={() => onDelete?.(item._id)}
         >
           <Icon icon={Delete01Icon} size={16} className="text-para" />
         </Button>

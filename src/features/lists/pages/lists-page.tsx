@@ -4,42 +4,34 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { useSheetStore } from "@/store";
-import { getLists, mockLists } from "../data";
+import { useHousehold } from "@/hooks/use-household";
+import { useLists } from "../hooks/use-lists";
 import { ListCard } from "../components/list-card";
 import { ListsEmpty } from "@/components/ui/empty-states/lists-empty";
-import type { ListOrigin } from "../types";
-
-function getOriginBreakdown(listId: string): Record<ListOrigin, number> {
-  const list = mockLists.find((l) => l.id === listId);
-  const counts: Record<ListOrigin, number> = { auto: 0, recipe: 0, manual: 0 };
-  if (!list) return counts;
-  for (const item of list.items) {
-    counts[item.origin]++;
-  }
-  return counts;
-}
 
 export function ListsPage() {
-  const lists = getLists();
+  const { household } = useHousehold();
+  const householdId = household?._id;
+  const { restockList, active, archived, getOriginBreakdown, isLoading } =
+    useLists(householdId);
   const [showArchived, setShowArchived] = useState(false);
   const { open } = useSheetStore();
 
-  const restockList = lists.find((l) => l.type === "restock");
-  const activeCustom = lists.filter(
-    (l) => l.type === "custom" && !l.archivedAt,
-  );
-  const archived = lists.filter((l) => l.type === "custom" && l.archivedAt);
+  if (isLoading) return null;
 
   return (
     <div className="flex flex-col gap-5 pb-24">
-      {/* Header */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         className="flex items-center justify-between"
       >
         <h1 className="text-lg font-semibold text-foreground">Lists</h1>
-        <Button variant="outline" size="sm" onClick={() => open("new-list")}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => open("new-list", { householdId })}
+        >
           <Icon icon={Add01Icon} size={16} />
           New list
         </Button>
@@ -47,35 +39,31 @@ export function ListsPage() {
 
       {restockList && (
         <div className="flex flex-col gap-2">
-          <h2 className="text-sm font-medium text-foreground">
-            Restock list
-          </h2>
+          <h2 className="text-sm font-medium text-foreground">Restock list</h2>
           <ListCard
             list={restockList}
             index={0}
-            originBreakdown={getOriginBreakdown(restockList.id)}
+            originBreakdown={getOriginBreakdown(restockList._id)}
           />
         </div>
       )}
 
-      {/* Custom lists */}
-      {activeCustom.length > 0 && (
+      {active.length > 0 && (
         <div className="flex flex-col gap-2">
           <h2 className="text-sm font-medium text-foreground">Your lists</h2>
           <div className="flex flex-col gap-3">
-            {activeCustom.map((list, index) => (
+            {active.map((list, index) => (
               <ListCard
-                key={list.id}
+                key={list._id}
                 list={list}
                 index={index + 1}
-                originBreakdown={getOriginBreakdown(list.id)}
+                originBreakdown={getOriginBreakdown(list._id)}
               />
             ))}
           </div>
         </div>
       )}
 
-      {/* Archived section */}
       {archived.length > 0 && (
         <div className="flex flex-col gap-2">
           <button
@@ -89,10 +77,10 @@ export function ListsPage() {
             <div className="flex flex-col gap-3">
               {archived.map((list, index) => (
                 <ListCard
-                  key={list.id}
+                  key={list._id}
                   list={list}
                   index={index}
-                  originBreakdown={getOriginBreakdown(list.id)}
+                  originBreakdown={getOriginBreakdown(list._id)}
                 />
               ))}
             </div>
@@ -100,11 +88,10 @@ export function ListsPage() {
         </div>
       )}
 
-      {/* Empty state */}
-      {!restockList && activeCustom.length === 0 && archived.length === 0 && (
+      {!restockList && active.length === 0 && archived.length === 0 && (
         <ListsEmpty
-          onRestockList={() => open("new-list")}
-          onCustomList={() => open("new-list")}
+          onRestockList={() => open("new-list", { householdId })}
+          onCustomList={() => open("new-list", { householdId })}
         />
       )}
     </div>

@@ -3,33 +3,38 @@ export type GroupBy = "category" | "aisle";
 export type ListOrigin = "auto" | "recipe" | "manual";
 
 export interface ListItem {
-  id: string;
+  _id: string;
+  _creationTime: number;
+  listId: string;
   name: string;
-  categoryId: string | null;
-  categoryName: string | null;
-  categoryColor: string | null;
-  amount: number | null;
-  unit: string | null;
+  categoryId?: string | undefined;
+  amount?: number | undefined;
+  unit?: string | undefined;
   ticked: boolean;
+  tickedAt?: number | undefined;
   origin: ListOrigin;
-  recipeName?: string | null;
+  pantryItemId?: string | undefined;
+  recipeId?: string | undefined;
+  addedAt: number;
+  addedBy?: string | undefined;
 }
 
 export interface ShoppingList {
-  id: string;
+  _id: string;
+  _creationTime: number;
+  householdId: string;
   name: string;
   type: ListType;
   groupBy: GroupBy;
-  createdAt: string;
-  archivedAt: string | null;
-  items: ListItem[];
+  createdAt: number;
+  archivedAt?: number | undefined;
 }
 
 export interface ListSummary {
-  id: string;
+  _id: string;
   name: string;
   type: ListType;
   itemCount: number;
   tickedCount: number;
-  archivedAt: string | null;
+  archivedAt?: number | undefined;
 }

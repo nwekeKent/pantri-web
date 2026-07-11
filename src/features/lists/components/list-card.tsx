@@ -35,7 +35,7 @@ export function ListCard({ list, index, originBreakdown }: ListCardProps) {
     >
       <Link
         to="/app/shopping-lists/$listId"
-        params={{ listId: list.id }}
+        params={{ listId: list._id }}
         className={cn(
           "group block rounded-2xl border bg-card p-4",
           "transition-all duration-200 active:scale-[0.98]",

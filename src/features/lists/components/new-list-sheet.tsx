@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { BottomSheet } from "@/components/motion/bottom-sheet";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import type { GroupBy } from "../types";
 
@@ -36,12 +37,11 @@ export function NewListSheet({
         {/* Name input */}
         <div className="flex flex-col gap-2">
           <label className="text-sm font-medium text-foreground">Name</label>
-          <input
+          <Input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Weekend BBQ, Thanksgiving..."
-            className="h-10 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground placeholder:text-para outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
           />
         </div>
 

@@ -5,6 +5,7 @@ export function ListOptionsSheet({
   open,
   onClose,
   listName,
+  isRestock,
   isArchived,
   onRename,
   onChangeGroupBy,
@@ -15,6 +16,7 @@ export function ListOptionsSheet({
   open: boolean;
   onClose: () => void;
   listName: string;
+  isRestock?: boolean;
   isArchived?: boolean;
   onRename?: () => void;
   onChangeGroupBy?: () => void;
@@ -27,23 +29,27 @@ export function ListOptionsSheet({
       open={open}
       onOpenChange={onClose}
       title={listName}
-      snapPoints={[0.42]}
+      snapPoints={isRestock ? [0.32] : [0.42]}
     >
       <div className="flex flex-col gap-1">
         <ActionButton label="Rename" onClick={onRename} />
         <ActionButton label="Change group by" onClick={onChangeGroupBy} />
-        <div className="my-1 h-px bg-border" />
-        {isArchived ? (
-          <ActionButton label="Unarchive list" onClick={onUnarchive} />
-        ) : (
-          <ActionButton label="Archive list" onClick={onArchive} />
+        {!isRestock && (
+          <>
+            <div className="my-1 h-px bg-border" />
+            {isArchived ? (
+              <ActionButton label="Unarchive list" onClick={onUnarchive} />
+            ) : (
+              <ActionButton label="Archive list" onClick={onArchive} />
+            )}
+            <div className="my-1 h-px bg-border" />
+            <ActionButton
+              label="Delete list"
+              destructive
+              onClick={onDelete}
+            />
+          </>
         )}
-        <div className="my-1 h-px bg-border" />
-        <ActionButton
-          label="Delete list"
-          destructive
-          onClick={onDelete}
-        />
         <div className="my-1 h-px bg-border" />
         <button
           onClick={onClose}
