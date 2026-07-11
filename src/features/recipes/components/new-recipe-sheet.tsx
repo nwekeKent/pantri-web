@@ -1,64 +1,140 @@
-import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { useState, useMemo, useEffect } from "react";
+import { motion } from "motion/react";
+import { toast } from "sonner";
 import { BottomSheet } from "@/components/motion/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { getErrorMessage } from "@/lib/utils";
 import {
   Add01Icon,
   Delete01Icon,
   MinusSignIcon,
   PlusSignIcon,
-  DragDropVerticalIcon,
 } from "@hugeicons/core-free-icons";
-import { getRecipeById } from "../data";
-import type { RecipeIngredient } from "../types";
+import { useHousehold } from "@/hooks/use-household";
+import { usePantryCategories } from "@/features/pantry/api";
+import { useRecipeDetail } from "../api";
+import { useCreateRecipe } from "../api/use-create-recipe";
+import { useEditRecipe } from "../api/use-edit-recipe";
+import type { Id } from "@/convex/_generated/dataModel";
 
-const CATEGORY_OPTIONS = [
-  { id: "produce", name: "Produce", color: "#34D399" },
-  { id: "dairy", name: "Dairy", color: "#60A5FA" },
-  { id: "grains", name: "Grains", color: "#A78BFA" },
-  { id: "proteins", name: "Proteins", color: "#F87171" },
-  { id: "condiments", name: "Condiments", color: "#FBBF24" },
-  { id: "baking", name: "Baking", color: "#FB923C" },
-  { id: "beverages", name: "Beverages", color: "#818CF8" },
-  { id: "frozen", name: "Frozen", color: "#2DD4BF" },
-];
+interface FormIngredient {
+  id: string;
+  name: string;
+  amount: number | null;
+  unit: string | null;
+  categoryId: string | null;
+}
 
-function makeIngredient(order: number): RecipeIngredient {
+function makeIngredient(): FormIngredient {
   return {
     id: `ing-${crypto.randomUUID()}`,
     name: "",
     amount: null,
     unit: null,
-    categoryId: "produce",
-    categoryName: "Produce",
-    categoryColor: "#34D399",
-    order,
+    categoryId: null,
   };
 }
+
+const UNITS = ["g", "kg", "ml", "L", "pcs", "tbsp", "tsp", "cups"];
 
 export function NewRecipeSheet({
   open,
   onClose,
   recipeId,
+  mode,
 }: {
   open: boolean;
   onClose: () => void;
   recipeId?: string;
+  mode?: string;
 }) {
-  const existing = recipeId ? getRecipeById(recipeId) : undefined;
-  const isEdit = Boolean(existing);
+  const { household } = useHousehold();
+  const householdId = household?._id;
+  const categories = usePantryCategories(householdId) ?? [];
 
-  const [name, setName] = useState(existing?.name ?? "");
-  const [servings, setServings] = useState(existing?.baseServings ?? 4);
-  const [ingredients, setIngredients] = useState<RecipeIngredient[]>(
-    existing?.ingredients ?? [makeIngredient(0)],
+  const isFetchRecipe =
+    (mode === "edit" || mode === "duplicate") && Boolean(recipeId);
+  const { recipe: existingRecipe, isLoading: recipeLoading } = useRecipeDetail(
+    isFetchRecipe ? recipeId : undefined,
   );
-  const [step, setStep] = useState(0);
+
+  const isEdit = mode === "edit" && Boolean(existingRecipe);
+  const isDuplicate = mode === "duplicate" && Boolean(existingRecipe);
+
+  const createRecipe = useCreateRecipe();
+  const editRecipe = useEditRecipe();
+
+  const [name, setName] = useState("");
+  const [servings, setServings] = useState(4);
+  const [ingredients, setIngredients] = useState<FormIngredient[]>([
+    makeIngredient(),
+  ]);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // Sync form state when opening and when existingRecipe loads
+  useEffect(() => {
+    if (!open) {
+      setName("");
+      setServings(4);
+      setIngredients([makeIngredient()]);
+      setIsSaving(false);
+      return;
+    }
+
+    if (isEdit && existingRecipe) {
+      setName(existingRecipe.name);
+      setServings(existingRecipe.baseServings);
+      setIngredients(
+        existingRecipe.ingredients.map((ing) => ({
+          id: ing._id,
+          name: ing.name,
+          amount: ing.amount ?? null,
+          unit: ing.unit ?? null,
+          categoryId: ing.categoryId ?? null,
+        })),
+      );
+    } else if (isDuplicate && existingRecipe) {
+      setName(`${existingRecipe.name} (copy)`);
+      setServings(existingRecipe.baseServings);
+      setIngredients(
+        existingRecipe.ingredients.map((ing) => ({
+          id: `ing-${crypto.randomUUID()}`,
+          name: ing.name,
+          amount: ing.amount ?? null,
+          unit: ing.unit ?? null,
+          categoryId: ing.categoryId ?? null,
+        })),
+      );
+    } else {
+      setName("");
+      setServings(4);
+      setIngredients([makeIngredient()]);
+    }
+  }, [open, existingRecipe, isEdit, isDuplicate]);
 
   const canSave = name.trim() && ingredients.some((i) => i.name.trim());
 
-  const updateIngredient = (id: string, updates: Partial<RecipeIngredient>) => {
+  const categoryOptions = useMemo(
+    () =>
+      categories.map((c) => ({
+        id: c._id,
+        name: c.name,
+        color: c.color ?? "#94A3B8",
+      })),
+    [categories],
+  );
+
+  const getCategoryColor = (categoryId: string | null) => {
+    if (!categoryId) return undefined;
+    const cat = categoryOptions.find((c) => c.id === categoryId);
+    return cat?.color;
+  };
+
+  const updateIngredient = (
+    id: string,
+    updates: Partial<FormIngredient>,
+  ) => {
     setIngredients((prev) =>
       prev.map((i) => (i.id === id ? { ...i, ...updates } : i)),
     );
@@ -69,304 +145,270 @@ export function NewRecipeSheet({
   };
 
   const addIngredient = () => {
-    setIngredients((prev) => [...prev, makeIngredient(prev.length)]);
+    setIngredients((prev) => [...prev, makeIngredient()]);
   };
 
-  const handleSave = () => {
-    if (!canSave) return;
-    // TODO: wire to Convex mutation
-    console.log(isEdit ? "Update recipe" : "Create recipe", {
-      name,
-      servings,
-      ingredients,
-    });
-    onClose();
+  const handleSave = async () => {
+    if (!canSave || !householdId) return;
+
+    setIsSaving(true);
+    const ingredientInputs = ingredients
+      .filter((i) => i.name.trim())
+      .map((i) => ({
+        name: i.name.trim(),
+        amount: i.amount ?? undefined,
+        unit: i.unit ?? undefined,
+        categoryId: i.categoryId ?? undefined,
+      }));
+
+    try {
+      if (isEdit && recipeId) {
+        await toast.promise(
+          editRecipe({
+            recipeId: recipeId as Id<"recipes">,
+            name,
+            baseServings: servings,
+            ingredients: ingredientInputs,
+          }),
+          {
+            loading: "Saving…",
+            success: "Recipe updated",
+            error: (err) => `Could not save: ${getErrorMessage(err)}`,
+          },
+        );
+      } else {
+        await toast.promise(
+          createRecipe({
+            householdId: householdId as Id<"households">,
+            name,
+            baseServings: servings,
+            ingredients: ingredientInputs,
+          }),
+          {
+            loading: "Creating…",
+            success: "Recipe created",
+            error: (err) => `Could not create: ${getErrorMessage(err)}`,
+          },
+        );
+      }
+      onClose();
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  const handleClose = () => {
-    setName(existing?.name ?? "");
-    setServings(existing?.baseServings ?? 4);
-    setIngredients(existing?.ingredients ?? [makeIngredient(0)]);
-    setStep(0);
-    onClose();
-  };
+  const sheetTitle = isEdit
+    ? "Edit recipe"
+    : isDuplicate
+      ? "Duplicate recipe"
+      : "New recipe";
 
   return (
     <BottomSheet
       open={open}
-      onOpenChange={handleClose}
-      title={isEdit ? "Edit recipe" : "New recipe"}
+      onOpenChange={(v) => {
+        if (!v) onClose();
+      }}
+      title={sheetTitle}
       snapPoints={["auto", 0.92]}
     >
-      <div className="flex flex-col gap-6">
-        {/* Step dots */}
-        <div className="flex items-center justify-center gap-2">
-          {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              className="h-1.5 rounded-full transition-all duration-300"
-              style={{
-                width: i === step ? 24 : 8,
-                backgroundColor:
-                  i <= step ? "var(--color-primary)" : "var(--color-muted)",
-              }}
-            />
-          ))}
+      {isFetchRecipe && recipeLoading ? (
+        <div className="py-12 text-center text-sm text-para">
+          Loading recipe…
         </div>
+      ) : (
+        <div className="flex flex-col gap-6">
+          {/* Name */}
+          <div className="flex flex-col gap-2">
+            <label className="text-sm font-medium text-foreground">
+              Recipe name
+            </label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Jollof rice, Egusi soup…"
+              className="h-11 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground placeholder:text-para outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+            />
+          </div>
 
-        {/* Step content */}
-        <AnimatePresence mode="wait">
-          {step === 0 && (
-            <motion.div
-              key="step0"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.2 }}
-              className="flex flex-col gap-5"
-            >
-              {/* Recipe name */}
-              <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-foreground">
-                  Recipe name
-                </label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Jollof rice, Egusi soup..."
-                  className="h-11 w-full rounded-xl border border-border bg-card px-3 text-sm text-foreground placeholder:text-para outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
-                />
-              </div>
+          {/* Servings */}
+          <div className="flex flex-col gap-2">
+            <label className="text-sm font-medium text-foreground">
+              Base servings
+            </label>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setServings((s) => Math.max(1, s - 1))}
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted"
+              >
+                <Icon icon={MinusSignIcon} size={16} />
+              </button>
+              <span className="min-w-[2ch] text-center text-sm font-semibold text-foreground">
+                {servings}
+              </span>
+              <button
+                type="button"
+                onClick={() => setServings((s) => s + 1)}
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted"
+              >
+                <Icon icon={PlusSignIcon} size={16} />
+              </button>
+              <span className="text-sm text-para">servings</span>
+            </div>
+          </div>
 
-              {/* Base servings */}
-              <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-foreground">
-                  Base servings
-                </label>
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setServings((s) => Math.max(1, s - 1))}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted"
-                  >
-                    <Icon icon={MinusSignIcon} size={16} />
-                  </button>
-                  <span className="min-w-[2ch] text-center text-sm font-semibold text-foreground">
-                    {servings}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setServings((s) => s + 1)}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted"
-                  >
-                    <Icon icon={PlusSignIcon} size={16} />
-                  </button>
-                  <span className="text-sm text-para">servings</span>
-                </div>
-              </div>
-
-              <Button className="w-full rounded-xl" onClick={() => setStep(1)}>
-                Next
+          {/* Ingredients */}
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-foreground">
+                Ingredients
+              </h3>
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 gap-1 rounded-lg"
+                onClick={addIngredient}
+              >
+                <Icon icon={Add01Icon} size={14} />
+                Add
               </Button>
-            </motion.div>
-          )}
+            </div>
 
-          {step === 1 && (
-            <motion.div
-              key="step1"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.2 }}
-              className="flex flex-col gap-4"
-            >
-              {/* Header */}
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-foreground">
-                  Ingredients
-                </h3>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-8 gap-1 rounded-lg"
-                  onClick={addIngredient}
+            <div className="flex flex-col gap-3">
+              {ingredients.map((ing, index) => (
+                <motion.div
+                  key={ing.id}
+                  layout
+                  className="rounded-lg border border-border bg-background p-4"
                 >
-                  <Icon icon={Add01Icon} size={14} />
-                  Add
-                </Button>
-              </div>
-
-              {/* Ingredients list */}
-              <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
-                {ingredients.map((ing) => (
-                  <motion.div
-                    key={ing.id}
-                    layout
-                    className="flex items-center gap-2"
-                  >
-                    {/* Drag handle */}
-                    <div className="shrink-0 text-para/40">
-                      <Icon icon={DragDropVerticalIcon} size={16} />
-                    </div>
-
-                    {/* Colored dot */}
-                    <div
-                      className="h-2 w-2 shrink-0 rounded-full"
-                      style={{
-                        backgroundColor: ing.categoryColor ?? "#94A3B8",
-                      }}
-                    />
-
-                    {/* Name */}
-                    <input
-                      type="text"
-                      value={ing.name}
-                      onChange={(e) =>
-                        updateIngredient(ing.id, { name: e.target.value })
-                      }
-                      placeholder="Ingredient name"
-                      className="min-w-0 flex-1 bg-transparent text-sm text-foreground placeholder:text-para outline-none"
-                    />
-
-                    {/* Amount + unit */}
-                    <div className="flex items-center gap-1 shrink-0">
-                      <input
-                        type="number"
-                        value={ing.amount ?? ""}
-                        onChange={(e) =>
-                          updateIngredient(ing.id, {
-                            amount: e.target.value
-                              ? Number(e.target.value)
-                              : null,
-                          })
-                        }
-                        placeholder="0"
-                        className="w-14 bg-transparent text-right text-sm text-foreground placeholder:text-para outline-none"
+                  <div className="mb-3 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div
+                        className="h-2 w-2 rounded-full"
+                        style={{
+                          backgroundColor:
+                            getCategoryColor(ing.categoryId) ??
+                            "var(--color-muted)",
+                        }}
                       />
-                      <select
-                        value={ing.unit ?? ""}
-                        onChange={(e) =>
-                          updateIngredient(ing.id, {
-                            unit: e.target.value || null,
-                          })
-                        }
-                        className="w-16 bg-transparent text-xs text-para outline-none"
-                      >
-                        <option value="">—</option>
-                        <option value="g">g</option>
-                        <option value="kg">kg</option>
-                        <option value="ml">ml</option>
-                        <option value="L">L</option>
-                        <option value="pcs">pcs</option>
-                        <option value="tbsp">tbsp</option>
-                        <option value="tsp">tsp</option>
-                        <option value="cups">cups</option>
-                      </select>
+                      <span className="text-xs font-medium text-para">
+                        Ingredient {index + 1}
+                      </span>
                     </div>
-
-                    {/* Category */}
-                    <select
-                      value={ing.categoryId ?? ""}
-                      onChange={(e) => {
-                        const cat = CATEGORY_OPTIONS.find(
-                          (c) => c.id === e.target.value,
-                        );
-                        updateIngredient(ing.id, {
-                          categoryId: cat?.id ?? null,
-                          categoryName: cat?.name ?? null,
-                          categoryColor: cat?.color ?? null,
-                        });
-                      }}
-                      className="w-20 bg-transparent text-xs text-para outline-none"
-                    >
-                      {CATEGORY_OPTIONS.map((cat) => (
-                        <option key={cat.id} value={cat.id}>
-                          {cat.name}
-                        </option>
-                      ))}
-                    </select>
-
-                    {/* Delete */}
                     {ingredients.length > 1 && (
                       <Button
                         variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 shrink-0 text-para"
+                        size="icon-xs"
+                        className="text-para"
                         onClick={() => removeIngredient(ing.id)}
                       >
-                        <Icon icon={Delete01Icon} size={14} />
+                        <Icon
+                          icon={Delete01Icon}
+                          size={16}
+                          className="text-destructive"
+                        />
                       </Button>
                     )}
-                  </motion.div>
-                ))}
-              </div>
+                  </div>
 
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  className="flex-1 rounded-xl"
-                  onClick={() => setStep(0)}
-                >
-                  Back
-                </Button>
-                <Button
-                  className="flex-1 rounded-xl"
-                  onClick={() => setStep(2)}
-                  disabled={!ingredients.some((i) => i.name.trim())}
-                >
-                  Next
-                </Button>
-              </div>
-            </motion.div>
-          )}
+                  <div className="flex flex-col gap-3">
+                    {/* Name */}
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs text-para">Name</label>
+                      <input
+                        type="text"
+                        value={ing.name}
+                        onChange={(e) =>
+                          updateIngredient(ing.id, {
+                            name: e.target.value,
+                          })
+                        }
+                        placeholder="e.g. Chicken breast"
+                        className="h-9 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground placeholder:text-para outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50"
+                      />
+                    </div>
 
-          {step === 2 && (
-            <motion.div
-              key="step2"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.2 }}
-              className="flex flex-col gap-5"
-            >
-              {/* Review */}
-              <div className="flex flex-col gap-3">
-                <h3 className="text-sm font-semibold text-foreground">
-                  Review
-                </h3>
-                <div className="rounded-xl border border-border bg-card p-4">
-                  <p className="text-sm font-medium text-foreground">
-                    {name || "Untitled recipe"}
-                  </p>
-                  <p className="text-xs text-para">
-                    {servings} servings ·{" "}
-                    {ingredients.filter((i) => i.name.trim()).length}{" "}
-                    ingredients
-                  </p>
-                </div>
-              </div>
+                    {/* Amount + Unit */}
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="flex flex-col gap-1">
+                        <label className="text-xs text-para">Amount</label>
+                        <input
+                          type="number"
+                          value={ing.amount ?? ""}
+                          onChange={(e) =>
+                            updateIngredient(ing.id, {
+                              amount: e.target.value
+                                ? Number(e.target.value)
+                                : null,
+                            })
+                          }
+                          placeholder="0"
+                          className="h-9 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground placeholder:text-para outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-xs text-para">Unit</label>
+                        <select
+                          value={ing.unit ?? ""}
+                          onChange={(e) =>
+                            updateIngredient(ing.id, {
+                              unit: e.target.value || null,
+                            })
+                          }
+                          className="h-9 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50"
+                        >
+                          <option value="">—</option>
+                          {UNITS.map((unit) => (
+                            <option key={unit} value={unit}>
+                              {unit}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
 
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  className="flex-1 rounded-xl"
-                  onClick={() => setStep(1)}
-                >
-                  Back
-                </Button>
-                <Button
-                  className="flex-1 rounded-xl"
-                  onClick={handleSave}
-                  disabled={!canSave}
-                >
-                  Save recipe
-                </Button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+                    {/* Category */}
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs text-para">Category</label>
+                      <select
+                        value={ing.categoryId ?? ""}
+                        onChange={(e) =>
+                          updateIngredient(ing.id, {
+                            categoryId: e.target.value || null,
+                          })
+                        }
+                        className="h-9 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring/50"
+                      >
+                        <option value="">Select category</option>
+                        {categoryOptions.map((cat) => (
+                          <option key={cat.id} value={cat.id}>
+                            {cat.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+
+          {/* Save */}
+          <Button
+            className="w-full rounded-xl"
+            onClick={handleSave}
+            disabled={!canSave || isSaving}
+          >
+            {isEdit
+              ? "Save changes"
+              : isDuplicate
+                ? "Save duplicate"
+                : "Save recipe"}
+          </Button>
+        </div>
+      )}
     </BottomSheet>
   );
 }

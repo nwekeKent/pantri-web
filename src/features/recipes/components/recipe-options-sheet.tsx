@@ -1,10 +1,14 @@
+import { toast } from "sonner";
 import { BottomSheet } from "@/components/motion/bottom-sheet";
-import { cn } from "@/lib/utils";
+import { cn, getErrorMessage } from "@/lib/utils";
+import { useDeleteRecipe } from "../api/use-delete-recipe";
+import type { Id } from "@/convex/_generated/dataModel";
 
 export function RecipeOptionsSheet({
   open,
   onClose,
   recipeName,
+  recipeId,
   onEdit,
   onDuplicate,
   onDelete,
@@ -12,10 +16,27 @@ export function RecipeOptionsSheet({
   open: boolean;
   onClose: () => void;
   recipeName: string;
+  recipeId?: string;
   onEdit?: () => void;
   onDuplicate?: () => void;
   onDelete?: () => void;
 }) {
+  const deleteRecipe = useDeleteRecipe();
+
+  const handleDelete = async () => {
+    if (!recipeId) return;
+    await toast.promise(
+      deleteRecipe(recipeId as Id<"recipes">),
+      {
+        loading: "Deleting…",
+        success: "Recipe deleted",
+        error: (err) => `Could not delete: ${getErrorMessage(err)}`,
+      },
+    );
+    onDelete?.();
+    onClose();
+  };
+
   return (
     <BottomSheet
       open={open}
@@ -30,7 +51,7 @@ export function RecipeOptionsSheet({
         <ActionButton
           label="Delete recipe"
           destructive
-          onClick={onDelete}
+          onClick={handleDelete}
         />
         <div className="my-1 h-px bg-border" />
         <button

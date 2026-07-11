@@ -13,6 +13,7 @@ import type * as helpers_requireRole from "../helpers/requireRole.js";
 import type * as http from "../http.js";
 import type * as lists from "../lists.js";
 import type * as pantry from "../pantry.js";
+import type * as recipes from "../recipes.js";
 
 import type {
   ApiFromModules,
@@ -26,6 +27,7 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   lists: typeof lists;
   pantry: typeof pantry;
+  recipes: typeof recipes;
 }>;
 
 /**

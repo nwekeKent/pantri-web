@@ -30,7 +30,6 @@ export function SheetManager() {
 
   return (
     <>
-      {/* Pantry */}
       <AddItemsSheet
         open={activeSheet === "add-items"}
         onClose={close}
@@ -46,7 +45,6 @@ export function SheetManager() {
         }}
       />
 
-      {/* Lists */}
       <NewListSheet
         open={activeSheet === "new-list"}
         onClose={close}
@@ -82,7 +80,6 @@ export function SheetManager() {
         }}
         onChangeGroupBy={() => {
           close();
-          // TODO: implement group-by change sheet
           console.log("Change group by", sheetProps.listId);
         }}
         onArchive={() => {
@@ -111,37 +108,38 @@ export function SheetManager() {
         }}
       />
 
-      {/* Recipes */}
       <NewRecipeSheet
         open={activeSheet === "new-recipe"}
         onClose={close}
         recipeId={(sheetProps.recipeId as string) ?? undefined}
+        mode={(sheetProps.mode as string) ?? undefined}
       />
 
       <RecipeOptionsSheet
         open={activeSheet === "recipe-options"}
         onClose={close}
         recipeName={(sheetProps.recipeName as string) ?? "Recipe"}
+        recipeId={(sheetProps.recipeId as string) ?? undefined}
         onEdit={() => {
           close();
           setTimeout(() => {
             useSheetStore
               .getState()
-              .open("new-recipe", { recipeId: sheetProps.recipeId });
+              .open("new-recipe", {
+                recipeId: sheetProps.recipeId,
+                mode: "edit",
+              });
           }, 50);
         }}
         onDuplicate={() => {
-          // TODO: wire to Convex mutation
-          console.log("Duplicate recipe", sheetProps.recipeId);
-          close();
-        }}
-        onDelete={() => {
           close();
           setTimeout(() => {
-            useSheetStore.getState().open("confirm-delete-recipe", {
-              recipeId: sheetProps.recipeId,
-              recipeName: sheetProps.recipeName,
-            });
+            useSheetStore
+              .getState()
+              .open("new-recipe", {
+                recipeId: sheetProps.recipeId,
+                mode: "duplicate",
+              });
           }, 50);
         }}
       />

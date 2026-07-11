@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { useHousehold } from "@/hooks/use-household";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Add01Icon } from "@hugeicons/core-free-icons";
@@ -7,17 +7,18 @@ import { useRecipes } from "../hooks";
 import { RecipeCard } from "../components/recipe-card";
 
 export function RecipesPage() {
-  const { recipes } = useRecipes();
+  const { household, isLoading: householdLoading } = useHousehold();
+  const { recipes, isLoading: recipesLoading } = useRecipes(
+    household?._id,
+  );
   const { open } = useSheetStore();
+
+  const isLoading = householdLoading || recipesLoading;
 
   return (
     <div className="flex flex-col gap-5 pb-24">
       {/* Header */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="flex items-center justify-between"
-      >
+      <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold text-foreground">
           Saved recipes
         </h1>
@@ -25,20 +26,27 @@ export function RecipesPage() {
           <Icon icon={Add01Icon} size={16} />
           New recipe
         </Button>
-      </motion.div>
+      </div>
+
+      {/* Loading */}
+      {isLoading && (
+        <div className="flex-1 flex items-center justify-center py-12">
+          <p className="text-sm text-para">Loading recipes…</p>
+        </div>
+      )}
 
       {/* Recipe cards */}
-      {recipes.length > 0 && (
+      {!isLoading && recipes.length > 0 && (
         <div className="flex flex-col gap-4">
           {recipes.map((recipe, index) => (
-            <RecipeCard key={recipe.id} recipe={recipe} index={index} />
+            <RecipeCard key={recipe._id} recipe={recipe} index={index} />
           ))}
         </div>
       )}
 
       {/* Empty state */}
-      {recipes.length === 0 && (
-        <div className="flex-1 flex items-center justify-center">
+      {!isLoading && recipes.length === 0 && (
+        <div className="flex-1 flex items-center justify-center py-12">
           <p className="text-sm text-para">No recipes yet</p>
         </div>
       )}

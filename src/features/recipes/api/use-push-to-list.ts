@@ -1,0 +1,19 @@
+import { useCallback } from "react";
+import { useMutation } from "convex/react";
+import { api } from "@/convex/_generated/api";
+import type { Id } from "@/convex/_generated/dataModel";
+
+export function usePushToList() {
+  const mutation = useMutation(api.recipes.addListItemsFromRecipe);
+
+  return useCallback(
+    async (args: {
+      listId: Id<"shoppingLists">;
+      recipeId: Id<"recipes">;
+      servingMultiplier: number;
+    }) => {
+      await mutation(args);
+    },
+    [mutation],
+  );
+}

@@ -1,26 +1,22 @@
 export interface RecipeIngredient {
-  id: string;
+  _id: string;
   name: string;
-  amount: number | null;
-  unit: string | null;
-  categoryId: string | null;
-  categoryName: string | null;
-  categoryColor: string | null;
+  amount?: number;
+  unit?: string;
+  categoryId?: string;
   order: number;
 }
 
-export interface Recipe {
-  id: string;
+export interface RecipeSummary {
+  _id: string;
+  _creationTime: number;
   name: string;
   baseServings: number;
-  ingredients: RecipeIngredient[];
-  createdAt: string;
+  ingredientCount: number;
+  previewIngredients: string[];
+  createdAt: number;
 }
 
-export interface RecipeSummary {
-  id: string;
-  name: string;
-  ingredientCount: number;
-  baseServings: number;
-  topIngredients: { name: string; categoryColor: string | null }[];
+export interface Recipe extends RecipeSummary {
+  ingredients: RecipeIngredient[];
 }

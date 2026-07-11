@@ -1,0 +1,124 @@
+import { Link } from "@tanstack/react-router";
+import { motion } from "motion/react";
+import { Icon } from "@/components/ui/icon";
+import {
+  ArrowLeft01Icon,
+  PencilEdit01Icon,
+  Copy01Icon,
+  ArrowRight01Icon,
+} from "@hugeicons/core-free-icons";
+import { useHousehold } from "@/hooks/use-household";
+import { usePantryCategories } from "@/features/pantry";
+import type { PantryCategory } from "@/features/pantry";
+import { useRecipeDetail } from "../hooks";
+import { useSheetStore } from "@/store";
+import type { RecipeIngredient } from "../types";
+
+export function RecipeDetailPage({ recipeId }: { recipeId: string }) {
+  const { household } = useHousehold();
+  const householdId = household?._id;
+  const { recipe, isLoading } = useRecipeDetail(recipeId);
+  const { open } = useSheetStore();
+  const categories = usePantryCategories(householdId) ?? [];
+
+  if (isLoading || !recipe) return null;
+
+  const grouped = groupIngredientsByCategory(recipe.ingredients, categories);
+
+  return (
+    <div className="flex flex-col gap-5 pb-24">
+      <div className="relative flex items-center justify-center">
+        <Link
+          to="/app/recipes"
+          className="absolute left-0 inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground transition-colors hover:text-primary"
+        >
+          <Icon icon={ArrowLeft01Icon} size={16} />
+          Recipes
+        </Link>
+        <h1 className="text-lg font-semibold text-foreground">
+          {recipe.name}
+        </h1>
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex flex-col gap-4"
+      >
+        <p className="text-sm text-para">
+          Base {recipe.baseServings} serving{recipe.baseServings !== 1 ? "s" : ""} · {recipe.ingredients.length} ingredients
+        </p>
+
+        <div className="flex flex-col gap-3">
+          {grouped.map(([categoryName, ingredients]) => (
+            <div key={categoryName} className="flex flex-col gap-2">
+              <h3 className="text-xs font-medium text-para uppercase tracking-wider">
+                {categoryName}
+              </h3>
+              <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
+                {ingredients.map((ing) => (
+                  <div
+                    key={ing._id}
+                    className="flex items-center justify-between text-sm"
+                  >
+                    <span className="text-foreground">{ing.name}</span>
+                    <span className="text-para">
+                      {ing.amount
+                        ? `${ing.amount}${ing.unit ? ` ${ing.unit}` : ""}`
+                        : "—"}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-2 grid grid-cols-3 gap-2 rounded-xl border border-border bg-background/50 p-1">
+          <button
+            onClick={() =>
+              open("new-recipe", { recipeId: recipe._id, mode: "edit" })
+            }
+            className="flex flex-col items-center justify-center gap-1 rounded-lg px-2 py-3 text-xs font-medium text-para transition-colors hover:bg-muted"
+          >
+            <Icon icon={PencilEdit01Icon} size={18} />
+            <span className="leading-tight">Edit</span>
+          </button>
+          <button
+            onClick={() =>
+              open("new-recipe", { recipeId: recipe._id, mode: "duplicate" })
+            }
+            className="flex flex-col items-center justify-center gap-1 rounded-lg px-2 py-3 text-xs font-medium text-para transition-colors hover:bg-muted"
+          >
+            <Icon icon={Copy01Icon} size={18} />
+            <span className="leading-tight">Duplicate</span>
+          </button>
+          <button
+            onClick={() =>
+              open("push-to-list", { recipeId: recipe._id, recipeName: recipe.name })
+            }
+            className="flex flex-col items-center justify-center gap-1 rounded-lg px-2 py-3 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            <Icon icon={ArrowRight01Icon} size={18} />
+            <span className="leading-tight">Push to list</span>
+          </button>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+function groupIngredientsByCategory(
+  ingredients: RecipeIngredient[],
+  categories: PantryCategory[],
+): [string, RecipeIngredient[]][] {
+  const groups = new Map<string, RecipeIngredient[]>();
+  for (const ing of ingredients) {
+    const catName =
+      categories.find((c) => c._id === ing.categoryId)?.name ?? "Uncategorized";
+    const group = groups.get(catName) ?? [];
+    group.push(ing);
+    groups.set(catName, group);
+  }
+  return Array.from(groups.entries());
+}
