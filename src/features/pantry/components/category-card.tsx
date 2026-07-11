@@ -37,7 +37,7 @@ export function CategoryCard({ summary, index }: CategoryCardProps) {
         to="/app/$categoryId"
         params={{ categoryId: category._id }}
         className={cn(
-          "group block h-full rounded-2xl border border-border bg-card p-4",
+          "group block h-full rounded-lg border border-border bg-card p-4",
           "transition-all duration-200 hover:border-primary/30 hover:shadow-lg",
         )}
       >

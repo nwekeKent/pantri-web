@@ -24,7 +24,7 @@ export function RecipeCard({ recipe, index }: RecipeCardProps) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: index * 0.06, ease: "easeOut" }}
-      className="rounded-2xl border border-border bg-card p-4"
+      className="rounded-lg border border-border bg-card p-4"
     >
       {/* Title row */}
       <div className="flex items-start justify-between gap-3">

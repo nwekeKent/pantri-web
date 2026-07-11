@@ -56,7 +56,7 @@ export function AddItemsSheet({
             return (
               <div
                 key={fieldId}
-                className="relative rounded-2xl border bg-background border-border p-4"
+                className="relative rounded-lg border bg-background border-border p-4"
               >
                 <div className="mb-3 flex items-center justify-between">
                   <span className="text-xs font-medium text-para">

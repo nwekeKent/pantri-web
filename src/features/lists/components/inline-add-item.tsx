@@ -36,7 +36,7 @@ export function InlineAddItem({
       transition={{ duration: 0.3, delay: 0.2 }}
       className="fixed bottom-20 left-4 right-4 z-40"
     >
-      <div className="mx-auto flex max-w-2xl items-center gap-2 rounded-2xl border border-border bg-card p-2 shadow-xl">
+      <div className="mx-auto flex max-w-2xl items-center gap-2 rounded-lg border border-border bg-card p-2 shadow-xl">
         <input
           type="text"
           value={value}

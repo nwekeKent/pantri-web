@@ -98,7 +98,7 @@ interface RecipeSummary {
 - **Typography**: Bricolage Grotesk (headings), Work Sans (body)
 - **Motion**: Staggered card entrance, spring for interactive elements
 - **Icons**: `@hugeicons/core-free-icons` via `<Icon />` wrapper
-- **Card style**: `rounded-2xl border border-border bg-card`
+- **Card style**: `rounded-lg border border-border bg-card`
 - **Ingredient tags**: `rounded-full border px-2 py-0.5 text-[11px]` with category-colored left border
 
 ## Mock Data

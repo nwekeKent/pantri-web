@@ -46,10 +46,7 @@ export function PantryItemExpanded({
         <form
           onSubmit={submit}
           className={cn(
-            "rounded-2xl border bg-card p-4",
-            item.amount <= item.threshold
-              ? "border-amber-500/30"
-              : "border-primary/30",
+            "rounded-lg border bg-card p-4",
           )}
         >
           <div className="flex flex-col gap-3">

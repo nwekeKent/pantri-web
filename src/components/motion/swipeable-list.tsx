@@ -390,7 +390,7 @@ function SwipeableListRow({
   return (
     <div
       className={cn(
-        "relative isolate overflow-hidden rounded-2xl bg-muted",
+        "relative isolate overflow-hidden rounded-lg bg-muted",
         item.disabled && "opacity-60",
         classNames?.item,
       )}
@@ -398,7 +398,7 @@ function SwipeableListRow({
       <div
         aria-hidden={!openSide}
         className={cn(
-          "absolute inset-0 z-0 flex overflow-hidden rounded-2xl",
+          "absolute inset-0 z-0 flex overflow-hidden rounded-lg",
           classNames?.rail,
         )}
       >
@@ -439,7 +439,7 @@ function SwipeableListRow({
         onDragEnd={onDragEnd}
         style={{ x }}
         className={cn(
-          "relative z-10 min-h-[72px] cursor-grab touch-pan-y select-none rounded-2xl border border-border bg-card px-4 py-3 shadow-sm active:cursor-grabbing",
+          "relative z-10 min-h-[72px] cursor-grab touch-pan-y select-none rounded-lg border border-border bg-card px-4 py-3 shadow-sm active:cursor-grabbing",
           classNames?.surface,
           item.surfaceClassName,
         )}

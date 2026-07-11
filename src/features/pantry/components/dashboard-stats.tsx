@@ -25,7 +25,7 @@ export function DashboardStats({ stats }: DashboardStatsProps) {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: index * 0.05 }}
-          className="rounded-2xl border border-border bg-card p-4"
+          className="rounded-lg border border-border bg-card p-4"
         >
           <p className="text-xs text-para">{item.label}</p>
           <p className={cn("mt-1 text-2xl font-bold tabular-nums", item.color)}>
