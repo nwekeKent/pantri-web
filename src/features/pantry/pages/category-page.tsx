@@ -1,113 +1,35 @@
-import { useState, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { ArrowLeft01Icon, Add01Icon } from "@hugeicons/core-free-icons";
 import { useSheetStore } from "@/store";
-import { toast } from "sonner";
-import { getErrorMessage } from "@/lib/utils";
 import { useHousehold } from "@/hooks/use-household";
-import {
-  usePantryCategories,
-  usePantryItems,
-  useEditItem,
-  useUpdateStock,
-} from "../api";
 import { PantryItem } from "../components/pantry-item";
 import { PantryItemExpanded } from "../forms/pantry-item-expanded";
-import type { PantryItem as PantryItemType } from "../types";
-
-type FilterTab = "all" | "low" | "empty" | "in-stock";
-
-const TABS: { id: FilterTab; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "low", label: "Running low" },
-  { id: "empty", label: "Out of stock" },
-  { id: "in-stock", label: "In stock" },
-];
-
-function getItemStatus(item: { amount: number; threshold: number }) {
-  if (item.amount === 0) return "empty";
-  if (item.amount <= item.threshold) return "low";
-  return "good";
-}
+import { usePantry, TABS } from "../hooks/use-pantry";
 
 export function CategoryPage({ categoryId }: { categoryId: string }) {
-  const [activeTab, setActiveTab] = useState<FilterTab>("all");
-  const [editingItemId, setEditingItemId] = useState<string | null>(null);
-  const { open } = useSheetStore();
-
   const { household } = useHousehold();
   const householdId = household?._id;
-  const categories = usePantryCategories(householdId);
-  const { items, isLoading } = usePantryItems(householdId);
-  const editItem = useEditItem();
-  const updateStock = useUpdateStock();
+  const { open } = useSheetStore();
 
-  const category = useMemo(
-    () => categories?.find((c) => c._id === categoryId) ?? null,
-    [categories, categoryId],
-  );
-
-  const categoryItems = useMemo(
-    () => items.filter((item) => item.categoryId === categoryId),
-    [items, categoryId],
-  );
-
-  const filteredItems = useMemo(
-    () =>
-      categoryItems.filter((item) => {
-        const status = getItemStatus(item);
-        switch (activeTab) {
-          case "low":
-            return status === "low";
-          case "empty":
-            return status === "empty";
-          case "in-stock":
-            return status === "good";
-          default:
-            return true;
-        }
-      }),
-    [categoryItems, activeTab],
-  );
-
-  const attentionItems = useMemo(
-    () => filteredItems.filter((item) => getItemStatus(item) !== "good"),
-    [filteredItems],
-  );
-  const stockItems = useMemo(
-    () => filteredItems.filter((item) => getItemStatus(item) === "good"),
-    [filteredItems],
-  );
-
-  const lowCount = useMemo(
-    () => categoryItems.filter((item) => getItemStatus(item) === "low").length,
-    [categoryItems],
-  );
+  const {
+    category,
+    itemCount,
+    lowCount,
+    attentionItems,
+    stockItems,
+    isLoading,
+    activeTab,
+    setActiveTab,
+    editingItemId,
+    setEditingItemId,
+    updateStock,
+    editItem,
+  } = usePantry(categoryId, householdId);
 
   if (!category || isLoading) return null;
-
-  const handleUpdateStock = (itemId: string, newAmount: number) => {
-    void toast.promise(updateStock(itemId as never, newAmount), {
-      loading: "Updating…",
-      success: "Stock updated",
-      error: (err) => `Could not update stock: ${getErrorMessage(err)}`,
-    });
-  };
-
-  const handleEditSave =
-    (item: PantryItemType) => async (data: Parameters<typeof editItem>[1]) => {
-      await editItem(item._id as never, {
-        name: data.name,
-        amount: data.amount,
-        unit: data.unit,
-        threshold: data.threshold,
-        autoRestock: data.autoRestock,
-      });
-      setEditingItemId(null);
-    };
 
   return (
     <div className="flex flex-col gap-8">
@@ -141,7 +63,7 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
           <h2 className="text-lg font-semibold text-foreground">
             {category.name}
           </h2>
-          <p className="text-xs text-para">{categoryItems.length} items</p>
+          <p className="text-xs text-para">{itemCount} items</p>
           <div className="mt-1.5 flex gap-2">
             {lowCount > 0 && (
               <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-500">
@@ -183,14 +105,14 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
                   item={item}
                   categoryId={categoryId}
                   householdId={householdId}
-                  onSave={handleEditSave(item)}
+                  onSave={(data) => editItem(item._id, data)}
                   onCancel={() => setEditingItemId(null)}
                 />
               ) : (
                 <PantryItem
                   key={item._id}
                   item={item}
-                  onUpdateStock={handleUpdateStock}
+                  onUpdateStock={updateStock}
                   onEdit={setEditingItemId}
                 />
               ),
@@ -216,14 +138,14 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
                   item={item}
                   categoryId={categoryId}
                   householdId={householdId}
-                  onSave={handleEditSave(item)}
+                  onSave={(data) => editItem(item._id, data)}
                   onCancel={() => setEditingItemId(null)}
                 />
               ) : (
                 <PantryItem
                   key={item._id}
                   item={item}
-                  onUpdateStock={handleUpdateStock}
+                  onUpdateStock={updateStock}
                   onEdit={setEditingItemId}
                 />
               ),
