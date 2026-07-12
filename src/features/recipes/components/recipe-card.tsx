@@ -1,14 +1,26 @@
 import { motion } from "motion/react";
 import { Link } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   PencilEdit01Icon,
   Copy01Icon,
-  ArrowRight01Icon,
+  Delete01Icon,
+  ShoppingCartCheck01Icon,
   MoreVerticalIcon,
 } from "@hugeicons/core-free-icons";
-import { useSheetStore } from "@/store";
+import { useSheetStore } from "@/store/index";
+import { useDeleteRecipe } from "../api/use-delete-recipe";
+import { getErrorMessage } from "@/lib/utils";
+import type { Id } from "@/convex/_generated/dataModel";
 import type { RecipeSummary } from "../types";
 
 interface RecipeCardProps {
@@ -18,8 +30,17 @@ interface RecipeCardProps {
 
 export function RecipeCard({ recipe, index }: RecipeCardProps) {
   const { open } = useSheetStore();
+  const deleteRecipe = useDeleteRecipe();
   const previewCount = Math.min(recipe.previewIngredients.length, 3);
   const remaining = recipe.ingredientCount - previewCount;
+
+  const handleDelete = async () => {
+    await toast.promise(deleteRecipe(recipe._id as Id<"recipes">), {
+      loading: "Deleting…",
+      success: "Recipe deleted",
+      error: (err) => `Could not delete: ${getErrorMessage(err)}`,
+    });
+  };
 
   return (
     <motion.div
@@ -42,19 +63,58 @@ export function RecipeCard({ recipe, index }: RecipeCardProps) {
             servings
           </p>
         </div>
-        <Button
-          variant="outline"
-          size="icon"
-          className="h-8 w-8 shrink-0"
-          onClick={() =>
-            open("recipe-options", {
-              recipeId: recipe._id,
-              recipeName: recipe.name,
-            })
-          }
-        >
-          <Icon icon={MoreVerticalIcon} size={16} />
-        </Button>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-8 w-8 shrink-0"
+            >
+              <Icon icon={MoreVerticalIcon} size={16} />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-auto">
+            <DropdownMenuItem
+              onClick={() =>
+                open("new-recipe", {
+                  recipeId: recipe._id,
+                  mode: "edit",
+                })
+              }
+            >
+              <Icon icon={PencilEdit01Icon} size={16} />
+              Edit
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() =>
+                open("new-recipe", {
+                  recipeId: recipe._id,
+                  mode: "duplicate",
+                })
+              }
+            >
+              <Icon icon={Copy01Icon} size={16} />
+              Duplicate
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() =>
+                open("push-to-list", {
+                  recipeId: recipe._id,
+                  recipeName: recipe.name,
+                })
+              }
+            >
+              <Icon icon={ShoppingCartCheck01Icon} size={16} />
+              Add to list
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={handleDelete}>
+              <Icon icon={Delete01Icon} size={16} />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {recipe.previewIngredients.length > 0 && (
@@ -74,45 +134,6 @@ export function RecipeCard({ recipe, index }: RecipeCardProps) {
           )}
         </div>
       )}
-
-      <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-border bg-background/50 p-1">
-        <button
-          onClick={() =>
-            open("new-recipe", {
-              recipeId: recipe._id,
-              mode: "edit",
-            })
-          }
-          className="flex flex-col items-center justify-center gap-1 rounded-lg px-2 py-3 text-xs font-medium text-para transition-colors hover:bg-muted"
-        >
-          <Icon icon={PencilEdit01Icon} size={18} />
-          <span className="leading-tight">Edit</span>
-        </button>
-        <button
-          onClick={() =>
-            open("new-recipe", {
-              recipeId: recipe._id,
-              mode: "duplicate",
-            })
-          }
-          className="flex flex-col items-center justify-center gap-1 rounded-lg px-2 py-3 text-xs font-medium text-para transition-colors hover:bg-muted"
-        >
-          <Icon icon={Copy01Icon} size={18} />
-          <span className="leading-tight">Duplicate</span>
-        </button>
-        <button
-          onClick={() =>
-            open("push-to-list", {
-              recipeId: recipe._id,
-              recipeName: recipe.name,
-            })
-          }
-          className="flex flex-col items-center justify-center gap-1 rounded-lg px-2 py-3 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-        >
-          <Icon icon={ArrowRight01Icon} size={18} />
-          <span className="leading-tight">Push to list</span>
-        </button>
-      </div>
     </motion.div>
   );
 }

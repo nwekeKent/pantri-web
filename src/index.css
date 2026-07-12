@@ -48,7 +48,7 @@
     --primary: #1d9e75;
     --primary-foreground: oklch(0.982 0.018 155.826);
     --secondary: #292929;
-    --secondary-foreground: ooklch(0.62 0 0);
+    --secondary-foreground: oklch(0.62 0 0);
     --muted: #292929;
     --muted-foreground: oklch(0.62 0 0);
 

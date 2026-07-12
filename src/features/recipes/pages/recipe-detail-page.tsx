@@ -11,7 +11,7 @@ import { useHousehold } from "@/hooks/use-household";
 import { usePantryCategories } from "@/features/pantry";
 import type { PantryCategory } from "@/features/pantry";
 import { useRecipeDetail } from "../hooks";
-import { useSheetStore } from "@/store";
+import { useSheetStore } from "@/store/index";
 import type { RecipeIngredient } from "../types";
 
 export function RecipeDetailPage({ recipeId }: { recipeId: string }) {

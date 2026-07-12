@@ -111,6 +111,7 @@ Pure presentational components. No data fetching, no Convex queries, no business
 - No imports from `store/`
 - No state beyond local UI state
 - Props-driven only
+- **Must be used everywhere** — `features/`, `pages/`, and `components/layouts/` must import `Input`, `Select`, `Button`, `Textarea`, etc. from `components/ui/` rather than writing raw `<input>`, `<select>`, `<button>`, or `<textarea>` elements directly. This ensures consistent styling, accessibility, focus rings, and disabled states across the app.
 
 **Contents**
 ```

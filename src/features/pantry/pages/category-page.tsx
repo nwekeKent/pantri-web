@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { ArrowLeft01Icon, Add01Icon } from "@hugeicons/core-free-icons";
-import { useSheetStore } from "@/store";
+import { useSheetStore } from "@/store/index";
 import { useHousehold } from "@/hooks/use-household";
 import { SwipeableList } from "@/components/motion/swipeable-list";
 import { PantryItem } from "../components/pantry-item";

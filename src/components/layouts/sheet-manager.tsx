@@ -1,9 +1,8 @@
 import { useRouter } from "@tanstack/react-router";
-import { useSheetStore } from "@/store";
+import { useSheetStore } from "@/store/index";
 import { NewListSheet, ListOptionsSheet } from "@/features/lists";
 import {
   NewRecipeSheet,
-  RecipeOptionsSheet,
   PushToListSheet,
 } from "@/features/recipes";
 import { AddItemsSheet, CategoryFilterSheet } from "@/features/pantry";
@@ -113,35 +112,6 @@ export function SheetManager() {
         onClose={close}
         recipeId={(sheetProps.recipeId as string) ?? undefined}
         mode={(sheetProps.mode as string) ?? undefined}
-      />
-
-      <RecipeOptionsSheet
-        open={activeSheet === "recipe-options"}
-        onClose={close}
-        recipeName={(sheetProps.recipeName as string) ?? "Recipe"}
-        recipeId={(sheetProps.recipeId as string) ?? undefined}
-        onEdit={() => {
-          close();
-          setTimeout(() => {
-            useSheetStore
-              .getState()
-              .open("new-recipe", {
-                recipeId: sheetProps.recipeId,
-                mode: "edit",
-              });
-          }, 50);
-        }}
-        onDuplicate={() => {
-          close();
-          setTimeout(() => {
-            useSheetStore
-              .getState()
-              .open("new-recipe", {
-                recipeId: sheetProps.recipeId,
-                mode: "duplicate",
-              });
-          }, 50);
-        }}
       />
 
       <PushToListSheet

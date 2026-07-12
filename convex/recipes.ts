@@ -3,6 +3,7 @@ import { query, mutation } from "./_generated/server";
 import type { Auth } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { getMember, requireRole } from "./helpers/requireRole";
+import type { Id } from "./_generated/dataModel";
 
 async function getCurrentUserId(ctx: { auth: Auth }) {
   const userId = await getAuthUserId(ctx);
@@ -213,7 +214,7 @@ export const addListItemsFromRecipe = mutation({
         name: string;
         amount: number;
         unit?: string;
-        categoryId?: string;
+        categoryId?: Id<"categories">;
       }
     >();
     for (const ing of ingredients) {
@@ -243,7 +244,7 @@ export const addListItemsFromRecipe = mutation({
       await ctx.db.insert("listItems", {
         listId: args.listId,
         name: item.name,
-        categoryId: item.categoryId as any,
+        categoryId: item.categoryId,
         amount: item.amount || undefined,
         unit: item.unit,
         ticked: false,

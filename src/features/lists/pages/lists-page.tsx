@@ -3,7 +3,7 @@ import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Add01Icon } from "@hugeicons/core-free-icons";
-import { useSheetStore } from "@/store";
+import { useSheetStore } from "@/store/index";
 import { useHousehold } from "@/hooks/use-household";
 import { useLists } from "../hooks/use-lists";
 import { ListCard } from "../components/list-card";

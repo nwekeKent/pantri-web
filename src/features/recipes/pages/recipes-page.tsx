@@ -2,7 +2,7 @@ import { useHousehold } from "@/hooks/use-household";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Add01Icon } from "@hugeicons/core-free-icons";
-import { useSheetStore } from "@/store";
+import { useSheetStore } from "@/store/index";
 import { useRecipes } from "../hooks";
 import { RecipeCard } from "../components/recipe-card";
 

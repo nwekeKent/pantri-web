@@ -7,7 +7,7 @@ type IngredientInput = {
   name: string;
   amount?: number;
   unit?: string;
-  categoryId?: string;
+  categoryId?: Id<"categories">;
 };
 
 export function useCreateRecipe() {

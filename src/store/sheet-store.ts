@@ -11,7 +11,7 @@ export type SheetName =
   | "confirm-delete-list"
   | "new-recipe"
   | "push-to-list"
-  | "recipe-options"
+
   | "edit-profile"
   | "add-category"
   | "edit-category"
