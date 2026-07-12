@@ -1,6 +1,7 @@
 import { useHousehold } from "@/hooks/use-household";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { useSheetStore } from "@/store/index";
 import { RecipesEmpty } from "@/components/ui/empty-states/recipes-empty";
@@ -16,8 +17,16 @@ export function RecipesPage() {
 
   if (isLoading) {
     return (
-      <div className="flex flex-1 items-center justify-center py-12">
-        <p className="text-sm text-para">Loading recipes…</p>
+      <div className="flex flex-col gap-5 pb-24">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-7 w-32" />
+          <Skeleton className="h-9 w-28 rounded-lg" />
+        </div>
+        <div className="flex flex-col gap-4">
+          <RecipeCardSkeleton />
+          <RecipeCardSkeleton />
+          <RecipeCardSkeleton />
+        </div>
       </div>
     );
   }
@@ -50,3 +59,11 @@ export function RecipesPage() {
     </div>
   );
 }
+
+function RecipeCardSkeleton() {
+  return (
+    <div className="rounded-lg border border-border bg-card p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-1.5">
+          <Skeleton className="h-4 w-36" />
+          <Skeleton className

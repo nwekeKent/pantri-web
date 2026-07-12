@@ -19,7 +19,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useSheetStore } from "@/store/index";
 import { useDeleteRecipe } from "../api/use-delete-recipe";
-import { getErrorMessage } from "@/lib/utils";
+import { slugify, getErrorMessage } from "@/lib/utils";
 import type { Id } from "@/convex/_generated/dataModel";
 import type { RecipeSummary } from "../types";
 
@@ -53,7 +53,8 @@ export function RecipeCard({ recipe, index }: RecipeCardProps) {
         <div>
           <Link
             to="/app/recipes/$recipeId"
-            params={{ recipeId: recipe._id }}
+            params={{ recipeId: slugify(recipe.name) }}
+            search={{ id: recipe._id }}
             className="block"
           >
             <h3 className="font-semibold text-foreground">{recipe.name}</h3>

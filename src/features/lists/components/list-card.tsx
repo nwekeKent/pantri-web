@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
-import { cn } from "@/lib/utils";
+import { cn, slugify } from "@/lib/utils";
 import { Icon } from "@/components/ui/icon";
 import { ShoppingCartCheck01Icon } from "@hugeicons/core-free-icons";
 import { ListProgressBar } from "./list-progress-bar";
@@ -35,7 +35,8 @@ export function ListCard({ list, index, originBreakdown }: ListCardProps) {
     >
       <Link
         to="/app/shopping-lists/$listId"
-        params={{ listId: list._id }}
+        params={{ listId: slugify(list.name) }}
+        search={{ id: list._id }}
         className={cn(
           "group block rounded-lg border bg-card p-4",
           "transition-all duration-200 active:scale-[0.98]",

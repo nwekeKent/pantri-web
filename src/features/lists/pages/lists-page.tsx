@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { useSheetStore } from "@/store/index";
 import { useHousehold } from "@/hooks/use-household";
@@ -17,7 +18,25 @@ export function ListsPage() {
   const [showArchived, setShowArchived] = useState(false);
   const { open } = useSheetStore();
 
-  if (isLoading) return null;
+  if (isLoading) {
+    return (
+      <div className="flex flex-col gap-5 pb-24">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-7 w-16" />
+          <Skeleton className="h-9 w-24 rounded-lg" />
+        </div>
+        <div className="flex flex-col gap-3">
+          <Skeleton className="h-4 w-24" />
+          <ListCardSkeleton />
+        </div>
+        <div className="flex flex-col gap-3">
+          <Skeleton className="h-4 w-24" />
+          <ListCardSkeleton />
+          <ListCardSkeleton />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-5 pb-24">
@@ -94,6 +113,23 @@ export function ListsPage() {
           onCustomList={() => open("new-list", { householdId })}
         />
       )}
+    </div>
+  );
+}
+
+function ListCardSkeleton() {
+  return (
+    <div className="rounded-lg border border-border bg-card p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-10 w-10 rounded-xl" />
+          <div className="flex flex-col gap-1.5">
+            <Skeleton className="h-4 w-32" />
+            <Skeleton className="h-3 w-20" />
+          </div>
+        </div>
+      </div>
+      <Skeleton className="mt-3 h-2 w-full rounded-full" />
     </div>
   );
 }
