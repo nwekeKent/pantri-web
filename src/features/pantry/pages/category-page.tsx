@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft01Icon, Add01Icon } from "@hugeicons/core-free-icons";
 import { useSheetStore } from "@/store/index";
 import { useHousehold } from "@/hooks/use-household";
@@ -34,7 +35,46 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
     handleSwipeAction,
   } = usePantry(categoryId, householdId);
 
-  if (!category || isLoading) return null;
+  if (!category || isLoading) {
+    return (
+      <div className="flex flex-col gap-8">
+        <div className="relative flex items-center justify-center py-2">
+          <Skeleton className="absolute left-0 h-9 w-24 rounded-lg" />
+          <Skeleton className="h-6 w-40" />
+        </div>
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-14 w-14 rounded-lg" />
+          <div className="flex flex-col gap-1.5">
+            <Skeleton className="h-5 w-32" />
+            <Skeleton className="h-3 w-20" />
+            <div className="mt-1.5 flex gap-2">
+              <Skeleton className="h-5 w-20 rounded-full" />
+              <Skeleton className="h-5 w-20 rounded-full" />
+            </div>
+          </div>
+        </div>
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          <Skeleton className="h-9 w-24 shrink-0 rounded-full" />
+          <Skeleton className="h-9 w-24 shrink-0 rounded-full" />
+          <Skeleton className="h-9 w-24 shrink-0 rounded-full" />
+        </div>
+        <div className="flex flex-col gap-3">
+          <Skeleton className="h-3 w-20" />
+          <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-4 w-12" />
+            </div>
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-4 w-12" />
+            </div>
+          </div>
+        </div>
+        <Skeleton className="mx-auto h-10 w-full max-w-xs rounded-lg" />
+      </div>
+    );
+  }
 
   const renderItem = ({ id }: { id: string }) => {
     const pantryItem = itemsById.get(id);

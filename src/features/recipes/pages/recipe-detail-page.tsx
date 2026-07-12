@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { Icon } from "@/components/ui/icon";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ArrowLeft01Icon,
   PencilEdit01Icon,
@@ -21,7 +22,37 @@ export function RecipeDetailPage({ recipeId }: { recipeId: string }) {
   const { open } = useSheetStore();
   const categories = usePantryCategories(householdId) ?? [];
 
-  if (isLoading || !recipe) return null;
+  if (isLoading || !recipe) {
+    return (
+      <div className="flex flex-col gap-5 pb-24">
+        <div className="relative flex items-center justify-center py-2">
+          <Skeleton className="absolute left-0 h-9 w-24 rounded-lg" />
+          <Skeleton className="h-6 w-40" />
+        </div>
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-4 w-48" />
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-3 w-20" />
+            <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-4 w-12" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-4 w-28" />
+                <Skeleton className="h-4 w-12" />
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-2 rounded-xl border border-border bg-background/50 p-1">
+            <Skeleton className="h-16 w-full rounded-lg" />
+            <Skeleton className="h-16 w-full rounded-lg" />
+            <Skeleton className="h-16 w-full rounded-lg" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const grouped = groupIngredientsByCategory(recipe.ingredients, categories);
 

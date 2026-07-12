@@ -21,6 +21,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useHousehold } from "@/hooks/use-household";
 import { usePantryCategories } from "@/features/pantry";
 import { useListDetail } from "../hooks";
@@ -49,7 +50,41 @@ export function ListDetailPage({ listId }: { listId: string }) {
   const unarchiveListMutation = useMutation(api.lists.unarchiveList);
   const deleteListMutation = useMutation(api.lists.deleteList);
 
-  if (isLoading || !list) return null;
+  if (isLoading || !list) {
+    return (
+      <div className="flex flex-col gap-5 pb-24">
+        <div className="relative flex items-center justify-center py-2">
+          <Skeleton className="absolute left-0 h-9 w-24 rounded-lg" />
+          <Skeleton className="h-6 w-40" />
+          <Skeleton className="absolute right-0 h-9 w-9 rounded-lg" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-4 w-32" />
+          </div>
+          <Skeleton className="h-2 w-full rounded-full" />
+        </div>
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-4 w-24" />
+          <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-4 w-12" />
+            </div>
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-4 w-12" />
+            </div>
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-4 w-12" />
+            </div>
+          </div>
+        </div>
+        <Skeleton className="h-10 w-full rounded-lg" />
+      </div>
+    );
+  }
 
   const allTicked = items.length > 0 && tickedCount === items.length;
   const isRestock = list.type === "restock";

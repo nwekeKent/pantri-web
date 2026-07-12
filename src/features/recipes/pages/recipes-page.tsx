@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import { useHousehold } from "@/hooks/use-household";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -32,11 +33,24 @@ export function RecipesPage() {
   }
 
   if (recipes.length === 0) {
-    return <RecipesEmpty onSaveRecipe={() => open("new-recipe")} />;
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: "easeOut" }}
+        className="flex flex-1 items-center justify-center"
+      >
+        <RecipesEmpty onSaveRecipe={() => open("new-recipe")} />
+      </motion.div>
+    );
   }
 
   return (
-    <div className="flex flex-col gap-5 pb-24">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="flex flex-col gap-5 pb-24"
+    >
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold text-foreground">Saved recipes</h1>
@@ -56,7 +70,7 @@ export function RecipesPage() {
           <RecipeCard key={recipe._id} recipe={recipe} index={index} />
         ))}
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -66,4 +80,15 @@ function RecipeCardSkeleton() {
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1.5">
           <Skeleton className="h-4 w-36" />
-          <Skeleton className
+          <Skeleton className="h-3 w-28" />
+        </div>
+        <Skeleton className="h-8 w-8 rounded-lg" />
+      </div>
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        <Skeleton className="h-5 w-16 rounded-full" />
+        <Skeleton className="h-5 w-20 rounded-full" />
+        <Skeleton className="h-5 w-14 rounded-full" />
+      </div>
+    </div>
+  );
+}
