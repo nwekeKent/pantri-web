@@ -11,9 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-  Add01Icon,
   Delete01Icon,
-  DragDropVerticalIcon,
   MinusSignIcon,
   PlusSignIcon,
 } from "@hugeicons/core-free-icons";
@@ -45,7 +43,6 @@ export function NewRecipeSheet({
     sheetTitle,
     updateIngredient,
     removeIngredient,
-    addIngredient,
     addIngredientAfter,
     handleSave,
   } = useRecipeForm({ open, recipeId, mode, onSuccess: onClose });
@@ -108,20 +105,9 @@ export function NewRecipeSheet({
 
           {/* Ingredients */}
           <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-foreground">
-                Ingredients
-              </h3>
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-8 gap-1 rounded-lg"
-                onClick={addIngredient}
-              >
-                <Icon icon={Add01Icon} size={14} />
-                Add
-              </Button>
-            </div>
+            <h3 className="text-sm font-semibold text-foreground">
+              Ingredients
+            </h3>
 
             <div className="flex flex-col rounded-xl border border-border bg-card overflow-hidden">
               {ingredients.map((ing) => (
@@ -130,11 +116,6 @@ export function NewRecipeSheet({
                   layout
                   className="flex items-center gap-2 px-3 py-2.5 border-b border-border last:border-b-0"
                 >
-                  {/* Drag handle */}
-                  <div className="shrink-0 text-para/40">
-                    <Icon icon={DragDropVerticalIcon} size={16} />
-                  </div>
-
                   {/* Name */}
                   <Input
                     type="text"
