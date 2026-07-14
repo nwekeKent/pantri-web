@@ -50,7 +50,7 @@ export function ListDetailPage({ listId }: { listId: string }) {
   const unarchiveListMutation = useMutation(api.lists.unarchiveList);
   const deleteListMutation = useMutation(api.lists.deleteList);
 
-  if (isLoading || !list) {
+  if (isLoading) {
     return (
       <div className="flex flex-col gap-5 pb-24">
         <div className="relative flex items-center justify-center py-2">
@@ -82,6 +82,24 @@ export function ListDetailPage({ listId }: { listId: string }) {
           </div>
         </div>
         <Skeleton className="h-10 w-full rounded-lg" />
+      </div>
+    );
+  }
+
+  if (!list) {
+    return (
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-lg font-semibold text-foreground">
+            List not found
+          </h1>
+          <p className="max-w-xs text-sm text-para">
+            This list may have been deleted or you may no longer have access.
+          </p>
+        </div>
+        <Button asChild variant="outline">
+          <Link to="/app/shopping-lists">Back to lists</Link>
+        </Button>
       </div>
     );
   }

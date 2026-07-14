@@ -46,6 +46,7 @@ export function BottomSheet({
   const [snap, setSnap] = useState(defaultSnap);
   const dragControls = useDragControls();
   const sheetRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const reduce = useReducedMotion();
   const heightRef = useRef(0);
 
@@ -78,6 +79,24 @@ export function BottomSheet({
       window.scrollTo(0, scrollY);
     };
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const frame = requestAnimationFrame(() => sheetRef.current?.focus());
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onOpenChange(false);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("keydown", onKeyDown);
+      previousFocusRef.current?.focus?.();
+      previousFocusRef.current = null;
+    };
+  }, [onOpenChange, open]);
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
     const velocity = info.velocity.y;
@@ -155,6 +174,7 @@ export function BottomSheet({
             role="dialog"
             aria-modal="true"
             aria-label={title}
+            tabIndex={-1}
           >
             <div
               onPointerDown={(e) => dragControls.start(e)}
@@ -162,7 +182,8 @@ export function BottomSheet({
             >
               <div className="h-1.5 w-10 rounded-full bg-muted-foreground/40" />
               {title || description ? (
-                <div className="mt-3 w-full">
+                <div className="mt-3 flex w-full items-start justify-between gap-3">
+                  <div className="min-w-0">
                   {title ? (
                     <h2 className="text-base font-semibold text-foreground">
                       {title}
@@ -173,6 +194,15 @@ export function BottomSheet({
                       {description}
                     </p>
                   ) : null}
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close sheet"
+                    onClick={() => onOpenChange(false)}
+                    className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border bg-background text-lg leading-none text-foreground transition-colors hover:bg-muted"
+                  >
+                    ×
+                  </button>
                 </div>
               ) : null}
             </div>

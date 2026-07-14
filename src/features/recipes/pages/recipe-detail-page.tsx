@@ -22,7 +22,7 @@ export function RecipeDetailPage({ recipeId }: { recipeId: string }) {
   const { open } = useSheetStore();
   const categories = usePantryCategories(householdId) ?? [];
 
-  if (isLoading || !recipe) {
+  if (isLoading) {
     return (
       <div className="flex flex-col gap-5 pb-24">
         <div className="relative flex items-center justify-center py-2">
@@ -50,6 +50,27 @@ export function RecipeDetailPage({ recipeId }: { recipeId: string }) {
             <Skeleton className="h-16 w-full rounded-lg" />
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (!recipe) {
+    return (
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-lg font-semibold text-foreground">
+            Recipe not found
+          </h1>
+          <p className="max-w-xs text-sm text-para">
+            This recipe may have been deleted or you may no longer have access.
+          </p>
+        </div>
+        <Link
+          to="/app/recipes"
+          className="inline-flex items-center rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground transition-colors hover:text-primary"
+        >
+          Back to recipes
+        </Link>
       </div>
     );
   }

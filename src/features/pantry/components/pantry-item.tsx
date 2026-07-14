@@ -2,12 +2,29 @@ import { useState } from "react";
 import NumberFlow from "@number-flow/react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Delete01Icon,
+  MoreVerticalIcon,
+  PencilEdit01Icon,
+  ShoppingCartCheck01Icon,
+} from "@hugeicons/core-free-icons";
 import { StockBar } from "./stock-bar";
 import type { PantryItem as PantryItemType, ItemStatus } from "../types";
 
 interface PantryItemProps {
   item: PantryItemType;
   onUpdateStock?: (id: string, newAmount: number) => void;
+  onEdit?: (id: string) => void;
+  onAddToList?: (id: string) => void;
+  onDelete?: (id: string) => void;
 }
 
 function getItemStatus(item: PantryItemType): {
@@ -29,27 +46,43 @@ const STATUS_STYLES = {
   good: "",
 };
 
-export function PantryItem({ item, onUpdateStock }: PantryItemProps) {
-  const [amount, setAmount] = useState(item.amount);
+export function PantryItem({
+  item,
+  onUpdateStock,
+  onEdit,
+  onAddToList,
+  onDelete,
+}: PantryItemProps) {
+  const [stock, setStock] = useState({
+    sourceAmount: item.amount,
+    amount: item.amount,
+  });
+  const amount = stock.sourceAmount === item.amount ? stock.amount : item.amount;
   const status = getItemStatus({ ...item, amount });
   const isLow = amount <= item.threshold;
 
   const handleDecrement = () => {
     if (amount > 0) {
       const newAmount = amount - 1;
-      setAmount(newAmount);
+      setStock({ sourceAmount: item.amount, amount: newAmount });
       onUpdateStock?.(item._id, newAmount);
     }
   };
 
   const handleIncrement = () => {
     const newAmount = amount + 1;
-    setAmount(newAmount);
+    setStock({ sourceAmount: item.amount, amount: newAmount });
     onUpdateStock?.(item._id, newAmount);
   };
 
   return (
-    <div>
+    <div
+      className={cn(
+        "rounded-2xl border border-border bg-card px-4 py-3 shadow-sm",
+        status.variant === "low" && "border-amber-500",
+        status.variant === "empty" && "border-destructive",
+      )}
+    >
       <div className="flex items-center gap-3">
         {/* Info */}
         <div className="min-w-0 flex-1">
@@ -85,6 +118,7 @@ export function PantryItem({ item, onUpdateStock }: PantryItemProps) {
         {/* Controls */}
         <div className="flex items-center p-1 rounded-lg gap-1 bg-background">
           <Button
+            aria-label={`Decrease ${item.name} stock`}
             variant="outline"
             size="icon"
             className="h-8 w-8 bg-card"
@@ -98,6 +132,7 @@ export function PantryItem({ item, onUpdateStock }: PantryItemProps) {
             format={{ notation: "standard" }}
           />
           <Button
+            aria-label={`Increase ${item.name} stock`}
             variant="outline"
             size="icon"
             className="h-8 w-8 bg-card"
@@ -106,6 +141,37 @@ export function PantryItem({ item, onUpdateStock }: PantryItemProps) {
             +
           </Button>
         </div>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              aria-label={`Open actions for ${item.name}`}
+              variant="outline"
+              size="icon"
+              className="h-8 w-8 shrink-0 bg-card"
+            >
+              <Icon icon={MoreVerticalIcon} size={16} />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-40">
+            <DropdownMenuItem onClick={() => onEdit?.(item._id)}>
+              <Icon icon={PencilEdit01Icon} size={16} />
+              Edit
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onAddToList?.(item._id)}>
+              <Icon icon={ShoppingCartCheck01Icon} size={16} />
+              Add to list
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => onDelete?.(item._id)}
+            >
+              <Icon icon={Delete01Icon} size={16} />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {/* Stock bar */}

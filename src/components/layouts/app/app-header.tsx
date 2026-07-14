@@ -51,11 +51,16 @@ export const AppHeader = () => {
         </div>
 
         {/* Search icon button — visible only on mobile */}
-        <Button variant="outline" size="icon-lg" className="md:hidden">
+        <Button
+          aria-label="Search"
+          variant="outline"
+          size="icon-lg"
+          className="md:hidden"
+        >
           <Icon icon={Search01Icon} size={22} />
         </Button>
 
-        <Button variant="outline" size="icon-lg">
+        <Button aria-label="Notifications" variant="outline" size="icon-lg">
           <Icon icon={BellIcon} size={22} />
         </Button>
 

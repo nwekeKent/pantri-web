@@ -32,8 +32,10 @@ export function ListOptionsSheet({
       snapPoints={isRestock ? [0.32] : [0.42]}
     >
       <div className="flex flex-col gap-1">
-        <ActionButton label="Rename" onClick={onRename} />
-        <ActionButton label="Change group by" onClick={onChangeGroupBy} />
+        {onRename ? <ActionButton label="Rename" onClick={onRename} /> : null}
+        {onChangeGroupBy ? (
+          <ActionButton label="Change group by" onClick={onChangeGroupBy} />
+        ) : null}
         {!isRestock && (
           <>
             <div className="my-1 h-px bg-border" />

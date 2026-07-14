@@ -6,10 +6,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft01Icon, Add01Icon } from "@hugeicons/core-free-icons";
 import { useSheetStore } from "@/store/index";
 import { useHousehold } from "@/hooks/use-household";
-import { SwipeableList } from "@/components/motion/swipeable-list";
 import { PantryItem } from "../components/pantry-item";
 import { PantryItemExpanded } from "../forms/pantry-item-expanded";
 import { usePantry, TABS } from "../hooks/use-pantry";
+import type { PantryItem as PantryItemType } from "../types";
 
 export function CategoryPage({ categoryId }: { categoryId: string }) {
   const { household } = useHousehold();
@@ -21,10 +21,9 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
     itemCount,
     lowCount,
     emptyCount,
-    outOfStockListItems,
-    lowListItems,
-    inStockListItems,
-    itemsById,
+    emptyItems,
+    lowItems,
+    stockItems,
     isLoading,
     activeTab,
     setActiveTab,
@@ -32,10 +31,11 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
     setEditingItemId,
     updateStock,
     editItem,
-    handleSwipeAction,
+    deleteItem,
+    addToList,
   } = usePantry(categoryId, householdId);
 
-  if (!category || isLoading) {
+  if (isLoading) {
     return (
       <div className="flex flex-col gap-8">
         <div className="relative flex items-center justify-center py-2">
@@ -76,10 +76,25 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
     );
   }
 
-  const renderItem = ({ id }: { id: string }) => {
-    const pantryItem = itemsById.get(id);
-    if (!pantryItem) return null;
+  if (!category) {
+    return (
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-lg font-semibold text-foreground">
+            Category not found
+          </h1>
+          <p className="max-w-xs text-sm text-para">
+            This category may have been deleted or you may no longer have access.
+          </p>
+        </div>
+        <Button asChild variant="outline">
+          <Link to="/app">Back to pantry</Link>
+        </Button>
+      </div>
+    );
+  }
 
+  const renderItem = (pantryItem: PantryItemType) => {
     if (editingItemId === pantryItem._id) {
       return (
         <PantryItemExpanded
@@ -92,8 +107,26 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
       );
     }
 
-    return <PantryItem item={pantryItem} onUpdateStock={updateStock} />;
+    return (
+      <PantryItem
+        item={pantryItem}
+        onUpdateStock={updateStock}
+        onEdit={setEditingItemId}
+        onAddToList={addToList}
+        onDelete={deleteItem}
+      />
+    );
   };
+
+  const visibleItemCount = emptyItems.length + lowItems.length + stockItems.length;
+  const emptyMessage =
+    activeTab === "empty"
+      ? "No out-of-stock items"
+      : activeTab === "low"
+        ? "No items running low"
+        : activeTab === "in-stock"
+          ? "No in-stock items"
+          : "No items in this category";
 
   return (
     <div className="flex flex-col gap-8">
@@ -163,7 +196,7 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
       {/* Items list */}
       <div className="flex flex-col gap-3">
         <AnimatePresence mode="popLayout">
-          {outOfStockListItems.length > 0 && (
+          {emptyItems.length > 0 && (
             <motion.div
               key="out-of-stock-section"
               layout
@@ -176,15 +209,15 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
               <h3 className="text-xs font-medium uppercase tracking-wider text-destructive">
                 Out of stock
               </h3>
-              <SwipeableList
-                items={outOfStockListItems}
-                renderItem={renderItem}
-                onAction={handleSwipeAction}
-              />
+              <div className="flex flex-col gap-2">
+                {emptyItems.map((item) => (
+                  <div key={item._id}>{renderItem(item)}</div>
+                ))}
+              </div>
             </motion.div>
           )}
 
-          {lowListItems.length > 0 && (
+          {lowItems.length > 0 && (
             <motion.div
               key="low-section"
               layout
@@ -197,15 +230,15 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
               <h3 className="text-xs font-medium uppercase tracking-wider text-amber-500">
                 Running low
               </h3>
-              <SwipeableList
-                items={lowListItems}
-                renderItem={renderItem}
-                onAction={handleSwipeAction}
-              />
+              <div className="flex flex-col gap-2">
+                {lowItems.map((item) => (
+                  <div key={item._id}>{renderItem(item)}</div>
+                ))}
+              </div>
             </motion.div>
           )}
 
-          {inStockListItems.length > 0 && (
+          {stockItems.length > 0 && (
             <motion.div
               key="stock-section"
               layout
@@ -218,14 +251,23 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
               <h3 className="text-xs font-medium uppercase tracking-wider text-para">
                 In stock
               </h3>
-              <SwipeableList
-                items={inStockListItems}
-                renderItem={renderItem}
-                onAction={handleSwipeAction}
-              />
+              <div className="flex flex-col gap-2">
+                {stockItems.map((item) => (
+                  <div key={item._id}>{renderItem(item)}</div>
+                ))}
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
+
+        {visibleItemCount === 0 && (
+          <div className="rounded-2xl border border-dashed border-border bg-card/60 px-4 py-8 text-center">
+            <p className="text-sm font-medium text-foreground">{emptyMessage}</p>
+            <p className="mt-1 text-xs text-para">
+              Add an item or choose a different filter.
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Add button */}

@@ -20,7 +20,6 @@ export function SheetManager() {
   const navigateToListRoot = () =>
     router.navigate({ to: "/app/shopping-lists" });
 
-  const renameListMutation = useMutation(api.lists.renameList);
   const archiveListMutation = useMutation(api.lists.archiveList);
   const unarchiveListMutation = useMutation(api.lists.unarchiveList);
   const deleteListMutation = useMutation(api.lists.deleteList);
@@ -29,96 +28,91 @@ export function SheetManager() {
 
   return (
     <>
-      <AddItemsSheet
-        open={activeSheet === "add-items"}
-        onClose={close}
-        defaultCategoryId={sheetProps.categoryId as string | undefined}
-      />
+      {activeSheet === "add-items" ? (
+        <AddItemsSheet
+          open
+          onClose={close}
+          defaultCategoryId={sheetProps.categoryId as string | undefined}
+        />
+      ) : null}
 
-      <CategoryFilterSheet
-        open={activeSheet === "category-filter"}
-        onClose={close}
-        selected={(sheetProps.selected as string | null) ?? null}
-        onSelect={(categoryId) => {
-          console.log("Category filter set to", categoryId);
-        }}
-      />
+      {activeSheet === "category-filter" ? (
+        <CategoryFilterSheet
+          open
+          onClose={close}
+          selected={(sheetProps.selected as string | null) ?? null}
+          onSelect={() => {}}
+        />
+      ) : null}
 
-      <NewListSheet
-        open={activeSheet === "new-list"}
-        onClose={close}
-        onCreate={(name) => {
-          if (!householdId) return;
-          close();
-          createListMutation({
-            householdId: householdId as Id<"households">,
-            name,
-            groupBy: "category",
-          }).catch((err) => {
-            toast.error(`Could not create list: ${getErrorMessage(err)}`);
-          });
-        }}
-      />
-
-      <ListOptionsSheet
-        open={activeSheet === "list-options"}
-        onClose={close}
-        listName={(sheetProps.listName as string) ?? "List"}
-        isRestock={Boolean(sheetProps.isRestock)}
-        isArchived={Boolean(sheetProps.isArchived)}
-        onRename={() => {
-          const newName = prompt("New name", sheetProps.listName as string);
-          if (newName?.trim()) {
-            renameListMutation({
-              listId: sheetProps.listId as Id<"shoppingLists">,
-              name: newName.trim(),
+      {activeSheet === "new-list" ? (
+        <NewListSheet
+          open
+          onClose={close}
+          onCreate={(name) => {
+            if (!householdId) return;
+            close();
+            createListMutation({
+              householdId: householdId as Id<"households">,
+              name,
+              groupBy: "category",
             }).catch((err) => {
-              toast.error(`Could not rename: ${getErrorMessage(err)}`);
+              toast.error(`Could not create list: ${getErrorMessage(err)}`);
             });
-          }
-        }}
-        onChangeGroupBy={() => {
-          close();
-          console.log("Change group by", sheetProps.listId);
-        }}
-        onArchive={() => {
-          close();
-          archiveListMutation({
-            listId: sheetProps.listId as Id<"shoppingLists">,
-          }).catch((err) => {
-            toast.error(`Could not archive: ${getErrorMessage(err)}`);
-          });
-        }}
-        onUnarchive={() => {
-          close();
-          unarchiveListMutation({
-            listId: sheetProps.listId as Id<"shoppingLists">,
-          }).catch((err) => {
-            toast.error(`Could not restore: ${getErrorMessage(err)}`);
-          });
-        }}
-        onDelete={() => {
-          const listId = sheetProps.listId as Id<"shoppingLists">;
-          close();
-          navigateToListRoot();
-          deleteListMutation({ listId }).catch((err) => {
-            toast.error(`Could not delete: ${getErrorMessage(err)}`);
-          });
-        }}
-      />
+          }}
+        />
+      ) : null}
 
-      <NewRecipeSheet
-        open={activeSheet === "new-recipe"}
-        onClose={close}
-        recipeId={(sheetProps.recipeId as string) ?? undefined}
-        mode={(sheetProps.mode as string) ?? undefined}
-      />
+      {activeSheet === "list-options" ? (
+        <ListOptionsSheet
+          open
+          onClose={close}
+          listName={(sheetProps.listName as string) ?? "List"}
+          isRestock={Boolean(sheetProps.isRestock)}
+          isArchived={Boolean(sheetProps.isArchived)}
+          onArchive={() => {
+            close();
+            archiveListMutation({
+              listId: sheetProps.listId as Id<"shoppingLists">,
+            }).catch((err) => {
+              toast.error(`Could not archive: ${getErrorMessage(err)}`);
+            });
+          }}
+          onUnarchive={() => {
+            close();
+            unarchiveListMutation({
+              listId: sheetProps.listId as Id<"shoppingLists">,
+            }).catch((err) => {
+              toast.error(`Could not restore: ${getErrorMessage(err)}`);
+            });
+          }}
+          onDelete={() => {
+            const listId = sheetProps.listId as Id<"shoppingLists">;
+            close();
+            navigateToListRoot();
+            deleteListMutation({ listId }).catch((err) => {
+              toast.error(`Could not delete: ${getErrorMessage(err)}`);
+            });
+          }}
+        />
+      ) : null}
 
-      <PushToListSheet
-        open={activeSheet === "push-to-list"}
-        onClose={close}
-        recipeId={(sheetProps.recipeId as string) ?? undefined}
-      />
+      {activeSheet === "new-recipe" ? (
+        <NewRecipeSheet
+          open
+          onClose={close}
+          recipeId={(sheetProps.recipeId as string) ?? undefined}
+          mode={(sheetProps.mode as string) ?? undefined}
+        />
+      ) : null}
+
+      {activeSheet === "push-to-list" ? (
+        <PushToListSheet
+          open
+          onClose={close}
+          recipeId={(sheetProps.recipeId as string) ?? undefined}
+        />
+      ) : null}
     </>
   );
 }

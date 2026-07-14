@@ -2,16 +2,6 @@ import { useState, useMemo, useCallback } from "react";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
 import type { Id } from "@/convex/_generated/dataModel";
-import { Icon } from "@/components/ui/icon";
-import {
-  PencilEdit01Icon,
-  ShoppingCartCheck01Icon,
-  Delete01Icon,
-} from "@hugeicons/core-free-icons";
-import type {
-  SwipeableListItem,
-  SwipeAction,
-} from "@/components/motion/swipeable-list";
 import {
   usePantryCategories,
   usePantryItems,
@@ -20,7 +10,6 @@ import {
   useDeleteItem,
   useAddToRestockList,
 } from "../api";
-import type { PantryItem } from "../types";
 
 export type FilterTab = "all" | "low" | "empty" | "in-stock";
 
@@ -31,50 +20,10 @@ export const TABS: { id: FilterTab; label: string }[] = [
   { id: "in-stock", label: "In stock" },
 ];
 
-const RIGHT_ACTIONS: SwipeAction[] = [
-  {
-    id: "edit",
-    label: "Edit",
-    icon: <Icon icon={PencilEdit01Icon} size={18} />,
-    tone: "neutral",
-  },
-  {
-    id: "add-to-list",
-    label: "Add to list",
-    icon: <Icon icon={ShoppingCartCheck01Icon} size={18} />,
-    tone: "neutral",
-  },
-  {
-    id: "delete",
-    label: "Delete",
-    icon: <Icon icon={Delete01Icon} size={18} />,
-    tone: "danger",
-  },
-];
-
 function getItemStatus(item: { amount: number; threshold: number }) {
   if (item.amount === 0) return "empty";
   if (item.amount <= item.threshold) return "low";
   return "good";
-}
-
-function toListItem(
-  item: PantryItem,
-  editingItemId: string | null,
-): SwipeableListItem {
-  const status = getItemStatus(item);
-
-  return {
-    id: item._id,
-    surfaceClassName:
-      status === "low"
-        ? "border-amber-500"
-        : status === "empty"
-          ? "border-destructive"
-          : "",
-    rightActions: RIGHT_ACTIONS,
-    disabled: editingItemId === item._id,
-  };
 }
 
 export function usePantry(categoryId: string, householdId: string | undefined) {
@@ -131,29 +80,6 @@ export function usePantry(categoryId: string, householdId: string | undefined) {
     () => filteredItems.filter((item) => getItemStatus(item) === "good"),
     [filteredItems],
   );
-
-  const outOfStockListItems = useMemo(
-    () => emptyItems.map((item) => toListItem(item, editingItemId)),
-    [emptyItems, editingItemId],
-  );
-
-  const lowListItems = useMemo(
-    () => lowItems.map((item) => toListItem(item, editingItemId)),
-    [lowItems, editingItemId],
-  );
-
-  const inStockListItems = useMemo(
-    () => stockItems.map((item) => toListItem(item, editingItemId)),
-    [stockItems, editingItemId],
-  );
-
-  const itemsById = useMemo(() => {
-    const map = new Map<string, PantryItem>();
-    for (const item of emptyItems) map.set(item._id, item);
-    for (const item of lowItems) map.set(item._id, item);
-    for (const item of stockItems) map.set(item._id, item);
-    return map;
-  }, [emptyItems, lowItems, stockItems]);
 
   const itemCount = categoryItems.length;
 
@@ -213,32 +139,14 @@ export function usePantry(categoryId: string, householdId: string | undefined) {
     [addToRestockListMutation],
   );
 
-  const handleSwipeAction = useCallback(
-    ({ item, action }: { item: SwipeableListItem; action: SwipeAction }) => {
-      switch (action.id) {
-        case "edit":
-          setEditingItemId(item.id);
-          break;
-        case "add-to-list":
-          addToList(item.id);
-          break;
-        case "delete":
-          deleteItem(item.id);
-          break;
-      }
-    },
-    [setEditingItemId, addToList, deleteItem],
-  );
-
   return {
     category,
     itemCount,
     lowCount,
     emptyCount,
-    outOfStockListItems,
-    lowListItems,
-    inStockListItems,
-    itemsById,
+    emptyItems,
+    lowItems,
+    stockItems,
     isLoading,
     activeTab,
     setActiveTab,
@@ -248,6 +156,5 @@ export function usePantry(categoryId: string, householdId: string | undefined) {
     editItem,
     deleteItem,
     addToList,
-    handleSwipeAction,
   };
 }

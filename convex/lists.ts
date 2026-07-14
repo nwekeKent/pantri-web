@@ -1,5 +1,7 @@
 import { v } from "convex/values";
 import { query, mutation } from "./_generated/server";
+import type { MutationCtx } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
 import type { Auth } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { getMember, requireRole } from "./helpers/requireRole";
@@ -8,6 +10,18 @@ async function getCurrentUserId(ctx: { auth: Auth }) {
   const userId = await getAuthUserId(ctx);
   if (!userId) throw new Error("Not authenticated");
   return userId;
+}
+
+async function requireCategoryInHousehold(
+  ctx: MutationCtx,
+  categoryId: Id<"categories"> | undefined,
+  householdId: Id<"households">,
+) {
+  if (!categoryId) return;
+  const category = await ctx.db.get(categoryId);
+  if (!category || category.householdId !== householdId) {
+    throw new Error("Category not found");
+  }
 }
 
 // ── Queries ──
@@ -64,9 +78,24 @@ export const getAllListItems = query({
   handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
     await getMember(ctx, userId, args.householdId);
-    return await ctx.db
-      .query("listItems")
+
+    const lists = await ctx.db
+      .query("shoppingLists")
+      .withIndex("by_household", (q) =>
+        q.eq("householdId", args.householdId),
+      )
       .collect();
+    const items = [];
+
+    for (const list of lists) {
+      const listItems = await ctx.db
+        .query("listItems")
+        .withIndex("by_list", (q) => q.eq("listId", list._id))
+        .collect();
+      items.push(...listItems);
+    }
+
+    return items;
   },
 });
 
@@ -179,6 +208,7 @@ export const addListItem = mutation({
     const list = await ctx.db.get(args.listId);
     if (!list) throw new Error("List not found");
     await requireRole(ctx, userId, list.householdId, "write");
+    await requireCategoryInHousehold(ctx, args.categoryId, list.householdId);
     await ctx.db.insert("listItems", {
       listId: args.listId,
       name: args.name,

@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { query, mutation } from "./_generated/server";
+import type { MutationCtx } from "./_generated/server";
 import type { Auth } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { getMember, requireRole } from "./helpers/requireRole";
@@ -9,6 +10,18 @@ async function getCurrentUserId(ctx: { auth: Auth }) {
   const userId = await getAuthUserId(ctx);
   if (!userId) throw new Error("Not authenticated");
   return userId;
+}
+
+async function requireCategoryInHousehold(
+  ctx: MutationCtx,
+  categoryId: Id<"categories"> | undefined,
+  householdId: Id<"households">,
+) {
+  if (!categoryId) return;
+  const category = await ctx.db.get(categoryId);
+  if (!category || category.householdId !== householdId) {
+    throw new Error("Category not found");
+  }
 }
 
 // ── Queries ──
@@ -111,6 +124,7 @@ export const createRecipe = mutation({
 
     for (let i = 0; i < args.ingredients.length; i++) {
       const ing = args.ingredients[i];
+      await requireCategoryInHousehold(ctx, ing.categoryId, args.householdId);
       await ctx.db.insert("recipeIngredients", {
         recipeId,
         name: ing.name,
@@ -156,6 +170,7 @@ export const editRecipe = mutation({
 
       for (let i = 0; i < args.ingredients.length; i++) {
         const ing = args.ingredients[i];
+        await requireCategoryInHousehold(ctx, ing.categoryId, recipe.householdId);
         await ctx.db.insert("recipeIngredients", {
           recipeId: args.recipeId,
           name: ing.name,
@@ -202,6 +217,9 @@ export const addListItemsFromRecipe = mutation({
 
     const list = await ctx.db.get(args.listId);
     if (!list) throw new Error("List not found");
+    if (list.householdId !== recipe.householdId) {
+      throw new Error("List not found");
+    }
 
     const ingredients = await ctx.db
       .query("recipeIngredients")

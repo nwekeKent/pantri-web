@@ -96,11 +96,12 @@ export function useAddItemsForm({
           await addUnit(item.unit);
         }
       }
+      setIsSubmitting(false);
+      handleClose();
     } catch {
+      setIsSubmitting(false);
       /* mutation will surface error via Convex */
     }
-    setIsSubmitting(false);
-    handleClose();
   });
 
   return {

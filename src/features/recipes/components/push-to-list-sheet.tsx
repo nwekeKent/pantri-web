@@ -26,14 +26,16 @@ export function PushToListSheet({
   const pushToList = usePushToList();
 
   const [step, setStep] = useState(0);
-  const [servings, setServings] = useState(recipe?.baseServings ?? 1);
+  const [servingOverride, setServingOverride] = useState<number | null>(null);
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
+
+  const servings = servingOverride ?? recipe?.baseServings ?? 1;
 
   const scale = recipe ? servings / recipe.baseServings : 1;
 
   const handleClose = () => {
     setStep(0);
-    setServings(recipe?.baseServings ?? 1);
+    setServingOverride(null);
     setSelectedListId(null);
     onClose();
   };
@@ -104,7 +106,9 @@ export function PushToListSheet({
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
-                      onClick={() => setServings((s) => Math.max(1, s - 1))}
+                      onClick={() =>
+                        setServingOverride((s) => Math.max(1, (s ?? servings) - 1))
+                      }
                       className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted"
                     >
                       −
@@ -114,7 +118,7 @@ export function PushToListSheet({
                     </span>
                     <button
                       type="button"
-                      onClick={() => setServings((s) => s + 1)}
+                      onClick={() => setServingOverride((s) => (s ?? servings) + 1)}
                       className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted"
                     >
                       +
@@ -152,7 +156,7 @@ export function PushToListSheet({
                 <Button
                   className="w-full rounded-xl"
                   onClick={() => {
-                    setServings(servings || recipe.baseServings);
+                    setServingOverride(servings || recipe.baseServings);
                     setStep(1);
                   }}
                 >
@@ -193,7 +197,7 @@ export function PushToListSheet({
                               : "var(--color-border)",
                           backgroundColor:
                             selectedListId === list._id
-                              ? "var(--color-primary)/10"
+                              ? "color-mix(in srgb, var(--color-primary) 10%, transparent)"
                               : "var(--color-card)",
                         }}
                       >

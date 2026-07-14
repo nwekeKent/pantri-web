@@ -39,7 +39,7 @@ export const Route = createRootRoute({
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
       <AnonymousAuthGate />
       <Outlet />
-      {!import.meta.env.DEV && <TanStackRouterDevtools />}
+      {import.meta.env.DEV && <TanStackRouterDevtools />}
     </ThemeProvider>
   ),
 });
