@@ -105,10 +105,12 @@ export const getCurrentHousehold = query({
   handler: async (ctx) => {
     const user = await getCurrentUserInner(ctx);
     if (!user) return null;
-    return await ctx.db
-      .query("households")
-      .withIndex("by_owner", (q) => q.eq("ownerId", user._id))
+    const membership = await ctx.db
+      .query("householdMembers")
+      .withIndex("by_user", (q) => q.eq("userId", user._id))
       .first();
+    if (!membership) return null;
+    return await ctx.db.get(membership.householdId);
   },
 });
 

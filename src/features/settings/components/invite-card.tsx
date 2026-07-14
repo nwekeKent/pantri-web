@@ -1,0 +1,111 @@
+import { useState } from "react";
+import { toast } from "sonner";
+import { Copy01Icon, Link01Icon } from "@hugeicons/core-free-icons";
+import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import { SelectInput } from "@/components/ui/select-input";
+import { getErrorMessage } from "@/lib/utils";
+import type { Id } from "@/convex/_generated/dataModel";
+import { useGenerateInvite } from "../api";
+import type { GeneratedInvite } from "../types";
+
+export function InviteCard({ householdId }: { householdId: string }) {
+  const [role, setRole] = useState<"editor" | "viewer">("editor");
+  const [expiryDays, setExpiryDays] = useState("7");
+  const [invite, setInvite] = useState<GeneratedInvite | null>(null);
+  const generateInvite = useGenerateInvite();
+  const inviteUrl = invite
+    ? `${window.location.origin}/join?code=${invite.code}`
+    : null;
+
+  const handleGenerate = async () => {
+    const invitePromise = generateInvite({
+      householdId: householdId as Id<"households">,
+      role,
+      expiryDays: Number(expiryDays),
+    });
+
+    toast.promise(
+      invitePromise,
+      {
+        loading: "Creating invite…",
+        success: "Invite created",
+        error: (err) => `Could not create invite: ${getErrorMessage(err)}`,
+      },
+    );
+
+    const result = await invitePromise;
+    setInvite(result);
+  };
+
+  const handleCopy = async () => {
+    if (!inviteUrl) return;
+    await navigator.clipboard.writeText(inviteUrl);
+    toast.success("Invite link copied");
+  };
+
+  return (
+    <section className="rounded-2xl border border-primary/20 bg-card p-4 shadow-sm">
+      <div className="flex items-start gap-3">
+        <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
+          <Icon icon={Link01Icon} size={20} />
+        </div>
+        <div>
+          <h2 className="text-base font-semibold text-foreground">
+            Invite people
+          </h2>
+          <p className="text-sm text-para">
+            Choose what they can do before sharing the link.
+          </p>
+        </div>
+      </div>
+
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-1">
+          <label className="text-xs text-para">Invite role</label>
+          <SelectInput
+            value={role}
+            onValueChange={(value) => setRole(value as "editor" | "viewer")}
+            options={[
+              { value: "editor", label: "Editor" },
+              { value: "viewer", label: "Viewer" },
+            ]}
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-xs text-para">Expires</label>
+          <SelectInput
+            value={expiryDays}
+            onValueChange={setExpiryDays}
+            options={[
+              { value: "1", label: "1 day" },
+              { value: "7", label: "7 days" },
+              { value: "30", label: "30 days" },
+            ]}
+          />
+        </div>
+      </div>
+
+      <Button className="mt-4 w-full" onClick={handleGenerate}>
+        Generate invite
+      </Button>
+
+      {inviteUrl ? (
+        <div className="mt-3 flex items-center gap-2 rounded-xl border border-border bg-background/60 p-2">
+          <p className="min-w-0 flex-1 truncate text-xs text-para">
+            {inviteUrl}
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            className="shrink-0"
+            onClick={handleCopy}
+          >
+            <Icon icon={Copy01Icon} size={14} />
+            Copy
+          </Button>
+        </div>
+      ) : null}
+    </section>
+  );
+}
