@@ -41,7 +41,7 @@ export function NewListSheet({
         </div>
 
         <Button
-          className="w-full rounded-xl"
+          className="w-full"
           onClick={handleCreate}
           disabled={!name.trim()}
         >

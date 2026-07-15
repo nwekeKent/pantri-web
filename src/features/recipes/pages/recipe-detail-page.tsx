@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { Icon } from "@/components/ui/icon";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   ArrowLeft01Icon,
@@ -127,33 +128,39 @@ export function RecipeDetailPage({ recipeId }: { recipeId: string }) {
         </div>
 
         <div className="mt-2 grid grid-cols-3 gap-2 rounded-xl border border-border bg-background/50 p-1">
-          <button
+          <Button
+            type="button"
+            variant="ghost"
             onClick={() =>
               open("new-recipe", { recipeId: recipe._id, mode: "edit" })
             }
-            className="flex flex-col items-center justify-center gap-1 rounded-lg px-2 py-3 text-xs font-medium text-para transition-colors hover:bg-muted"
+            className="h-auto flex-col gap-1 px-2 py-3 text-xs text-para"
           >
             <Icon icon={PencilEdit01Icon} size={18} />
             <span className="leading-tight">Edit</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
             onClick={() =>
               open("new-recipe", { recipeId: recipe._id, mode: "duplicate" })
             }
-            className="flex flex-col items-center justify-center gap-1 rounded-lg px-2 py-3 text-xs font-medium text-para transition-colors hover:bg-muted"
+            className="h-auto flex-col gap-1 px-2 py-3 text-xs text-para"
           >
             <Icon icon={Copy01Icon} size={18} />
             <span className="leading-tight">Duplicate</span>
-          </button>
-          <button
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
             onClick={() =>
               open("push-to-list", { recipeId: recipe._id, recipeName: recipe.name })
             }
-            className="flex flex-col items-center justify-center gap-1 rounded-lg px-2 py-3 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+            className="h-auto flex-col gap-1 px-2 py-3 text-xs text-foreground"
           >
             <Icon icon={ArrowRight01Icon} size={18} />
             <span className="leading-tight">Push to list</span>
-          </button>
+          </Button>
         </div>
       </motion.div>
     </div>

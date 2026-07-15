@@ -83,11 +83,12 @@ export function AddToListSheet({
               )}
               <div className="flex flex-col gap-2">
                 {lists.map((list) => (
-                  <button
+                  <Button
                     key={list._id}
                     type="button"
+                    variant="outline"
                     onClick={() => setSelectedListId(list._id)}
-                    className="flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors"
+                    className="h-auto w-full justify-between px-4 py-3 text-left"
                     style={{
                       borderColor:
                         selectedListId === list._id
@@ -105,7 +106,7 @@ export function AddToListSheet({
                     <span className="text-xs text-para">
                       {list.itemCount} items
                     </span>
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -114,14 +115,14 @@ export function AddToListSheet({
               <Button
                 type="button"
                 variant="outline"
-                className="flex-1 rounded-xl"
+                className="flex-1"
                 onClick={handleClose}
               >
                 Cancel
               </Button>
               <Button
                 type="button"
-                className="flex-1 rounded-xl"
+                className="flex-1"
                 onClick={handleConfirm}
                 disabled={!selectedListId}
               >

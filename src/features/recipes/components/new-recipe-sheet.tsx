@@ -1,15 +1,10 @@
+import { useCallback } from "react";
 import { motion } from "motion/react";
 import { BottomSheet } from "@/components/motion/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Icon } from "@/components/ui/icon";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { SelectInput } from "@/components/ui/select-input";
 import {
   Delete01Icon,
   MinusSignIcon,
@@ -47,12 +42,25 @@ export function NewRecipeSheet({
     handleSave,
   } = useRecipeForm({ open, recipeId, mode, onSuccess: onClose });
 
+  const handleOpenChange = useCallback(
+    (value: boolean) => {
+      if (!value) onClose();
+    },
+    [onClose],
+  );
+
+  const unitOptions = [
+    { value: "_none", label: "—" },
+    ...RECIPE_UNITS.map((unit) => ({
+      value: unit,
+      label: unit,
+    })),
+  ];
+
   return (
     <BottomSheet
       open={open}
-      onOpenChange={(v) => {
-        if (!v) onClose();
-      }}
+      onOpenChange={handleOpenChange}
       title={sheetTitle}
       snapPoints={["auto", 0.92]}
     >
@@ -63,24 +71,19 @@ export function NewRecipeSheet({
       ) : (
         <div className="flex flex-col gap-6">
           {/* Name */}
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-foreground">
-              Recipe name
-            </label>
+          <div className="flex flex-col gap-1">
+            <label className="text-xs text-para">Name</label>
             <Input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Jollof rice, Egusi soup…"
-              className="h-11 rounded-xl"
             />
           </div>
 
           {/* Servings */}
-          <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-foreground">
-              Base servings
-            </label>
+          <div className="flex flex-col gap-1">
+            <label className="text-xs text-para">Servings</label>
             <div className="flex items-center gap-3">
               <Button
                 variant="outline"
@@ -110,11 +113,18 @@ export function NewRecipeSheet({
             </h3>
 
             <div className="flex flex-col rounded-xl border border-border bg-card overflow-hidden">
+              <div className="grid grid-cols-[minmax(0,1fr)_4rem_5rem_2rem_2rem] gap-2 border-b border-border px-3 py-2 text-xs text-para">
+                <span>Name</span>
+                <span>Qty</span>
+                <span>Unit</span>
+                <span className="sr-only">Add</span>
+                <span className="sr-only">Remove</span>
+              </div>
               {ingredients.map((ing) => (
                 <motion.div
                   key={ing.id}
                   layout
-                  className="flex items-center gap-2 px-3 py-2.5 border-b border-border last:border-b-0"
+                  className="grid grid-cols-[minmax(0,1fr)_4rem_5rem_2rem_2rem] items-center gap-2 px-3 py-2.5 border-b border-border last:border-b-0"
                 >
                   {/* Name */}
                   <Input
@@ -127,7 +137,7 @@ export function NewRecipeSheet({
                     className="h-9 flex-1 min-w-0 bg-background"
                   />
 
-                  {/* Amount */}
+                  {/* Qty */}
                   <Input
                     type="number"
                     value={ing.amount ?? ""}
@@ -136,33 +146,24 @@ export function NewRecipeSheet({
                         amount: e.target.value
                           ? Number(e.target.value)
                           : null,
-                      })
-                    }
-                    placeholder="Amt"
+                        })
+                      }
+                    placeholder="Qty"
                     className="h-9 w-16 bg-background"
                   />
 
                   {/* Unit */}
-                  <Select
-                    value={ing.unit ?? ""}
+                  <SelectInput
+                    value={ing.unit ?? "_none"}
                     onValueChange={(v) =>
                       updateIngredient(ing.id, {
-                        unit: v === "none" ? null : v,
+                        unit: v === "_none" ? null : v,
                       })
                     }
-                  >
-                    <SelectTrigger className="h-9 w-20 bg-background">
-                      <SelectValue placeholder="—" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">—</SelectItem>
-                      {RECIPE_UNITS.map((unit) => (
-                        <SelectItem key={unit} value={unit}>
-                          {unit}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    placeholder="—"
+                    options={unitOptions}
+                    className="h-9 w-20 bg-background"
+                  />
 
                   {/* Add after */}
                   <Button
@@ -194,7 +195,7 @@ export function NewRecipeSheet({
 
           {/* Save */}
           <Button
-            className="w-full rounded-xl"
+            className="w-full"
             onClick={handleSave}
             disabled={!canSave || isSaving}
           >

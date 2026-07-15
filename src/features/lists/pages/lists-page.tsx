@@ -85,13 +85,15 @@ export function ListsPage() {
 
       {archived.length > 0 && (
         <div className="flex flex-col gap-2">
-          <button
+          <Button
+            type="button"
+            variant="ghost"
             onClick={() => setShowArchived(!showArchived)}
-            className="flex items-center gap-2 text-sm text-para transition-colors hover:text-foreground"
+            className="h-auto w-fit gap-2 px-0 py-0 text-sm text-para hover:bg-transparent hover:text-foreground"
           >
             <span>Archived ({archived.length})</span>
             <span className="text-xs">{showArchived ? "▲" : "▼"}</span>
-          </button>
+          </Button>
           {showArchived && (
             <div className="flex flex-col gap-3">
               {archived.map((list, index) => (

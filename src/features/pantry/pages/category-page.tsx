@@ -178,17 +178,15 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
       {/* Filter tabs */}
       <div className="flex gap-2 overflow-x-auto pb-1">
         {TABS.map((tab) => (
-          <button
+          <Button
             key={tab.id}
+            type="button"
+            variant={activeTab === tab.id ? "default" : "outline"}
             onClick={() => setActiveTab(tab.id)}
-            className={
-              activeTab === tab.id
-                ? "shrink-0 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background"
-                : "shrink-0 rounded-full border border-border bg-card px-4 py-2 text-sm text-para transition-colors hover:text-foreground"
-            }
+            className="shrink-0 px-4"
           >
             {tab.label}
-          </button>
+          </Button>
         ))}
       </div>
 

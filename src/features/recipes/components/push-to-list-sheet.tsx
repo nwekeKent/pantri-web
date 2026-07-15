@@ -108,25 +108,25 @@ export function PushToListSheet({
                     Servings
                   </label>
                   <div className="flex items-center gap-3">
-                    <button
-                      type="button"
+                    <Button
+                      variant="outline"
+                      size="icon"
                       onClick={() =>
                         setServingOverride((s) => Math.max(1, (s ?? servings) - 1))
                       }
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted"
                     >
                       −
-                    </button>
+                    </Button>
                     <span className="min-w-[2ch] text-center text-sm font-semibold text-foreground">
                       {servings}
                     </span>
-                    <button
-                      type="button"
+                    <Button
+                      variant="outline"
+                      size="icon"
                       onClick={() => setServingOverride((s) => (s ?? servings) + 1)}
-                      className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:bg-muted"
                     >
                       +
-                    </button>
+                    </Button>
                     <span className="text-sm text-para">
                       serving{servings !== 1 ? "s" : ""}
                     </span>
@@ -158,7 +158,7 @@ export function PushToListSheet({
                 </div>
 
                 <Button
-                  className="w-full rounded-xl"
+                  className="w-full"
                   onClick={() => {
                     setServingOverride(servings || recipe.baseServings);
                     setStep(1);
@@ -190,10 +190,12 @@ export function PushToListSheet({
                   )}
                   <div className="flex flex-col gap-2">
                     {lists.map((list) => (
-                      <button
+                      <Button
                         key={list._id}
+                        type="button"
+                        variant="outline"
                         onClick={() => setSelectedListId(list._id)}
-                        className="flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors"
+                        className="h-auto w-full justify-between px-4 py-3 text-left"
                         style={{
                           borderColor:
                             selectedListId === list._id
@@ -211,7 +213,7 @@ export function PushToListSheet({
                         <span className="text-xs text-para">
                           {list.itemCount} items
                         </span>
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </div>
@@ -219,13 +221,13 @@ export function PushToListSheet({
                 <div className="flex gap-2">
                   <Button
                     variant="outline"
-                    className="flex-1 rounded-xl"
+                    className="flex-1"
                     onClick={() => setStep(0)}
                   >
                     Back
                   </Button>
                   <Button
-                    className="flex-1 rounded-xl"
+                    className="flex-1"
                     onClick={handleConfirm}
                     disabled={!selectedListId}
                   >

@@ -1,4 +1,5 @@
 import { BottomSheet } from "@/components/motion/bottom-sheet";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export function ListOptionsSheet({
@@ -53,12 +54,14 @@ export function ListOptionsSheet({
           </>
         )}
         <div className="my-1 h-px bg-border" />
-        <button
+        <Button
+          type="button"
+          variant="ghost"
           onClick={onClose}
-          className="w-full rounded-xl py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+          className="h-auto w-full py-3 text-foreground"
         >
           Cancel
-        </button>
+        </Button>
       </div>
     </BottomSheet>
   );
@@ -74,14 +77,16 @@ function ActionButton({
   destructive?: boolean;
 }) {
   return (
-    <button
+    <Button
+      type="button"
+      variant="ghost"
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors hover:bg-muted",
+        "h-auto w-full justify-start gap-3 px-3 py-3",
         destructive ? "text-destructive" : "text-foreground",
       )}
     >
       {label}
-    </button>
+    </Button>
   );
 }

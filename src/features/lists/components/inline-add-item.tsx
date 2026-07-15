@@ -47,7 +47,7 @@ export function InlineAddItem({
         />
         <Button
           size="icon"
-          className="h-9 w-9 shrink-0 rounded-xl"
+          className="h-9 w-9 shrink-0"
           onClick={handleSubmit}
           disabled={!value.trim()}
         >

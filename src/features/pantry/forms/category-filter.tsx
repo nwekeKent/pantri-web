@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { BottomSheet } from "@/components/motion/bottom-sheet";
+import { Button } from "@/components/ui/button";
 import { usePantryCategories } from "../api/use-pantry-categories";
 import { useHousehold } from "@/hooks/use-household";
 
@@ -27,13 +28,15 @@ export function CategoryFilterSheet({
     >
       <div className="flex flex-col gap-1">
         {/* All */}
-        <button
+        <Button
+          type="button"
+          variant="ghost"
           onClick={() => {
             onSelect(null);
             onClose();
           }}
           className={cn(
-            "flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors hover:bg-muted",
+            "h-auto w-full justify-start gap-3 px-3 py-3",
             selected === null
               ? "bg-primary/10 text-primary"
               : "text-foreground",
@@ -43,19 +46,21 @@ export function CategoryFilterSheet({
             📋
           </span>
           All categories
-        </button>
+        </Button>
 
         <div className="my-1 h-px bg-border" />
 
         {categories.map((cat) => (
-          <button
+          <Button
             key={cat._id}
+            type="button"
+            variant="ghost"
             onClick={() => {
               onSelect(cat._id);
               onClose();
             }}
             className={cn(
-              "flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors hover:bg-muted",
+              "h-auto w-full justify-start gap-3 px-3 py-3",
               selected === cat._id
                 ? "bg-primary/10 text-primary"
                 : "text-foreground",
@@ -68,7 +73,7 @@ export function CategoryFilterSheet({
               {cat.emoji}
             </span>
             {cat.name}
-          </button>
+          </Button>
         ))}
       </div>
     </BottomSheet>
