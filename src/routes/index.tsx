@@ -1,13 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
-  component: Index,
+  beforeLoad: () => {
+    throw redirect({ to: "/app" });
+  },
 });
-
-function Index() {
-  return (
-    <main className="bg-green text-preset-5-bold h-screen">
-      <h1>Testing this apps pre push</h1>
-    </main>
-  );
-}
