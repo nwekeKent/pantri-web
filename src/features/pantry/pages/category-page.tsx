@@ -32,7 +32,6 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
     updateStock,
     editItem,
     deleteItem,
-    addToList,
   } = usePantry(categoryId, householdId);
 
   if (isLoading) {
@@ -112,7 +111,7 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
         item={pantryItem}
         onUpdateStock={updateStock}
         onEdit={setEditingItemId}
-        onAddToList={addToList}
+        onAddToList={(itemId) => open("add-to-list", { itemId })}
         onDelete={deleteItem}
       />
     );

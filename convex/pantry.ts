@@ -337,6 +337,47 @@ export const addToRestockList = mutation({
   },
 });
 
+export const addToList = mutation({
+  args: { itemId: v.id("pantryItems"), listId: v.id("shoppingLists") },
+  handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+
+    const item = await ctx.db.get(args.itemId);
+    if (!item) throw new Error("Item not found");
+
+    const list = await ctx.db.get(args.listId);
+    if (!list || list.householdId !== item.householdId || list.archivedAt) {
+      throw new Error("List not found");
+    }
+
+    await requireRole(ctx, userId, item.householdId, "write");
+
+    const existing = await ctx.db
+      .query("listItems")
+      .withIndex("by_pantryItem", (q) => q.eq("pantryItemId", args.itemId))
+      .filter((q) => q.eq(q.field("listId"), args.listId))
+      .first();
+
+    if (existing) throw new Error("Already on this list");
+
+    await ctx.db.insert("listItems", {
+      listId: args.listId,
+      name: item.name,
+      categoryId: item.categoryId,
+      amount: Math.max(1, item.threshold - item.amount + 1),
+      unit: item.unit,
+      ticked: false,
+      tickedAt: undefined,
+      origin: "manual",
+      pantryItemId: args.itemId,
+      recipeId: undefined,
+      addedAt: Date.now(),
+      addedBy: userId,
+    });
+  },
+});
+
 const DEFAULT_UNITS = [
   "g",
   "kg",

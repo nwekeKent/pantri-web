@@ -8,7 +8,6 @@ import {
   useEditItem,
   useUpdateStock,
   useDeleteItem,
-  useAddToRestockList,
 } from "../api";
 
 export type FilterTab = "all" | "low" | "empty" | "in-stock";
@@ -36,7 +35,6 @@ export function usePantry(categoryId: string, householdId: string | undefined) {
   const editItemMutation = useEditItem();
   const updateStockMutation = useUpdateStock();
   const deleteItemMutation = useDeleteItem();
-  const addToRestockListMutation = useAddToRestockList();
 
   const category = useMemo(
     () => categories?.find((c) => c._id === categoryId) ?? null,
@@ -109,13 +107,20 @@ export function usePantry(categoryId: string, householdId: string | undefined) {
       itemId: string,
       data: {
         name?: string;
+        categoryId?: string;
         amount?: number;
         unit?: string | null;
         threshold?: number;
         autoRestock?: boolean;
       },
     ) => {
-      await editItemMutation(itemId as Id<"pantryItems">, data);
+      await editItemMutation(itemId as Id<"pantryItems">, {
+        name: data.name,
+        amount: data.amount,
+        unit: data.unit,
+        threshold: data.threshold,
+        autoRestock: data.autoRestock,
+      });
       setEditingItemId(null);
     },
     [editItemMutation],
@@ -128,15 +133,6 @@ export function usePantry(categoryId: string, householdId: string | undefined) {
       });
     },
     [deleteItemMutation],
-  );
-
-  const addToList = useCallback(
-    (itemId: string) => {
-      addToRestockListMutation(itemId as Id<"pantryItems">)
-        .then(() => toast.success("Added to restock list"))
-        .catch((err) => toast.error(`Could not add to list: ${getErrorMessage(err)}`));
-    },
-    [addToRestockListMutation],
   );
 
   return {
@@ -155,6 +151,5 @@ export function usePantry(categoryId: string, householdId: string | undefined) {
     updateStock,
     editItem,
     deleteItem,
-    addToList,
   };
 }

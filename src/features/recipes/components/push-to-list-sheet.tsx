@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { toast } from "sonner";
 import { BottomSheet } from "@/components/motion/bottom-sheet";
@@ -22,7 +22,7 @@ export function PushToListSheet({
   const { household } = useHousehold();
   const householdId = household?._id;
   const { recipe, isLoading: recipeLoading } = useRecipeDetail(recipeId);
-  const { active: lists, isLoading: listsLoading } = useLists(householdId);
+  const { restockList, active, isLoading: listsLoading } = useLists(householdId);
   const pushToList = usePushToList();
 
   const [step, setStep] = useState(0);
@@ -30,6 +30,10 @@ export function PushToListSheet({
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
 
   const servings = servingOverride ?? recipe?.baseServings ?? 1;
+  const lists = useMemo(
+    () => [restockList, ...active].filter((list) => list !== null),
+    [active, restockList],
+  );
 
   const scale = recipe ? servings / recipe.baseServings : 1;
 

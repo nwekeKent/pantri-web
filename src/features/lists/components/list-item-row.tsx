@@ -110,15 +110,15 @@ export function ListItemRow({ item, onToggle, onDelete }: ListItemRowProps) {
         </span>
       )}
 
-      {/* Delete button (hover or swipe reveal) */}
+      {/* Delete button */}
       {onDelete && (
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+          className="h-8 w-8 shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
           onClick={() => onDelete?.(item._id)}
         >
-          <Icon icon={Delete01Icon} size={16} className="text-para" />
+          <Icon icon={Delete01Icon} size={16} />
         </Button>
       )}
     </motion.div>

@@ -1,6 +1,7 @@
 export { CategoryPage, PantryPage } from "./pages";
 export {
   AddItemsSheet,
+  AddToListSheet,
   PantryItemExpanded,
   CategoryFilterSheet,
 } from "./forms";
@@ -17,6 +18,7 @@ export {
   usePantryItems,
   usePantryDashboard,
   useAddItems,
+  useAddToList,
   useEditItem,
   useUpdateStock,
   useDeleteItem,

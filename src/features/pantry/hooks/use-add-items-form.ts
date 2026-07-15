@@ -1,9 +1,9 @@
-import { useState, useMemo, useCallback } from "react";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useState, useCallback } from "react";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  addMultiplePantryItemsSchema,
-  type AddMultiplePantryItemsFormValues,
+  pantryItemSchema,
+  type PantryItemFormValues,
 } from "@/lib/validations";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
@@ -14,7 +14,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 const EMPTY_ITEM = {
   name: "",
   categoryId: "",
-  amount: 0,
+  amount: 1,
   unit: null as string | null,
   threshold: 0,
   autoRestock: true,
@@ -29,75 +29,63 @@ export function useAddItemsForm({
   householdId?: string;
   onClose: () => void;
 }) {
-  const formValues = useMemo(
-    () => ({ items: [{ ...EMPTY_ITEM, categoryId: defaultCategoryId ?? "" }] }),
-    [defaultCategoryId],
-  );
-
   const {
     register,
     control,
     handleSubmit,
+    reset,
     formState: { errors },
-  } = useForm<AddMultiplePantryItemsFormValues>({
-    resolver: zodResolver(addMultiplePantryItemsSchema),
-    values: formValues,
+  } = useForm<PantryItemFormValues>({
+    resolver: zodResolver(pantryItemSchema),
+    defaultValues: { ...EMPTY_ITEM, categoryId: defaultCategoryId ?? "" },
   });
 
-  const { fields, append, remove } = useFieldArray({ control, name: "items" });
   const addItems = useAddItems();
   const { unitOptions, unitNames, addUnit } = useUnits(householdId);
 
-  const [customUnits, setCustomUnits] = useState<Record<string, boolean>>({});
+  const [showCustomUnit, setShowCustomUnit] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleClose = useCallback(() => {
-    setCustomUnits({});
+    setShowCustomUnit(false);
     onClose();
   }, [onClose]);
-
-  const handleAppend = () =>
-    append({ ...EMPTY_ITEM, categoryId: defaultCategoryId ?? "" });
-
-  const handleRemove = (fieldId: string, index: number) => {
-    setCustomUnits((prev) => {
-      const next = { ...prev };
-      delete next[fieldId];
-      return next;
-    });
-    remove(index);
-  };
 
   const submit = handleSubmit(async (data) => {
     if (!householdId) return;
     setIsSubmitting(true);
     try {
       await toast.promise(
-        addItems(
-          householdId as Id<"households">,
-          data.items.map((item) => ({
-            name: item.name,
-            categoryId: item.categoryId,
-            amount: item.amount,
-            unit: item.unit ?? null,
-            threshold: item.threshold,
-            autoRestock: item.autoRestock,
-          })),
-        ),
+        (async () => {
+          await addItems(householdId as Id<"households">, [
+            {
+              name: data.name,
+              categoryId: data.categoryId,
+              amount: data.amount,
+              unit: data.unit ?? null,
+              threshold: data.threshold,
+              autoRestock: data.autoRestock,
+            },
+          ]);
+
+          if (data.unit && !unitNames.includes(data.unit)) {
+            await addUnit(data.unit);
+          }
+        })(),
         {
-          loading: "Saving items…",
-          success: `${data.items.length} item${data.items.length !== 1 ? "s" : ""} added`,
-          error: (err) => `Could not add items: ${getErrorMessage(err)}`,
+          loading: "Adding item…",
+          success: `${data.name} added`,
+          error: (err) => `Could not add item: ${getErrorMessage(err)}`,
         },
       );
 
-      for (const item of data.items) {
-        if (item.unit && !unitNames.includes(item.unit)) {
-          await addUnit(item.unit);
-        }
-      }
+      reset({
+        ...EMPTY_ITEM,
+        categoryId: data.categoryId,
+        autoRestock: data.autoRestock,
+      });
+      setShowCustomUnit(false);
       setIsSubmitting(false);
-      handleClose();
     } catch {
       setIsSubmitting(false);
       /* mutation will surface error via Convex */
@@ -108,14 +96,11 @@ export function useAddItemsForm({
     register,
     control,
     errors,
-    fields,
     unitOptions,
-    customUnits,
-    setCustomUnits,
+    showCustomUnit,
+    setShowCustomUnit,
     isSubmitting,
     submit,
     handleClose,
-    handleAppend,
-    handleRemove,
   };
 }

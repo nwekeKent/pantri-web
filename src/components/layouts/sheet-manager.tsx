@@ -5,7 +5,7 @@ import {
   NewRecipeSheet,
   PushToListSheet,
 } from "@/features/recipes";
-import { AddItemsSheet, CategoryFilterSheet } from "@/features/pantry";
+import { AddItemsSheet, AddToListSheet, CategoryFilterSheet } from "@/features/pantry";
 import { useMutation } from "convex/react";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
@@ -33,6 +33,14 @@ export function SheetManager() {
           open
           onClose={close}
           defaultCategoryId={sheetProps.categoryId as string | undefined}
+        />
+      ) : null}
+
+      {activeSheet === "add-to-list" ? (
+        <AddToListSheet
+          open
+          onClose={close}
+          itemId={sheetProps.itemId as string | undefined}
         />
       ) : null}
 
