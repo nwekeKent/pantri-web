@@ -1,4 +1,5 @@
 const CACHE_PREFIX = "convex-cache:v1:";
+const memoryCache = new Map<string, unknown>();
 
 type CachedQueryRecord<T> = {
   value: T;
@@ -28,6 +29,7 @@ export function createQueryCacheKey(
 }
 
 export function getCachedQuery<T>(key: string): T | undefined {
+  if (memoryCache.has(key)) return memoryCache.get(key) as T;
   if (!canUseStorage()) return undefined;
 
   try {
@@ -37,6 +39,7 @@ export function getCachedQuery<T>(key: string): T | undefined {
     const parsed = JSON.parse(raw) as Partial<CachedQueryRecord<T>>;
     if (!parsed || !("value" in parsed)) return undefined;
 
+    memoryCache.set(key, parsed.value);
     return parsed.value;
   } catch {
     return undefined;
@@ -44,6 +47,8 @@ export function getCachedQuery<T>(key: string): T | undefined {
 }
 
 export function setCachedQuery<T>(key: string, value: T) {
+  memoryCache.set(key, value);
+
   if (!canUseStorage()) return;
 
   try {

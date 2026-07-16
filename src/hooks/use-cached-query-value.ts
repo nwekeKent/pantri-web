@@ -5,8 +5,9 @@ export function useCachedQueryValue<T>(
   cacheKey: string | null,
   liveValue: T | undefined,
 ) {
+  const cachedSnapshot = cacheKey ? getCachedQuery<T>(cacheKey) : undefined;
   const [cachedValue, setCachedValue] = useState<T | undefined>(() =>
-    cacheKey ? getCachedQuery<T>(cacheKey) : undefined,
+    cachedSnapshot,
   );
 
   useEffect(() => {
@@ -31,5 +32,5 @@ export function useCachedQueryValue<T>(
     return () => window.clearTimeout(timer);
   }, [cacheKey, liveValue]);
 
-  return liveValue ?? cachedValue;
+  return liveValue ?? cachedValue ?? cachedSnapshot;
 }
