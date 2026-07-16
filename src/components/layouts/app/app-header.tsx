@@ -30,10 +30,10 @@ export const AppHeader = () => {
   return (
     <header
       className={cn(
-        "fixed top-0 left-0 right-0 z-10 border-b border-border flex items-center justify-between h-15 py-3 px-4 md:px-[10%]",
+        "fixed top-0 left-0 right-0 z-40 border-b border-border flex items-center justify-between h-[calc(3.75rem+env(safe-area-inset-top))] pt-[calc(0.75rem+env(safe-area-inset-top))] pb-3 px-4 md:px-[10%]",
         isScrolled
           ? "bg-background/20 backdrop-blur-xl backdrop-saturate-150"
-          : "bg-transparent",
+          : "bg-background/95",
       )}
       style={{ transition: GLASS_TRANSITION }}
     >
