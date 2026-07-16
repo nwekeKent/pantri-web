@@ -2,6 +2,9 @@ import { useMemo, useCallback } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import { createQueryCacheKey } from "@/lib/offline-cache";
+import { useCachedQueryValue } from "@/hooks/use-cached-query-value";
+import { useOfflineGuard } from "@/hooks/use-offline-guard";
 import type { ListSummary, ListOrigin } from "../types";
 
 export function useLists(householdId: string | undefined) {
@@ -14,6 +17,16 @@ export function useLists(householdId: string | undefined) {
     api.lists.getAllListItems,
     householdId ? { householdId: householdId as Id<"households"> } : "skip",
   );
+  const cachedLists = useCachedQueryValue(
+    householdId ? createQueryCacheKey("lists.getLists", { householdId }) : null,
+    lists,
+  );
+  const cachedAllItems = useCachedQueryValue(
+    householdId
+      ? createQueryCacheKey("lists.getAllListItems", { householdId })
+      : null,
+    allItems,
+  );
 
   const createListMutation = useMutation(api.lists.createList);
   const renameListMutation = useMutation(api.lists.renameList);
@@ -21,19 +34,20 @@ export function useLists(householdId: string | undefined) {
   const archiveListMutation = useMutation(api.lists.archiveList);
   const unarchiveListMutation = useMutation(api.lists.unarchiveList);
   const deleteListMutation = useMutation(api.lists.deleteList);
+  const { guardOnline } = useOfflineGuard();
 
   const summaries: ListSummary[] = useMemo(() => {
-    if (!lists) return [];
+    if (!cachedLists) return [];
     const itemsByList = new Map<string, { total: number; ticked: number }>();
-    if (allItems) {
-      for (const item of allItems) {
+    if (cachedAllItems) {
+      for (const item of cachedAllItems) {
         const entry = itemsByList.get(item.listId) ?? { total: 0, ticked: 0 };
         entry.total++;
         if (item.ticked) entry.ticked++;
         itemsByList.set(item.listId, entry);
       }
     }
-    return lists.map((l) => ({
+    return cachedLists.map((l) => ({
       _id: l._id,
       name: l.name,
       type: l.type,
@@ -41,7 +55,7 @@ export function useLists(householdId: string | undefined) {
       tickedCount: itemsByList.get(l._id)?.ticked ?? 0,
       archivedAt: l.archivedAt,
     }));
-  }, [lists, allItems]);
+  }, [cachedLists, cachedAllItems]);
 
   const restockList = useMemo(
     () => summaries.find((l) => l.type === "restock") ?? null,
@@ -70,15 +84,15 @@ export function useLists(householdId: string | undefined) {
         recipe: 0,
         manual: 0,
       };
-      if (!allItems) return counts;
-      for (const item of allItems) {
+      if (!cachedAllItems) return counts;
+      for (const item of cachedAllItems) {
         if (item.listId === listId) {
           counts[item.origin]++;
         }
       }
       return counts;
     },
-    [allItems],
+    [cachedAllItems],
   );
 
   return {
@@ -87,9 +101,10 @@ export function useLists(householdId: string | undefined) {
     active,
     archived,
     getOriginBreakdown,
-    isLoading: lists === undefined || allItems === undefined,
+    isLoading: cachedLists === undefined || cachedAllItems === undefined,
     createList: async (name: string, groupBy: "category" | "aisle") => {
       if (!householdId) return;
+      if (!guardOnline()) return;
       await createListMutation({
         householdId: householdId as Id<"households">,
         name,
@@ -97,21 +112,26 @@ export function useLists(householdId: string | undefined) {
       });
     },
     renameList: async (listId: string, name: string) => {
+      if (!guardOnline()) return;
       await renameListMutation({ listId: listId as Id<"shoppingLists">, name });
     },
     changeGroupBy: async (listId: string, groupBy: "category" | "aisle") => {
+      if (!guardOnline()) return;
       await changeGroupByMutation({
         listId: listId as Id<"shoppingLists">,
         groupBy,
       });
     },
     archiveList: async (listId: string) => {
+      if (!guardOnline()) return;
       await archiveListMutation({ listId: listId as Id<"shoppingLists"> });
     },
     unarchiveList: async (listId: string) => {
+      if (!guardOnline()) return;
       await unarchiveListMutation({ listId: listId as Id<"shoppingLists"> });
     },
     deleteList: async (listId: string) => {
+      if (!guardOnline()) return;
       await deleteListMutation({ listId: listId as Id<"shoppingLists"> });
     },
   };

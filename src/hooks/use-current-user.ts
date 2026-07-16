@@ -1,6 +1,8 @@
 import { useQuery } from "convex/react";
 import { useConvexAuth } from "@convex-dev/auth/react";
 import { api } from "@/convex/_generated/api";
+import { createQueryCacheKey } from "@/lib/offline-cache";
+import { useCachedQueryValue } from "./use-cached-query-value";
 
 // useCurrentUser exposes the caller's user document plus auth loading state.
 // Pair with the anonymous auto-sign-in in src/routes/__root.tsx.
@@ -15,10 +17,14 @@ export function useCurrentUser() {
     api.auth.getCurrentUser,
     isAuthenticated ? {} : "skip",
   );
+  const cachedUser = useCachedQueryValue(
+    isAuthenticated ? createQueryCacheKey("auth.getCurrentUser") : null,
+    user,
+  );
 
   return {
-    user,
+    user: cachedUser,
     isAuthenticated,
-    isLoading: authLoading || (isAuthenticated && user === undefined),
+    isLoading: authLoading || (isAuthenticated && cachedUser === undefined),
   };
 }

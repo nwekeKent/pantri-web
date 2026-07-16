@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import { createQueryCacheKey } from "@/lib/offline-cache";
+import { useCachedQueryValue } from "@/hooks/use-cached-query-value";
 import type { PantryStats } from "../types";
 
 function computeStats(
@@ -28,12 +30,18 @@ export function usePantryItems(householdId: string | undefined) {
     api.pantry.getPantryItems,
     householdId ? { householdId: householdId as Id<"households"> } : "skip",
   );
+  const cachedItems = useCachedQueryValue(
+    householdId
+      ? createQueryCacheKey("pantry.getPantryItems", { householdId })
+      : null,
+    items,
+  );
 
-  const stats = useMemo(() => computeStats(items ?? []), [items]);
+  const stats = useMemo(() => computeStats(cachedItems ?? []), [cachedItems]);
 
   return {
-    items: items ?? [],
+    items: cachedItems ?? [],
     stats,
-    isLoading: items === undefined,
+    isLoading: cachedItems === undefined,
   };
 }

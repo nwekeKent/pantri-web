@@ -2,9 +2,11 @@ import { useCallback } from "react";
 import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import { useOfflineGuard } from "@/hooks/use-offline-guard";
 
 export function useAddItems() {
   const addItemsMutation = useMutation(api.pantry.addItems);
+  const { requireOnline } = useOfflineGuard();
 
   return useCallback(
     async (
@@ -18,6 +20,7 @@ export function useAddItems() {
         autoRestock: boolean;
       }>,
     ) => {
+      requireOnline();
       await addItemsMutation({
         householdId,
         items: formItems.map((item) => ({
@@ -30,6 +33,6 @@ export function useAddItems() {
         })),
       });
     },
-    [addItemsMutation],
+    [addItemsMutation, requireOnline],
   );
 }

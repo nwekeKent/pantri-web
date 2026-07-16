@@ -1,6 +1,8 @@
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import { createQueryCacheKey } from "@/lib/offline-cache";
+import { useCachedQueryValue } from "@/hooks/use-cached-query-value";
 import type { HouseholdProfile } from "../types";
 
 export function useHouseholdProfile(householdId: string | undefined) {
@@ -8,9 +10,15 @@ export function useHouseholdProfile(householdId: string | undefined) {
     api.households.getHouseholdProfile,
     householdId ? { householdId: householdId as Id<"households"> } : "skip",
   );
+  const cachedProfile = useCachedQueryValue(
+    householdId
+      ? createQueryCacheKey("households.getHouseholdProfile", { householdId })
+      : null,
+    profile,
+  );
 
   return {
-    profile: (profile as HouseholdProfile | null | undefined) ?? null,
-    isLoading: profile === undefined,
+    profile: (cachedProfile as HouseholdProfile | null | undefined) ?? null,
+    isLoading: cachedProfile === undefined,
   };
 }

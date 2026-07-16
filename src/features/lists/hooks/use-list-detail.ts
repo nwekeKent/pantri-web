@@ -4,6 +4,9 @@ import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+import { createQueryCacheKey } from "@/lib/offline-cache";
+import { useCachedQueryValue } from "@/hooks/use-cached-query-value";
+import { useOfflineGuard } from "@/hooks/use-offline-guard";
 import type { PantryCategory } from "@/features/pantry/types";
 import type { ListItem, ShoppingList } from "../types";
 
@@ -33,31 +36,41 @@ export function useListDetail(listId: string, categories?: PantryCategory[]) {
     api.lists.getListItems,
     listId ? { listId: listId as Id<"shoppingLists"> } : "skip",
   );
+  const cachedList = useCachedQueryValue(
+    listId ? createQueryCacheKey("lists.getListDetail", { listId }) : null,
+    list,
+  );
+  const cachedItems = useCachedQueryValue(
+    listId ? createQueryCacheKey("lists.getListItems", { listId }) : null,
+    items,
+  );
 
   const toggleMutation = useMutation(api.lists.toggleListItem);
   const addMutation = useMutation(api.lists.addListItem);
   const deleteMutation = useMutation(api.lists.deleteListItem);
   const clearTickedMutation = useMutation(api.lists.clearTickedItems);
+  const { guardOnline } = useOfflineGuard();
 
   const sortedItems = useMemo(() => {
-    if (!items) return [];
-    return [...items].sort((a, b) => {
+    if (!cachedItems) return [];
+    return [...cachedItems].sort((a, b) => {
       if (a.ticked !== b.ticked) return a.ticked ? 1 : -1;
       if (a.ticked && b.ticked) {
         return (b.tickedAt ?? 0) - (a.tickedAt ?? 0);
       }
       return b.addedAt - a.addedAt;
     });
-  }, [items]);
+  }, [cachedItems]);
 
   const grouped = useMemo(
     () => groupItemsByCategory(sortedItems, categories ?? []),
     [sortedItems, categories],
   );
 
-  const tickedCount = items?.filter((i) => i.ticked).length ?? 0;
+  const tickedCount = cachedItems?.filter((i) => i.ticked).length ?? 0;
 
   const toggleItem = (itemId: string, ticked: boolean) => {
+    if (!guardOnline()) return;
     toggleMutation({ itemId: itemId as Id<"listItems">, ticked }).catch(
       (err) => {
         toast.error(`Could not update: ${getErrorMessage(err)}`);
@@ -66,6 +79,7 @@ export function useListDetail(listId: string, categories?: PantryCategory[]) {
   };
 
   const addItem = (name: string) => {
+    if (!guardOnline()) return;
     addMutation({ listId: listId as Id<"shoppingLists">, name }).catch(
       (err) => {
         toast.error(`Could not add: ${getErrorMessage(err)}`);
@@ -74,23 +88,25 @@ export function useListDetail(listId: string, categories?: PantryCategory[]) {
   };
 
   const deleteItem = (itemId: string) => {
+    if (!guardOnline()) return;
     deleteMutation({ itemId: itemId as Id<"listItems"> }).catch((err) => {
       toast.error(`Could not remove: ${getErrorMessage(err)}`);
     });
   };
 
   const clearTicked = () => {
+    if (!guardOnline()) return;
     clearTickedMutation({ listId: listId as Id<"shoppingLists"> })
       .then(() => toast.success("Ticked items cleared"))
       .catch((err) => toast.error(`Could not clear: ${getErrorMessage(err)}`));
   };
 
   return {
-    list: list as ShoppingList | null | undefined,
+    list: cachedList as ShoppingList | null | undefined,
     items: sortedItems,
     grouped,
     tickedCount,
-    isLoading: list === undefined || items === undefined,
+    isLoading: cachedList === undefined || cachedItems === undefined,
     toggleItem,
     addItem,
     deleteItem,
