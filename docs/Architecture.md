@@ -265,7 +265,7 @@ Handles sign in and household invite acceptance.
 auth/
 ├── pages/
 │   ├── login-page.tsx         # "Continue with Google" screen
-│   ├── join-page.tsx          # Invite code acceptance — /join?code=...
+│   ├── join-page.tsx          # Invite code acceptance — /join?invite=...
 │   └── index.ts
 ├── components/
 │   ├── google-sign-in-button.tsx

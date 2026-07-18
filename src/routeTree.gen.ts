@@ -9,6 +9,8 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as JoinRouteImport } from './routes/join'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
@@ -22,6 +24,16 @@ import { Route as AppRecipesIndexRouteImport } from './routes/app/recipes/index'
 import { Route as AppShoppingListsListIdRouteImport } from './routes/app/shopping-lists/$listId'
 import { Route as AppRecipesRecipeIdRouteImport } from './routes/app/recipes/$recipeId'
 
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoinRoute = JoinRouteImport.update({
+  id: '/join',
+  path: '/join',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppRoute = AppRouteImport.update({
   id: '/app',
   path: '/app',
@@ -87,6 +99,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/app': typeof AppRouteWithChildren
+  '/join': typeof JoinRoute
+  '/login': typeof LoginRoute
   '/app/$categoryId': typeof AppCategoryIdRoute
   '/app/household': typeof AppHouseholdRoute
   '/app/recipes': typeof AppRecipesRouteWithChildren
@@ -100,6 +114,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/join': typeof JoinRoute
+  '/login': typeof LoginRoute
   '/app/$categoryId': typeof AppCategoryIdRoute
   '/app/household': typeof AppHouseholdRoute
   '/app': typeof AppIndexRoute
@@ -113,6 +129,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/app': typeof AppRouteWithChildren
+  '/join': typeof JoinRoute
+  '/login': typeof LoginRoute
   '/app/$categoryId': typeof AppCategoryIdRoute
   '/app/household': typeof AppHouseholdRoute
   '/app/recipes': typeof AppRecipesRouteWithChildren
@@ -129,6 +147,8 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/app'
+    | '/join'
+    | '/login'
     | '/app/$categoryId'
     | '/app/household'
     | '/app/recipes'
@@ -142,6 +162,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/join'
+    | '/login'
     | '/app/$categoryId'
     | '/app/household'
     | '/app'
@@ -154,6 +176,8 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/app'
+    | '/join'
+    | '/login'
     | '/app/$categoryId'
     | '/app/household'
     | '/app/recipes'
@@ -169,10 +193,26 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AppRoute: typeof AppRouteWithChildren
+  JoinRoute: typeof JoinRoute
+  LoginRoute: typeof LoginRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join': {
+      id: '/join'
+      path: '/join'
+      fullPath: '/join'
+      preLoaderRoute: typeof JoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/app': {
       id: '/app'
       path: '/app'
@@ -309,6 +349,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AppRoute: AppRouteWithChildren,
+  JoinRoute: JoinRoute,
+  LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

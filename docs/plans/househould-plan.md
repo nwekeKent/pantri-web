@@ -100,7 +100,7 @@ Invite people
   [Generate invite]
 
   After generated:
-  pantri.app/join?code=xk92p         [Copy]
+  pantri.app/join?invite=xk92p       [Copy]
 └────────────┘
 
 Categories
@@ -224,7 +224,7 @@ Behavior:
 
 First-pass invite URL:
 
-- Use `${window.location.origin}/join?code=${code}` on the client if backend returns only a code.
+- Use `${window.location.origin}/join?invite=${code}` on the client if backend returns only a code.
 - Or return the full URL from the backend if deployment origin is available.
 
 ### `DangerZone`
@@ -573,7 +573,7 @@ Manual smoke tests:
 
 ## Deferred Work
 
-- Full `/join?code=` acceptance route
+- Full `/join?invite=` acceptance route
 - Category management screen
 - Delete household cascade
 - Ownership transfer flow

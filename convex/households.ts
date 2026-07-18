@@ -198,6 +198,84 @@ export const generateInvite = mutation({
   },
 });
 
+export const validateInvite = query({
+  args: { code: v.string() },
+  handler: async (ctx, args) => {
+    const code = args.code.trim().toUpperCase();
+    if (!code) return { valid: false, reason: "not_found" as const };
+
+    const invite = await ctx.db
+      .query("invites")
+      .withIndex("by_code", (q) => q.eq("code", code))
+      .first();
+
+    if (!invite) return { valid: false, reason: "not_found" as const };
+    if (invite.usedAt || invite.usedBy) {
+      return { valid: false, reason: "used" as const };
+    }
+    if (invite.expiresAt <= Date.now()) {
+      return { valid: false, reason: "expired" as const };
+    }
+
+    const household = await ctx.db.get(invite.householdId);
+    if (!household) return { valid: false, reason: "not_found" as const };
+
+    return {
+      valid: true,
+      householdName: household.name,
+      role: invite.role,
+      expiresAt: invite.expiresAt,
+    };
+  },
+});
+
+export const acceptInvite = mutation({
+  args: { code: v.string() },
+  handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    const code = args.code.trim().toUpperCase();
+    if (!code) throw new Error("Invite not found");
+
+    const invite = await ctx.db
+      .query("invites")
+      .withIndex("by_code", (q) => q.eq("code", code))
+      .first();
+
+    if (!invite) throw new Error("Invite not found");
+    if (invite.usedAt || invite.usedBy) throw new Error("Invite has already been used");
+    if (invite.expiresAt <= Date.now()) throw new Error("Invite has expired");
+
+    const household = await ctx.db.get(invite.householdId);
+    if (!household) throw new Error("Household not found");
+
+    const existingMembership = await ctx.db
+      .query("householdMembers")
+      .withIndex("by_user", (q) => q.eq("userId", userId))
+      .first();
+
+    if (existingMembership) {
+      if (existingMembership.householdId === invite.householdId) {
+        throw new Error("You're already a member of this household");
+      }
+      throw new Error("This account already belongs to a household");
+    }
+
+    await ctx.db.insert("householdMembers", {
+      householdId: invite.householdId,
+      userId,
+      role: invite.role,
+      joinedAt: Date.now(),
+    });
+
+    await ctx.db.patch(invite._id, {
+      usedBy: userId,
+      usedAt: Date.now(),
+    });
+
+    return { householdId: invite.householdId };
+  },
+});
+
 export const leaveHousehold = mutation({
   args: { householdId: v.id("households") },
   handler: async (ctx, args) => {

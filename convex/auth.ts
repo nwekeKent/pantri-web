@@ -1,12 +1,10 @@
 import { query, mutation } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
 import { convexAuth, getAuthUserId } from "@convex-dev/auth/server";
-import { Anonymous } from "@convex-dev/auth/providers/Anonymous";
+import Resend from "@auth/core/providers/resend";
 
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
-  providers: [
-    Anonymous({ profile: () => ({ name: "Anonymous", isAnonymous: true }) }),
-  ],
+  providers: [Resend],
 });
 
 const DEFAULT_CATEGORIES = [

@@ -61,7 +61,7 @@ Add:
 
 ```txt
 /login
-/join?code=...
+/join?invite=...
 ```
 
 Keep:
@@ -111,7 +111,7 @@ Invite generation already exists at a basic level. Finish acceptance when magic 
 Existing/settings flow should generate:
 
 ```txt
-https://app-domain.com/join?code=abc123
+https://app-domain.com/join?invite=abc123
 ```
 
 Invite stores:
@@ -127,19 +127,19 @@ Invite stores:
 
 ### Invitee Opens Link While Signed Out
 
-1. User opens `/join?code=abc123`.
+1. User opens `/join?invite=abc123`.
 2. App validates invite enough to show preview if possible.
-3. User enters email or is sent to `/login?redirect=/join?code=abc123`.
+3. User enters email or is sent to `/login?redirect=/join?invite=abc123`.
 4. Magic link preserves return URL.
 5. User clicks magic link.
-6. App returns to `/join?code=abc123`.
+6. App returns to `/join?invite=abc123`.
 7. User confirms join.
 8. Backend accepts invite.
 9. Redirect to `/app`.
 
 ### Invitee Opens Link While Signed In
 
-1. User opens `/join?code=abc123`.
+1. User opens `/join?invite=abc123`.
 2. App validates invite.
 3. App shows household preview and requested role.
 4. User taps `Join household`.

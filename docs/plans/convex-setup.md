@@ -479,7 +479,7 @@ place — no feature code touched.
 30. Add Google + Magic Link providers to `convex/auth.ts`
 31. Set `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `RESEND_API_KEY` env vars on the Convex deployment
 32. Build `/login` route — Google button + magic link email input
-33. Build `/join?code=...` route — invite acceptance flow
+33. Build `/join?invite=...` route — invite acceptance flow
 34. Add `acceptInvite` and `generateInvite` mutations (logic stubbed in Phase 5)
 35. Add auth guard to `AppLayout` — redirect to `/login` if not authenticated
 36. Enable account linking — anonymous → authenticated (Convex handles this automatically)

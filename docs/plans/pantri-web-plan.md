@@ -144,9 +144,9 @@ recipeIngredients
 ### Join Household (invite link)
 
 1. Owner generates invite from `/settings/household` → Convex mutation creates `invites` row
-2. Owner shares link: `https://pantri.app/join?code=xk92p`
+2. Owner shares link: `https://pantri.app/join?invite=xk92p`
 3. Invitee clicks link (landing page if not logged in, or direct join if logged in)
-4. If not logged in: "Continue with Google" → lands on `/join?code=xk92p`
+4. If not logged in: "Continue with Google" → lands on `/join?invite=xk92p`
 5. If logged in: join screen validates code, previews household, "Confirm join" button
 6. Convex mutation validates code, creates `householdMembers` row with invite's role, marks invite as used
 7. Invitee lands in `/pantry` (now part of household)
@@ -527,7 +527,7 @@ UI hides controls for lower roles, but backend enforces all mutations.
 
 **Auth Routes** (outside tabs)
 - `/login` — Google OAuth button
-- `/join?code=...` — invite acceptance flow
+- `/join?invite=...` — invite acceptance flow
 
 ---
 
@@ -550,7 +550,7 @@ UI hides controls for lower roles, but backend enforces all mutations.
 9. Implement signup logic (auto-create household + default categories)
 10. Define Convex schema: users, households, householdMembers, categories, invites
 11. Build `/settings/household` screen (household info, member list, invite generator)
-12. Implement `/join?code=...` flow (validate code, create membership)
+12. Implement `/join?invite=...` flow (validate invite, create membership)
 13. Build `/settings/profile` screen (name/avatar edit)
 14. Add sign out button to settings
 

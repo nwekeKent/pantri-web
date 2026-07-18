@@ -15,7 +15,7 @@ export function InviteCard({ householdId }: { householdId: string }) {
   const [invite, setInvite] = useState<GeneratedInvite | null>(null);
   const generateInvite = useGenerateInvite();
   const inviteUrl = invite
-    ? `${window.location.origin}/join?code=${invite.code}`
+    ? `${window.location.origin}/join?invite=${invite.code}`
     : null;
 
   const handleGenerate = async () => {
