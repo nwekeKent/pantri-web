@@ -6,6 +6,7 @@ import { useCurrentUser } from "@/hooks/use-current-user";
 import { useHousehold } from "@/hooks/use-household";
 import { useHouseholdMembers, useHouseholdProfile } from "../api";
 import {
+  AccountActionsCard,
   DangerZone,
   HouseholdSummaryCard,
   InviteCard,
@@ -97,6 +98,8 @@ export function HouseholdPage() {
       </section>
 
       {isOwner ? <InviteCard householdId={household._id} /> : null}
+
+      <AccountActionsCard />
 
       <DangerZone householdId={household._id} isOwner={isOwner} />
     </div>
