@@ -1,7 +1,7 @@
 import { Outlet } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useConvexAuth } from "@convex-dev/auth/react";
-import { useLocation, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { AppHeader } from "@/components/layouts/app/app-header";
 import { AppNav } from "@/components/layouts/app/app-nav";
@@ -10,22 +10,16 @@ import { SheetManager } from "@/components/layouts/sheet-manager";
 
 export const AppLayout = () => {
   const router = useRouter();
-  const location = useLocation();
   const { isAuthenticated, isLoading } = useConvexAuth();
 
   useEffect(() => {
     if (isLoading || isAuthenticated) return;
 
-    const redirect = location.pathname.startsWith("/app")
-      ? location.href
-      : "/app";
-
     void router.navigate({
       to: "/login",
-      search: { redirect },
       replace: true,
     });
-  }, [isAuthenticated, isLoading, location.href, location.pathname, router]);
+  }, [isAuthenticated, isLoading, router]);
 
   if (isLoading || !isAuthenticated) {
     return (

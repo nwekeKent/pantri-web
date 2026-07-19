@@ -1,0 +1,222 @@
+import { Link, useRouter } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
+import { useAuthActions, useConvexAuth } from "@convex-dev/auth/react";
+import { useMutation, useQuery } from "convex/react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { AuthLayout } from "@/components/features/auth/auth-layout";
+import { api } from "@/convex/_generated/api";
+import { getErrorMessage } from "@/lib/utils";
+
+export function JoinPage({
+  invite: inviteParam,
+  code,
+}: {
+  invite?: string;
+  code?: string;
+}) {
+  const router = useRouter();
+  const { signIn } = useAuthActions();
+  const rawInviteCode = inviteParam ?? code;
+  const normalizedCode = rawInviteCode?.trim().toUpperCase() ?? "";
+  const { isAuthenticated, isLoading: authLoading } = useConvexAuth();
+  const [email, setEmail] = useState("");
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isAccepting, setIsAccepting] = useState(false);
+  const invitePreview = useQuery(
+    api.households.validateInvite,
+    normalizedCode ? { code: normalizedCode } : "skip",
+  );
+  const acceptInvite = useMutation(api.households.acceptInvite);
+
+  const isLoading = Boolean(normalizedCode) && invitePreview === undefined;
+  const invitePath = `/join?invite=${normalizedCode}`;
+
+  useEffect(() => {
+    if (
+      authLoading ||
+      !isAuthenticated ||
+      !invitePreview?.valid ||
+      isAccepting
+    ) {
+      return;
+    }
+
+    const joinHousehold = async () => {
+      setIsAccepting(true);
+      try {
+        await toast.promise(acceptInvite({ code: normalizedCode }), {
+        loading: "Joining household…",
+        success: "Joined household",
+        error: (err) => `Could not join: ${getErrorMessage(err)}`,
+        });
+        await router.navigate({ to: "/app", replace: true });
+      } catch {
+        setIsAccepting(false);
+      }
+    };
+
+    void joinHousehold();
+  }, [
+    acceptInvite,
+    authLoading,
+    invitePreview?.valid,
+    isAccepting,
+    isAuthenticated,
+    normalizedCode,
+    router,
+  ]);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) return;
+
+    const formData = new FormData();
+    formData.set("email", trimmedEmail);
+    formData.set("redirectTo", invitePath);
+
+    setIsSubmitting(true);
+    try {
+      await signIn("resend", formData);
+      setSentTo(trimmedEmail);
+    } catch (err) {
+      toast.error(`Could not send magic link: ${getErrorMessage(err)}`);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (!normalizedCode) {
+    return (
+      <AuthLayout>
+        <JoinMessage
+          title="Invite link is missing"
+          description="Ask the household owner to send you a new invite link."
+        >
+          <Button asChild variant="outline" className="w-full">
+            <Link to="/app">Back to Pantri</Link>
+          </Button>
+        </JoinMessage>
+      </AuthLayout>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <AuthLayout>
+        <div className="rounded-lg border border-border bg-card p-4">
+          <Skeleton className="h-5 w-32" />
+          <Skeleton className="mt-3 h-4 w-full" />
+          <Skeleton className="mt-2 h-4 w-3/4" />
+          <Skeleton className="mt-5 h-10 w-full rounded-lg" />
+        </div>
+      </AuthLayout>
+    );
+  }
+
+  if (!invitePreview?.valid) {
+    const description = getInvalidInviteCopy(invitePreview?.reason);
+    return (
+      <AuthLayout>
+        <JoinMessage title="Invite unavailable" description={description}>
+          <Button asChild variant="outline" className="w-full">
+            <Link to="/app">Back to Pantri</Link>
+          </Button>
+        </JoinMessage>
+      </AuthLayout>
+    );
+  }
+
+  return (
+    <AuthLayout>
+      <section className="rounded-lg border border-border bg-card p-4 shadow-sm">
+        <div className="flex flex-col gap-1">
+          <p className="text-xs font-medium uppercase tracking-wider text-primary">
+            Household invite
+          </p>
+          <h1 className="text-xl font-semibold text-foreground">
+            Join {invitePreview.householdName}
+          </h1>
+          <p className="text-sm text-para">
+            You have been invited as {invitePreview.role === "editor" ? "an" : "a"} {invitePreview.role}.
+          </p>
+        </div>
+
+        <div className="mt-4 rounded-lg border border-border bg-background/60 p-3">
+          <p className="text-xs text-para">Invite code</p>
+          <p className="mt-1 font-mono text-sm font-medium text-foreground">
+            {normalizedCode}
+          </p>
+        </div>
+
+        <div className="mt-4 flex flex-col gap-2">
+          {authLoading || isAuthenticated ? (
+            <Button disabled className="w-full">
+              {isAccepting ? "Joining household…" : "Checking sign in…"}
+            </Button>
+          ) : sentTo ? (
+            <div className="rounded-lg border border-primary/20 bg-primary/10 p-3">
+              <p className="text-sm font-medium text-foreground">Check your email</p>
+              <p className="mt-1 text-sm text-para">
+                We sent a sign-in link to {sentTo}. Open it to join this household.
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1">
+                <label className="text-xs text-para">Email</label>
+                <Input
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                />
+              </div>
+              <Button type="submit" disabled={!email.trim() || isSubmitting}>
+                {isSubmitting ? "Sending…" : "Join household"}
+              </Button>
+            </form>
+          )}
+          <Button asChild variant="outline" className="w-full">
+            <Link to="/app">Cancel</Link>
+          </Button>
+        </div>
+      </section>
+    </AuthLayout>
+  );
+}
+
+function JoinMessage({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="rounded-lg border border-border bg-card p-4 text-center shadow-sm">
+      <h1 className="text-lg font-semibold text-foreground">{title}</h1>
+      <p className="mt-1 text-sm text-para">{description}</p>
+      <div className="mt-5">{children}</div>
+    </section>
+  );
+}
+
+function getInvalidInviteCopy(reason: string | undefined) {
+  switch (reason) {
+    case "expired":
+      return "This invite has expired. Ask the household owner to generate a new one.";
+    case "used":
+      return "This invite has already been used. Ask the household owner for a new invite.";
+    default:
+      return "This invite could not be found. Check the link or ask for a new invite.";
+  }
+}
