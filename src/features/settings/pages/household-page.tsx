@@ -10,6 +10,7 @@ import {
   HouseholdSummaryCard,
   InviteCard,
   MemberRow,
+  ProfileCard,
 } from "../components";
 
 export function HouseholdPage() {
@@ -32,11 +33,11 @@ export function HouseholdPage() {
           <Skeleton className="h-7 w-32" />
           <Skeleton className="mt-2 h-4 w-56" />
         </div>
-        <Skeleton className="h-40 rounded-2xl" />
+        <Skeleton className="h-40 rounded-lg" />
         <div className="flex flex-col gap-2">
           <Skeleton className="h-5 w-24" />
-          <Skeleton className="h-16 rounded-xl" />
-          <Skeleton className="h-16 rounded-xl" />
+          <Skeleton className="h-16 rounded-lg" />
+          <Skeleton className="h-16 rounded-lg" />
         </div>
       </div>
     );
@@ -67,9 +68,13 @@ export function HouseholdPage() {
         animate={{ opacity: 1, y: 0 }}
         className="flex flex-col gap-1"
       >
-        <h1 className="text-lg font-semibold text-foreground">Household</h1>
-        <p className="text-sm text-para">Manage who shares this pantry.</p>
+        <h1 className="text-lg font-semibold text-foreground">Settings</h1>
+        <p className="text-sm text-para">
+          Manage your profile, household, and pantry preferences.
+        </p>
       </motion.div>
+
+      <ProfileCard user={user ?? null} />
 
       <HouseholdSummaryCard profile={profile} members={members} role={role} />
 
@@ -92,16 +97,6 @@ export function HouseholdPage() {
       </section>
 
       {isOwner ? <InviteCard householdId={household._id} /> : null}
-
-      <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-        <h2 className="text-base font-semibold text-foreground">Categories</h2>
-        <p className="mt-1 text-sm text-para">
-          Manage pantry groups, emoji, and colors in a dedicated pass.
-        </p>
-        <Button className="mt-4 w-full" variant="outline" disabled>
-          Manage categories
-        </Button>
-      </section>
 
       <DangerZone householdId={household._id} isOwner={isOwner} />
     </div>

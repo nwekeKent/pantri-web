@@ -45,10 +45,10 @@ export function InviteCard({ householdId }: { householdId: string }) {
   };
 
   return (
-    <section className="rounded-2xl border border-primary/20 bg-card p-4 shadow-sm">
+    <section className="rounded-lg border border-primary/20 bg-card p-4 shadow-sm">
       <div className="flex items-start gap-3">
-        <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
-          <Icon icon={Link01Icon} size={20} />
+        <div className="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary">
+          <Icon icon={Link01Icon} size={16} />
         </div>
         <div>
           <h2 className="text-base font-semibold text-foreground">
@@ -91,7 +91,7 @@ export function InviteCard({ householdId }: { householdId: string }) {
       </Button>
 
       {inviteUrl ? (
-        <div className="mt-3 flex items-center gap-2 rounded-xl border border-border bg-background/60 p-2">
+        <div className="mt-3 flex items-center gap-2 rounded-lg border border-border bg-background/60 p-2">
           <p className="min-w-0 flex-1 truncate text-xs text-para">
             {inviteUrl}
           </p>

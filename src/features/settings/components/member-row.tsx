@@ -60,7 +60,7 @@ export function MemberRow({
   };
 
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
+    <div className="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3">
       <AvatarInitials name={member.name} image={member.image} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">

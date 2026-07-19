@@ -2,6 +2,7 @@ import { query, mutation } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
 import { convexAuth, getAuthUserId } from "@convex-dev/auth/server";
 import Resend from "@auth/core/providers/resend";
+import { v } from "convex/values";
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -189,6 +190,19 @@ export const getCurrentUser = query({
   args: {},
   handler: async (ctx) => {
     return await getCurrentUserInner(ctx);
+  },
+});
+
+export const updateProfile = mutation({
+  args: { name: v.string() },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) throw new Error("Not authenticated");
+
+    const name = args.name.trim();
+    if (!name) throw new Error("Display name is required");
+
+    await ctx.db.patch(userId, { name });
   },
 });
 

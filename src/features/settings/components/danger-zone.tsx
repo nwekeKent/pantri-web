@@ -25,7 +25,7 @@ export function DangerZone({
   };
 
   return (
-    <section className="rounded-2xl border border-destructive/20 bg-card p-4 shadow-sm">
+    <section className="rounded-lg border border-destructive/20 bg-card p-4 shadow-sm">
       <h2 className="text-base font-semibold text-destructive">
         Danger zone
       </h2>

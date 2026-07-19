@@ -38,7 +38,7 @@ export function HouseholdSummaryCard({
   };
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+    <section className="rounded-lg border border-border bg-card p-4 shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-xs font-medium uppercase tracking-wider text-para">
@@ -77,7 +77,7 @@ export function HouseholdSummaryCard({
         ) : null}
       </div>
 
-      <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-border bg-background/60 px-3 py-2">
+      <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-border bg-background/60 px-3 py-2">
         <div>
           <p className="text-xs text-para">Owner</p>
           <p className="text-sm font-medium text-foreground">
