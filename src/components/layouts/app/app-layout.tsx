@@ -1,5 +1,5 @@
 import { Outlet } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useConvexAuth } from "@convex-dev/auth/react";
 import { useRouter } from "@tanstack/react-router";
 import { motion } from "motion/react";
@@ -7,10 +7,12 @@ import { AppHeader } from "@/components/layouts/app/app-header";
 import { AppNav } from "@/components/layouts/app/app-nav";
 import { OfflineBanner } from "@/components/layouts/app/offline-banner";
 import { SheetManager } from "@/components/layouts/sheet-manager";
+import { GlobalSearchDialog } from "@/components/features/search";
 
 export const AppLayout = () => {
   const router = useRouter();
   const { isAuthenticated, isLoading } = useConvexAuth();
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     if (isLoading || isAuthenticated) return;
@@ -20,6 +22,18 @@ export const AppLayout = () => {
       replace: true,
     });
   }, [isAuthenticated, isLoading, router]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   if (isLoading || !isAuthenticated) {
     return (
@@ -31,7 +45,8 @@ export const AppLayout = () => {
 
   return (
     <div className="flex flex-col min-h-dvh">
-      <AppHeader />
+      <AppHeader onOpenSearch={() => setSearchOpen(true)} />
+      <GlobalSearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
       <OfflineBanner />
       <main className="flex-1 pt-[calc(6rem+env(safe-area-inset-top))] px-4 md:px-[10%] pb-24">
         <motion.div

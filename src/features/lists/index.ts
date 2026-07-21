@@ -8,7 +8,7 @@ export {
   ListProgressBar,
   NewListSheet,
 } from "./components";
-export { useLists, useListDetail } from "./hooks";
+export { useLists, useListDetail, useAllListItems } from "./hooks";
 
 // Stub for recipes module — will be replaced when recipes are wired
 export function getLists(): Array<{

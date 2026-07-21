@@ -14,7 +14,7 @@ const GLASS_TRANSITION =
   `background-color 250ms ${EASE_OUT_CSS}, backdrop-filter 250ms ${EASE_OUT_CSS}` as const;
 const FADE_TRANSITION = `opacity 250ms ${EASE_OUT_CSS}` as const;
 
-export const AppHeader = () => {
+export const AppHeader = ({ onOpenSearch }: { onOpenSearch: () => void }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const { resolvedTheme } = useTheme();
   const logoSrc = resolvedTheme === "dark" ? LogoLight : LogoDark;
@@ -47,7 +47,12 @@ export const AppHeader = () => {
       <div className="flex items-center gap-3">
         {/* Full search input — hidden on mobile */}
         <div className="hidden md:block">
-          <Search />
+          <Search
+            readOnly
+            onClick={onOpenSearch}
+            onFocus={onOpenSearch}
+            className="cursor-pointer [&_input]:cursor-pointer"
+          />
         </div>
 
         {/* Search icon button — visible only on mobile */}
@@ -56,6 +61,7 @@ export const AppHeader = () => {
           variant="outline"
           size="icon-lg"
           className="md:hidden"
+          onClick={onOpenSearch}
         >
           <Icon icon={Search01Icon} size={22} />
         </Button>
