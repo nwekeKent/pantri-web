@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { Copy01Icon, Link01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { RequiredLabel } from "@/components/ui/required-label";
 import { SelectInput } from "@/components/ui/select-input";
 import { getErrorMessage } from "@/lib/utils";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -62,7 +63,7 @@ export function InviteCard({ householdId }: { householdId: string }) {
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-para">Invite role</label>
+          <RequiredLabel>Invite role</RequiredLabel>
           <SelectInput
             value={role}
             onValueChange={(value) => setRole(value as "editor" | "viewer")}
@@ -73,7 +74,7 @@ export function InviteCard({ householdId }: { householdId: string }) {
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-para">Expires</label>
+          <RequiredLabel>Expires</RequiredLabel>
           <SelectInput
             value={expiryDays}
             onValueChange={setExpiryDays}

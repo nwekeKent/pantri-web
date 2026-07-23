@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { BottomSheet } from "@/components/motion/bottom-sheet";
 import { Button } from "@/components/ui/button";
+import { RequiredLabel } from "@/components/ui/required-label";
 import { getErrorMessage } from "@/lib/utils";
 import { useHousehold } from "@/hooks/use-household";
 import { useLists } from "@/features/lists/hooks";
@@ -72,9 +73,9 @@ export function AddToListSheet({
         {item && (
           <>
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-foreground">
+              <RequiredLabel className="text-sm font-medium text-foreground">
                 Choose a list
-              </label>
+              </RequiredLabel>
               {listsLoading && (
                 <p className="text-sm text-para">Loading lists…</p>
               )}

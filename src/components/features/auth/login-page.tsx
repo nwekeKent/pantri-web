@@ -1,37 +1,42 @@
 import { useState } from "react";
-import type { FormEvent } from "react";
 import { useAuthActions } from "@convex-dev/auth/react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { RequiredLabel } from "@/components/ui/required-label";
 import { AuthLayout } from "@/components/features/auth/auth-layout";
 import { getErrorMessage } from "@/lib/utils";
+import {
+  emailAuthSchema,
+  type EmailAuthFormValues,
+} from "@/lib/validations";
 
 export function LoginPage() {
   const { signIn } = useAuthActions();
-  const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<EmailAuthFormValues>({
+    resolver: zodResolver(emailAuthSchema),
+    defaultValues: { email: "" },
+  });
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail) return;
-
+  const submit = handleSubmit(async (data) => {
     const formData = new FormData();
-    formData.set("email", trimmedEmail);
+    formData.set("email", data.email);
     formData.set("redirectTo", "/app");
 
-    setIsSubmitting(true);
     try {
       await signIn("resend", formData);
-      setSentTo(trimmedEmail);
+      setSentTo(data.email);
     } catch (err) {
       toast.error(`Could not send magic link: ${getErrorMessage(err)}`);
-    } finally {
-      setIsSubmitting(false);
     }
-  };
+  });
 
   return (
     <AuthLayout>
@@ -56,18 +61,29 @@ export function LoginPage() {
             </p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4">
+          <form noValidate onSubmit={submit} className="mt-5 flex flex-col gap-4">
             <div className="flex flex-col gap-1">
-              <label className="text-xs text-para">Email</label>
+              <RequiredLabel htmlFor="login-email">
+                Email
+              </RequiredLabel>
               <Input
+                id="login-email"
                 type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
+                {...register("email")}
                 placeholder="you@example.com"
                 autoComplete="email"
+                aria-invalid={!!errors.email}
+                aria-describedby={
+                  errors.email ? "login-email-error" : undefined
+                }
               />
+              {errors.email && (
+                <p id="login-email-error" className="text-xs text-destructive">
+                  {errors.email.message}
+                </p>
+              )}
             </div>
-            <Button type="submit" disabled={!email.trim() || isSubmitting}>
+            <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? "Sending…" : "Send magic link"}
             </Button>
           </form>

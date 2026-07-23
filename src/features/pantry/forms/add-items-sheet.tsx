@@ -2,6 +2,7 @@ import { Controller } from "react-hook-form";
 import { BottomSheet } from "@/components/motion/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { RequiredLabel } from "@/components/ui/required-label";
 import { SelectInput } from "@/components/ui/select-input";
 import { usePantryCategories } from "../api/use-pantry-categories";
 import { useAddItemsForm } from "../hooks/use-add-items-form";
@@ -47,20 +48,25 @@ export function AddItemsSheet({
       <form onSubmit={submit} className="flex flex-col gap-5">
         <div className="flex flex-col gap-4 rounded-lg border border-border bg-background p-4">
           <div className="flex flex-col gap-1">
-            <label className="text-xs text-para">Name</label>
-            <Input
-              type="text"
-              {...register("name")}
-              placeholder="e.g. Cheddar cheese"
-            />
-            {errors.name && (
-              <p className="text-xs text-destructive">{errors.name.message}</p>
-            )}
+              <RequiredLabel htmlFor="pantry-item-name">Name</RequiredLabel>
+              <Input
+                id="pantry-item-name"
+                type="text"
+                {...register("name")}
+                placeholder="e.g. Cheddar cheese"
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? "pantry-item-name-error" : undefined}
+              />
+              {errors.name && (
+                <p id="pantry-item-name-error" className="text-xs text-destructive">
+                  {errors.name.message}
+                </p>
+              )}
           </div>
 
           <div className="grid grid-cols-[minmax(0,1fr)_6.5rem] gap-3">
             <div className="flex flex-col gap-1">
-              <label className="text-xs text-para">Category</label>
+              <RequiredLabel>Category</RequiredLabel>
               <Controller
                 control={control}
                 name="categoryId"
@@ -71,6 +77,7 @@ export function AddItemsSheet({
                     placeholder="Select"
                     options={categoryOptions}
                     disabled={!!defaultCategoryId}
+                    aria-invalid={!!errors.categoryId}
                   />
                 )}
               />
@@ -82,15 +89,18 @@ export function AddItemsSheet({
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-xs text-para">Qty</label>
-              <Input
-                type="number"
-                min={0}
-                step={0.01}
-                {...register("amount", { valueAsNumber: true })}
-              />
-              {errors.amount && (
-                <p className="text-xs text-destructive">
+                <RequiredLabel htmlFor="pantry-item-amount">Qty</RequiredLabel>
+                <Input
+                  id="pantry-item-amount"
+                  type="number"
+                  min={0}
+                  step={0.01}
+                  {...register("amount", { valueAsNumber: true })}
+                  aria-invalid={!!errors.amount}
+                  aria-describedby={errors.amount ? "pantry-item-amount-error" : undefined}
+                />
+                {errors.amount && (
+                <p id="pantry-item-amount-error" className="text-xs text-destructive">
                   {errors.amount.message}
                 </p>
               )}
@@ -136,14 +146,17 @@ export function AddItemsSheet({
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-xs text-para">Threshold</label>
+              <RequiredLabel htmlFor="pantry-item-threshold">Threshold</RequiredLabel>
               <Input
+                id="pantry-item-threshold"
                 type="number"
                 min={0}
                 {...register("threshold", { valueAsNumber: true })}
+                aria-invalid={!!errors.threshold}
+                aria-describedby={errors.threshold ? "pantry-item-threshold-error" : undefined}
               />
               {errors.threshold && (
-                <p className="text-xs text-destructive">
+                <p id="pantry-item-threshold-error" className="text-xs text-destructive">
                   {errors.threshold.message}
                 </p>
               )}

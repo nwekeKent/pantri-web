@@ -1,5 +1,17 @@
 import { z } from "zod";
 
+// ── Auth ──
+
+export const emailAuthSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, "Email is required")
+    .email("Enter a valid email address"),
+});
+
+export type EmailAuthFormValues = z.infer<typeof emailAuthSchema>;
+
 // ── Categories ──
 
 export const categorySchema = z.object({
@@ -46,6 +58,13 @@ export const shoppingListSchema = z.object({
 });
 
 export type ShoppingListFormValues = z.infer<typeof shoppingListSchema>;
+export type ShoppingListFormInput = z.input<typeof shoppingListSchema>;
+
+export const householdNameSchema = z.object({
+  name: z.string().trim().min(1, "Household name is required"),
+});
+
+export type HouseholdNameFormValues = z.infer<typeof householdNameSchema>;
 
 export const listItemSchema = z.object({
   name: z.string().trim().min(1, "Item name is required"),

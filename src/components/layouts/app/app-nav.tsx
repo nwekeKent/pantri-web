@@ -6,7 +6,7 @@ import {
   ShoppingCartCheck01Icon,
   ChefIcon,
   FridgeIcon,
-  Home01Icon,
+UserSettings01Icon,
 } from "@hugeicons/core-free-icons";
 import type { NavLinkItem } from "@/types/navigation";
 
@@ -19,7 +19,7 @@ const navItems: NavLinkItem[] = [
     icon: ShoppingCartCheck01Icon,
   },
   { type: "link", title: "Recipes", to: "/app/recipes", icon: ChefIcon },
-  { type: "link", title: "Household", to: "/app/household", icon: Home01Icon },
+  { type: "link", title: "Household", to: "/app/household", icon: UserSettings01Icon },
 ];
 
 export const AppNav = () => {
@@ -63,9 +63,6 @@ export const AppNav = () => {
 
             <span className="relative z-10 flex  items-center gap-1.5">
               <Icon icon={item.icon} size={22} strokeWidth={1} />
-              {/*<span className="text-[10px] font-medium whitespace-nowrap">
-                {item.title}
-              </span>*/}
             </span>
           </Link>
         );

@@ -8,8 +8,10 @@ import {
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
+import { RequiredLabel } from "@/components/ui/required-label";
 import type { Doc } from "@/convex/_generated/dataModel";
 import { getErrorMessage } from "@/lib/utils";
+import { profileSchema } from "@/lib/validations";
 import { useUpdateProfile } from "../api";
 import { AvatarInitials } from "./avatar-initials";
 
@@ -17,14 +19,22 @@ export function ProfileCard({ user }: { user: Doc<"users"> | null }) {
   const displayName = user?.name ?? "Anonymous";
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(displayName);
+  const [nameError, setNameError] = useState<string | null>(null);
   const updateProfile = useUpdateProfile();
 
   const handleSave = async () => {
+    const result = profileSchema.safeParse({ displayName: name });
+    if (!result.success) {
+      setNameError(result.error.issues[0]?.message ?? "Display name is required");
+      return;
+    }
+
     await toast.promise(updateProfile(name), {
       loading: "Saving profile…",
       success: "Profile updated",
       error: (err) => `Could not save: ${getErrorMessage(err)}`,
     });
+    setNameError(null);
     setIsEditing(false);
   };
 
@@ -35,12 +45,18 @@ export function ProfileCard({ user }: { user: Doc<"users"> | null }) {
         <div className="min-w-0 flex-1">
           {isEditing ? (
             <div className="flex flex-col gap-2">
-              <label className="text-xs text-para">Display name</label>
+              <RequiredLabel htmlFor="profile-display-name">Display name</RequiredLabel>
               <div className="flex items-center gap-2">
                 <Input
+                  id="profile-display-name"
                   value={name}
-                  onChange={(event) => setName(event.target.value)}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    setNameError(null);
+                  }}
                   aria-label="Display name"
+                  aria-invalid={!!nameError}
+                  aria-describedby={nameError ? "profile-display-name-error" : undefined}
                 />
                 <Button
                   variant="outline"
@@ -48,6 +64,7 @@ export function ProfileCard({ user }: { user: Doc<"users"> | null }) {
                   aria-label="Cancel profile edit"
                   onClick={() => {
                     setName(displayName);
+                    setNameError(null);
                     setIsEditing(false);
                   }}
                 >
@@ -61,6 +78,11 @@ export function ProfileCard({ user }: { user: Doc<"users"> | null }) {
                   <Icon icon={Tick02Icon} size={16} />
                 </Button>
               </div>
+              {nameError && (
+                <p id="profile-display-name-error" className="text-xs text-destructive">
+                  {nameError}
+                </p>
+              )}
             </div>
           ) : (
             <>

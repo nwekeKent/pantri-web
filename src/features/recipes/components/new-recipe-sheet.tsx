@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { BottomSheet } from "@/components/motion/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { RequiredLabel } from "@/components/ui/required-label";
 import { Icon } from "@/components/ui/icon";
 import { SelectInput } from "@/components/ui/select-input";
 import {
@@ -31,8 +32,8 @@ export function NewRecipeSheet({
     setServings,
     ingredients,
     isSaving,
-    canSave,
     isLoadingExisting,
+    errors,
     isEdit,
     isDuplicate,
     sheetTitle,
@@ -72,18 +73,26 @@ export function NewRecipeSheet({
         <div className="flex flex-col gap-6">
           {/* Name */}
           <div className="flex flex-col gap-1">
-            <label className="text-xs text-para">Name</label>
+            <RequiredLabel htmlFor="recipe-name">Name</RequiredLabel>
             <Input
+              id="recipe-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Jollof rice, Egusi soup…"
+              aria-invalid={!!errors.name}
+              aria-describedby={errors.name ? "recipe-name-error" : undefined}
             />
+            {errors.name && (
+              <p id="recipe-name-error" className="text-xs text-destructive">
+                {errors.name}
+              </p>
+            )}
           </div>
 
           {/* Servings */}
           <div className="flex flex-col gap-1">
-            <label className="text-xs text-para">Servings</label>
+            <RequiredLabel>Servings</RequiredLabel>
             <div className="flex items-center gap-3">
               <Button
                 variant="outline"
@@ -109,8 +118,11 @@ export function NewRecipeSheet({
           {/* Ingredients */}
           <div className="flex flex-col gap-3">
             <h3 className="text-sm font-semibold text-foreground">
-              Ingredients
+              Ingredients <span className="text-destructive">*</span>
             </h3>
+            {errors.ingredients && (
+              <p className="text-xs text-destructive">{errors.ingredients}</p>
+            )}
 
             <div className="flex flex-col rounded-xl border border-border bg-card overflow-hidden">
               <div className="grid grid-cols-[minmax(0,1fr)_4rem_5rem_2rem_2rem] gap-2 border-b border-border px-3 py-2 text-xs text-para">
@@ -135,6 +147,12 @@ export function NewRecipeSheet({
                     }
                     placeholder="Ingredient name"
                     className="h-9 flex-1 min-w-0 bg-background"
+                    aria-invalid={!!errors.ingredientNames[ing.id]}
+                    aria-describedby={
+                      errors.ingredientNames[ing.id]
+                        ? `ingredient-name-error-${ing.id}`
+                        : undefined
+                    }
                   />
 
                   {/* Qty */}
@@ -150,6 +168,12 @@ export function NewRecipeSheet({
                       }
                     placeholder="Qty"
                     className="h-9 w-16 bg-background"
+                    aria-invalid={!!errors.ingredientAmounts[ing.id]}
+                    aria-describedby={
+                      errors.ingredientAmounts[ing.id]
+                        ? `ingredient-amount-error-${ing.id}`
+                        : undefined
+                    }
                   />
 
                   {/* Unit */}
@@ -188,6 +212,20 @@ export function NewRecipeSheet({
                       <Icon icon={Delete01Icon} size={14} />
                     </Button>
                   )}
+                  {(errors.ingredientNames[ing.id] ||
+                    errors.ingredientAmounts[ing.id]) && (
+                    <p
+                      id={
+                        errors.ingredientNames[ing.id]
+                          ? `ingredient-name-error-${ing.id}`
+                          : `ingredient-amount-error-${ing.id}`
+                      }
+                      className="col-span-full text-xs text-destructive"
+                    >
+                      {errors.ingredientNames[ing.id] ||
+                        errors.ingredientAmounts[ing.id]}
+                    </p>
+                  )}
                 </motion.div>
               ))}
             </div>
@@ -197,7 +235,7 @@ export function NewRecipeSheet({
           <Button
             className="w-full"
             onClick={handleSave}
-            disabled={!canSave || isSaving}
+            disabled={isSaving}
           >
             {isEdit
               ? "Save changes"

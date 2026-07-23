@@ -15,6 +15,18 @@ export interface FormIngredient {
   categoryId: string | null;
 }
 
+interface RecipeFormErrors {
+  name?: string;
+  ingredients?: string;
+  ingredientNames: Record<string, string>;
+  ingredientAmounts: Record<string, string>;
+}
+
+const EMPTY_ERRORS: RecipeFormErrors = {
+  ingredientNames: {},
+  ingredientAmounts: {},
+};
+
 function makeIngredient(): FormIngredient {
   return {
     id: `ing-${crypto.randomUUID()}`,
@@ -59,6 +71,7 @@ export function useRecipeForm({
     makeIngredient(),
   ]);
   const [isSaving, setIsSaving] = useState(false);
+  const [errors, setErrors] = useState<RecipeFormErrors>(EMPTY_ERRORS);
 
   // Sync form state when the sheet opens/closes or when existing recipe loads.
   // Deferred via setTimeout to avoid synchronous setState-in-effect warnings.
@@ -69,6 +82,7 @@ export function useRecipeForm({
         setServings(4);
         setIngredients([makeIngredient()]);
         setIsSaving(false);
+        setErrors(EMPTY_ERRORS);
         return;
       }
 
@@ -100,6 +114,7 @@ export function useRecipeForm({
         setName("");
         setServings(4);
         setIngredients([makeIngredient()]);
+        setErrors(EMPTY_ERRORS);
       }
     }, 0);
 
@@ -114,6 +129,12 @@ export function useRecipeForm({
       setIngredients((prev) =>
         prev.map((i) => (i.id === id ? { ...i, ...updates } : i)),
       );
+      setErrors((prev) => ({
+        ...prev,
+        ingredients: undefined,
+        ingredientNames: { ...prev.ingredientNames, [id]: "" },
+        ingredientAmounts: { ...prev.ingredientAmounts, [id]: "" },
+      }));
     },
     [],
   );
@@ -136,7 +157,36 @@ export function useRecipeForm({
   }, []);
 
   const handleSave = useCallback(async () => {
-    if (!canSave || !householdId) return;
+    const nextErrors: RecipeFormErrors = {
+      ingredientNames: {},
+      ingredientAmounts: {},
+    };
+
+    if (!name.trim()) {
+      nextErrors.name = "Recipe name is required";
+    }
+
+    for (const ingredient of ingredients) {
+      if (ingredient.amount !== null && ingredient.amount < 0) {
+        nextErrors.ingredientAmounts[ingredient.id] = "Qty must be 0 or more";
+      }
+    }
+
+    if (!ingredients.some((ingredient) => ingredient.name.trim())) {
+      nextErrors.ingredients = "Add at least one ingredient";
+      nextErrors.ingredientNames[ingredients[0]?.id ?? ""] = "Ingredient name is required";
+    }
+
+    if (
+      nextErrors.name ||
+      nextErrors.ingredients ||
+      Object.values(nextErrors.ingredientAmounts).some(Boolean)
+    ) {
+      setErrors(nextErrors);
+      return;
+    }
+
+    if (!householdId) return;
 
     setIsSaving(true);
     const ingredientInputs = ingredients
@@ -181,11 +231,11 @@ export function useRecipeForm({
         );
       }
       onSuccess?.();
+      setErrors(EMPTY_ERRORS);
     } finally {
       setIsSaving(false);
     }
   }, [
-    canSave,
     householdId,
     ingredients,
     isEdit,
@@ -220,5 +270,6 @@ export function useRecipeForm({
     addIngredient,
     addIngredientAfter,
     handleSave,
+    errors,
   };
 }

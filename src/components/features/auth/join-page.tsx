@@ -1,15 +1,22 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import type { FormEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useAuthActions, useConvexAuth } from "@convex-dev/auth/react";
 import { useMutation, useQuery } from "convex/react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { RequiredLabel } from "@/components/ui/required-label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AuthLayout } from "@/components/features/auth/auth-layout";
 import { api } from "@/convex/_generated/api";
 import { getErrorMessage } from "@/lib/utils";
+import {
+  emailAuthSchema,
+  type EmailAuthFormValues,
+} from "@/lib/validations";
 
 export function JoinPage({
   invite: inviteParam,
@@ -23,10 +30,16 @@ export function JoinPage({
   const rawInviteCode = inviteParam ?? code;
   const normalizedCode = rawInviteCode?.trim().toUpperCase() ?? "";
   const { isAuthenticated, isLoading: authLoading } = useConvexAuth();
-  const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAccepting, setIsAccepting] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<EmailAuthFormValues>({
+    resolver: zodResolver(emailAuthSchema),
+    defaultValues: { email: "" },
+  });
   const invitePreview = useQuery(
     api.households.validateInvite,
     normalizedCode ? { code: normalizedCode } : "skip",
@@ -71,25 +84,18 @@ export function JoinPage({
     router,
   ]);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmedEmail = email.trim();
-    if (!trimmedEmail) return;
-
+  const submit = handleSubmit(async (data) => {
     const formData = new FormData();
-    formData.set("email", trimmedEmail);
+    formData.set("email", data.email);
     formData.set("redirectTo", invitePath);
 
-    setIsSubmitting(true);
     try {
       await signIn("resend", formData);
-      setSentTo(trimmedEmail);
+      setSentTo(data.email);
     } catch (err) {
       toast.error(`Could not send magic link: ${getErrorMessage(err)}`);
-    } finally {
-      setIsSubmitting(false);
     }
-  };
+  });
 
   if (!normalizedCode) {
     return (
@@ -167,18 +173,27 @@ export function JoinPage({
               </p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <form noValidate onSubmit={submit} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">
-                <label className="text-xs text-para">Email</label>
+                <RequiredLabel htmlFor="join-email">Email</RequiredLabel>
                 <Input
+                  id="join-email"
                   type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  {...register("email")}
                   placeholder="you@example.com"
                   autoComplete="email"
+                  aria-invalid={!!errors.email}
+                  aria-describedby={
+                    errors.email ? "join-email-error" : undefined
+                  }
                 />
+                {errors.email && (
+                  <p id="join-email-error" className="text-xs text-destructive">
+                    {errors.email.message}
+                  </p>
+                )}
               </div>
-              <Button type="submit" disabled={!email.trim() || isSubmitting}>
+              <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting ? "Sending…" : "Join household"}
               </Button>
             </form>

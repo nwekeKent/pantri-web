@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { toast } from "sonner";
 import { BottomSheet } from "@/components/motion/bottom-sheet";
 import { Button } from "@/components/ui/button";
+import { RequiredLabel } from "@/components/ui/required-label";
 import { getErrorMessage } from "@/lib/utils";
 import { useHousehold } from "@/hooks/use-household";
 import { useRecipeDetail } from "../api";
@@ -104,9 +105,9 @@ export function PushToListSheet({
                 className="flex flex-col gap-5"
               >
                 <div className="flex flex-col gap-2">
-                  <label className="text-sm font-medium text-foreground">
+                  <RequiredLabel className="text-sm font-medium text-foreground">
                     Servings
-                  </label>
+                  </RequiredLabel>
                   <div className="flex items-center gap-3">
                     <Button
                       variant="outline"
@@ -179,9 +180,9 @@ export function PushToListSheet({
                 className="flex flex-col gap-5"
               >
                 <div className="flex flex-col gap-2">
-                  <label className="text-sm font-medium text-foreground">
+                  <RequiredLabel className="text-sm font-medium text-foreground">
                     Choose a list
-                  </label>
+                  </RequiredLabel>
                   {listsLoading && (
                     <p className="text-sm text-para">Loading lists…</p>
                   )}

@@ -4,7 +4,9 @@ import { PencilEdit01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Input } from "@/components/ui/input";
+import { RequiredLabel } from "@/components/ui/required-label";
 import { getErrorMessage } from "@/lib/utils";
+import { householdNameSchema } from "@/lib/validations";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useEditHousehold } from "../api";
 import type { HouseholdMember, HouseholdProfile, HouseholdRole } from "../types";
@@ -22,18 +24,26 @@ export function HouseholdSummaryCard({
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(profile.name);
+  const [nameError, setNameError] = useState<string | null>(null);
   const editHousehold = useEditHousehold();
   const isOwner = role === "owner";
 
   const saveName = async () => {
+    const result = householdNameSchema.safeParse({ name });
+    if (!result.success) {
+      setNameError(result.error.issues[0]?.message ?? "Household name is required");
+      return;
+    }
+
     await toast.promise(
-      editHousehold(profile._id as Id<"households">, name),
+      editHousehold(profile._id as Id<"households">, result.data.name),
       {
         loading: "Saving household…",
         success: "Household updated",
         error: (err) => `Could not save: ${getErrorMessage(err)}`,
       },
     );
+    setNameError(null);
     setIsEditing(false);
   };
 
@@ -45,15 +55,31 @@ export function HouseholdSummaryCard({
             Shared pantry
           </p>
           {isEditing ? (
-            <div className="mt-2 flex gap-2">
-              <Input
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                aria-label="Household name"
-              />
-              <Button size="icon" aria-label="Save household name" onClick={saveName}>
-                <Icon icon={Tick02Icon} size={16} />
-              </Button>
+            <div className="mt-2 flex flex-col gap-1">
+              <RequiredLabel htmlFor="household-name">
+                Household name
+              </RequiredLabel>
+              <div className="flex gap-2">
+                <Input
+                  id="household-name"
+                  value={name}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    setNameError(null);
+                  }}
+                  aria-label="Household name"
+                  aria-invalid={!!nameError}
+                  aria-describedby={nameError ? "household-name-error" : undefined}
+                />
+                <Button size="icon" aria-label="Save household name" onClick={saveName}>
+                  <Icon icon={Tick02Icon} size={16} />
+                </Button>
+              </div>
+              {nameError && (
+                <p id="household-name-error" className="text-xs text-destructive">
+                  {nameError}
+                </p>
+              )}
             </div>
           ) : (
             <h1 className="mt-1 truncate text-2xl font-semibold text-foreground">

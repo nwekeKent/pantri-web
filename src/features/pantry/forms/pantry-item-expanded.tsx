@@ -2,6 +2,7 @@ import { Controller } from "react-hook-form";
 import { motion, AnimatePresence } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { RequiredLabel } from "@/components/ui/required-label";
 import { SelectInput } from "@/components/ui/select-input";
 import { cn } from "@/lib/utils";
 import { type PantryItemFormValues } from "@/lib/validations";
@@ -52,10 +53,16 @@ export function PantryItemExpanded({
           <div className="flex flex-col gap-3">
             {/* Name */}
             <div className="flex flex-col gap-1">
-              <label className="text-xs text-para">Name</label>
-              <Input type="text" {...register("name")} />
+              <RequiredLabel htmlFor={`edit-item-name-${item._id}`}>Name</RequiredLabel>
+              <Input
+                id={`edit-item-name-${item._id}`}
+                type="text"
+                {...register("name")}
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? `edit-item-name-error-${item._id}` : undefined}
+              />
               {errors.name && (
-                <p className="text-xs text-destructive">
+                <p id={`edit-item-name-error-${item._id}`} className="text-xs text-destructive">
                   {errors.name.message}
                 </p>
               )}
@@ -64,13 +71,21 @@ export function PantryItemExpanded({
             {/* Amount + Unit row */}
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1">
-                <label className="text-xs text-para">Amount</label>
+                <RequiredLabel htmlFor={`edit-item-amount-${item._id}`}>Amount</RequiredLabel>
                 <Input
+                  id={`edit-item-amount-${item._id}`}
                   type="number"
                   min={0}
                   step={0.01}
                   {...register("amount", { valueAsNumber: true })}
+                  aria-invalid={!!errors.amount}
+                  aria-describedby={errors.amount ? `edit-item-amount-error-${item._id}` : undefined}
                 />
+                {errors.amount && (
+                  <p id={`edit-item-amount-error-${item._id}`} className="text-xs text-destructive">
+                    {errors.amount.message}
+                  </p>
+                )}
               </div>
 
               <div className="flex flex-col gap-1">
@@ -113,12 +128,22 @@ export function PantryItemExpanded({
 
             {/* Threshold */}
             <div className="flex flex-col gap-1">
-              <label className="text-xs text-para">Low stock threshold</label>
+              <RequiredLabel htmlFor={`edit-item-threshold-${item._id}`}>
+                Low stock threshold
+              </RequiredLabel>
               <Input
+                id={`edit-item-threshold-${item._id}`}
                 type="number"
                 min={0}
                 {...register("threshold", { valueAsNumber: true })}
+                aria-invalid={!!errors.threshold}
+                aria-describedby={errors.threshold ? `edit-item-threshold-error-${item._id}` : undefined}
               />
+              {errors.threshold && (
+                <p id={`edit-item-threshold-error-${item._id}`} className="text-xs text-destructive">
+                  {errors.threshold.message}
+                </p>
+              )}
             </div>
 
             {/* Auto-restock toggle */}
