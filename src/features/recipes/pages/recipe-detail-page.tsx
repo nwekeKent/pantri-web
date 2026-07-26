@@ -88,7 +88,7 @@ export function RecipeDetailPage({ recipeId }: { recipeId: string }) {
           <Icon icon={ArrowLeft01Icon} size={16} />
           Recipes
         </Link>
-        <h1 className="text-lg font-semibold text-foreground">
+        <h1 className="min-w-0 max-w-[calc(100%-8rem)] truncate text-lg font-semibold text-foreground" title={recipe.name}>
           {recipe.name}
         </h1>
       </div>

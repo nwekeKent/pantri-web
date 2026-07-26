@@ -140,6 +140,18 @@ const pantryItemInput = v.object({
   autoRestock: v.boolean(),
 });
 
+function requireNonNegativeFinite(value: number, label: string) {
+  if (!Number.isFinite(value) || value < 0) {
+    throw new Error(`${label} must be 0 or more`);
+  }
+}
+
+function requireNonEmpty(value: string, label: string) {
+  const trimmed = value.trim();
+  if (!trimmed) throw new Error(`${label} is required`);
+  return trimmed;
+}
+
 export const addItems = mutation({
   args: { householdId: v.id("households"), items: v.array(pantryItemInput) },
   handler: async (ctx, args) => {
@@ -158,10 +170,13 @@ export const addItems = mutation({
 
     for (const item of args.items) {
       await requireCategoryInHousehold(ctx, item.categoryId, args.householdId);
+      const name = requireNonEmpty(item.name, "Item name");
+      requireNonNegativeFinite(item.amount, "Amount");
+      requireNonNegativeFinite(item.threshold, "Threshold");
 
       const pantryItemId = await ctx.db.insert("pantryItems", {
         householdId: args.householdId,
-        name: item.name,
+        name,
         categoryId: item.categoryId,
         amount: item.amount,
         unit: item.unit,
@@ -174,7 +189,7 @@ export const addItems = mutation({
       if (restockList && item.autoRestock && item.amount <= item.threshold) {
         await ctx.db.insert("listItems", {
           listId: restockList._id,
-          name: item.name,
+         name,
           categoryId: item.categoryId,
           amount: item.threshold - item.amount + 1,
           unit: item.unit,
@@ -209,12 +224,78 @@ export const editItem = mutation({
     if (!existing) throw new Error("Item not found");
     await requireRole(ctx, userId, existing.householdId, "write");
 
+    if (args.updates.name !== undefined) {
+      args.updates.name = requireNonEmpty(args.updates.name, "Item name");
+    }
+    if (args.updates.amount !== undefined) {
+      requireNonNegativeFinite(args.updates.amount, "Amount");
+    }
+    if (args.updates.threshold !== undefined) {
+      requireNonNegativeFinite(args.updates.threshold, "Threshold");
+    }
+
     const updates: Record<string, unknown> = {};
     for (const [key, val] of Object.entries(args.updates)) {
-      if (val === undefined || val === null) continue;
+      if (val === undefined) continue;
       updates[key] = val;
     }
     await ctx.db.patch(args.itemId, updates);
+
+    const nextAmount = args.updates.amount ?? existing.amount;
+    const nextThreshold = args.updates.threshold ?? existing.threshold;
+    const nextAutoRestock = args.updates.autoRestock ?? existing.autoRestock;
+    const nextName = args.updates.name ?? existing.name;
+    const nextUnit =
+      args.updates.unit === undefined ? existing.unit : args.updates.unit;
+    const restockList = await ctx.db
+      .query("shoppingLists")
+      .withIndex("by_household_type", (q) =>
+        q.eq("householdId", existing.householdId).eq("type", "restock"),
+      )
+      .filter((q) => q.eq(q.field("archivedAt"), undefined))
+      .first();
+
+    if (!restockList) return;
+
+    const autoRow = await ctx.db
+      .query("listItems")
+      .withIndex("by_pantryItem", (q) => q.eq("pantryItemId", args.itemId))
+      .filter((q) =>
+        q.and(
+          q.eq(q.field("listId"), restockList._id),
+          q.eq(q.field("origin"), "auto"),
+        ),
+      )
+      .first();
+    const shouldRestock = nextAutoRestock && nextAmount <= nextThreshold;
+
+    if (shouldRestock) {
+      const amount = nextThreshold - nextAmount + 1;
+      if (autoRow) {
+        await ctx.db.patch(autoRow._id, {
+          name: nextName,
+          amount,
+          unit: nextUnit ?? undefined,
+        });
+      } else {
+        await ctx.db.insert("listItems", {
+          listId: restockList._id,
+          name: nextName,
+          categoryId: existing.categoryId,
+          amount,
+          unit: nextUnit ?? undefined,
+          ticked: false,
+          tickedAt: undefined,
+          origin: "auto",
+          pantryItemId: args.itemId,
+          recipeId: undefined,
+          addedAt: Date.now(),
+          addedBy: userId,
+        });
+      }
+    } else if (autoRow) {
+      await ctx.db.delete(autoRow._id);
+    }
   },
 });
 
@@ -226,6 +307,7 @@ export const updateStock = mutation({
     const item = await ctx.db.get(args.itemId);
     if (!item) throw new Error("Item not found");
     await requireRole(ctx, userId, item.householdId, "write");
+    requireNonNegativeFinite(args.newAmount, "Amount");
     await ctx.db.patch(args.itemId, { amount: args.newAmount });
 
     const restockList = await ctx.db

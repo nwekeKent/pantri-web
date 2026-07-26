@@ -1,364 +1,553 @@
-# Pantree Audit Fix Plan
+# Pantri App Audit Fix Plan
 
 ## Goal
 
-Address the highest-impact audit findings before feature expansion, with a focus on:
+Improve Pantri's reliability, safety, accessibility, and perceived quality before adding more product features.
 
-- Backend authorization and data isolation
-- Broken route ID handling
-- UI/accessibility polish
-- Reducing stale state and unnecessary Convex subscriptions
-- Replacing pantry swipe actions with an ellipsis menu for consistency
+This plan is based on the latest full-app review across:
 
-## Scope
+- authentication
+- pantry inventory
+- shopping lists
+- recipes
+- household settings
+- offline caching
+- app shell and navigation
+- Convex mutations and authorization
+- form accessibility
+- React performance
 
-This plan covers targeted fixes only. Search/filter enhancements and larger schema migrations are deferred unless required for correctness.
+The plan prioritizes correctness and user trust before visual polish or optimization.
 
----
+## Priorities
 
-## Phase 1: Critical Backend Safety Fixes
+### P0: Trust And Data Correctness
 
-### 1. Fix `getAllListItems` household data leak
+- Prevent stale or unauthorized cached data from appearing.
+- Prevent writes to archived lists.
+- Repair household ownership invariants.
+- Fix broken controls that appear functional.
 
-Problem:
-`convex/lists.ts:getAllListItems` checks household membership, then returns all `listItems` globally.
+### P1: Safety And Accessibility
+
+- Confirm destructive actions.
+- Add actionable error states.
+- Finish form semantics and validation.
+- Improve bottom-sheet keyboard behavior.
+
+### P2: Performance And Polish
+
+- Reduce unnecessary subscriptions and rerenders.
+- Improve mobile layouts and long-content behavior.
+- Remove inactive or misleading UI.
+
+## Phase 1: Data Safety And Backend Invariants
+
+### 1. Fix offline cache authorization boundaries
 
 Files:
-- `convex/lists.ts`
-- Possibly `convex/schema.ts` if adding an index/field
 
-Plan:
-- Fetch lists belonging to the requested household.
-- Build a set of household list IDs.
-- Return only `listItems` whose `listId` belongs to those lists.
-- Keep this as a minimal fix for now.
-- Defer denormalizing `householdId` onto `listItems` unless performance becomes a real issue.
+- `src/hooks/use-cached-query-value.ts`
+- `src/lib/offline-cache.ts`
+- `src/hooks/use-online-status.ts`
+- logout/auth boundary components
+
+Changes:
+
+- Treat `null` as a real live response instead of falling back to cached data.
+- Namespace cache keys by authenticated user and household.
+- Clear or rotate cached data on logout, sign-in, and household changes.
+- Add cache TTL and schema/version metadata.
+- Avoid showing cached private data after an authorization error.
+- Keep the offline banner explicit about stale/read-only data.
 
 Acceptance:
-- A household member can only receive list items from their own household.
-- Existing `useLists` summaries still work.
 
-### 2. Validate recipe/list household match
+- Logging out cannot expose the previous user's pantry, lists, or recipes.
+- Removing a user from a household removes access to previously cached records.
+- A live `null` result does not get replaced by stale cached content.
+- Stale offline content displays a clear timestamp or stale indicator.
 
-Problem:
-`convex/recipes.ts:addListItemsFromRecipe` authorizes against the recipe household but does not verify the target shopping list belongs to the same household.
+### 2. Make archived lists read-only
+
+Files:
+
+- `convex/lists.ts`
+- `convex/recipes.ts`
+- shared list-access helper if needed
+- list detail and push-to-list UI
+
+Mutations to protect:
+
+- `addListItem`
+- `toggleListItem`
+- `deleteListItem`
+- `clearTickedItems`
+- recipe-to-list mutations
+- pantry-to-list mutations where applicable
+
+Changes:
+
+- Centralize list membership, role, and archived-state checks.
+- Reject writes to archived lists with a clear error.
+- Hide or disable add, tick, delete, and push actions for archived lists.
+- Keep archived lists readable.
+
+Acceptance:
+
+- Archived list items cannot be added, ticked, deleted, or cleared.
+- Recipes and pantry items cannot be pushed to archived lists.
+- The UI explains why actions are unavailable.
+
+### 3. Enforce household ownership invariants
 
 File:
-- `convex/recipes.ts`
 
-Plan:
-- After fetching the list, verify `list.householdId === recipe.householdId`.
-- Throw `"List not found"` or `"List does not belong to this household"` if mismatched.
-- Keep behavior unchanged for valid same-household list pushes.
+- `convex/households.ts`
+
+Changes:
+
+- Define whether a household can have one owner or multiple owners.
+- Add an explicit ownership-transfer path if ownership can change.
+- Prevent demoting or removing the last valid owner.
+- Keep `households.ownerId` synchronized with the ownership model.
+- Prevent owner removal without a replacement or transfer.
 
 Acceptance:
-- Recipes cannot be pushed into another household's list.
 
-### 3. Validate cross-household category IDs
+- `ownerId` always points to a valid household member.
+- A household cannot become ownerless.
+- Role changes produce predictable settings UI.
 
-Problem:
-Several mutations accept `categoryId` and write it without verifying the category belongs to the same household.
+### 4. Complete server-side validation
 
 Files:
+
 - `convex/pantry.ts`
 - `convex/lists.ts`
 - `convex/recipes.ts`
+- `convex/households.ts`
 
-Plan:
-- Add a small helper per file or shared helper to validate optional `categoryId`.
-- For each supplied category ID:
-  - Fetch category.
-  - Throw if missing.
-  - Throw if `category.householdId !== targetHouseholdId`.
-- Apply to:
-  - Pantry item creation/edit where category can be set
-  - Manual list item creation
-  - Recipe creation/edit ingredients
+Changes:
 
-Acceptance:
-- No mutation can attach another household's category to local records.
-
----
-
-## Phase 2: Route ID Reliability
-
-### 4. Fix detail route ID strategy
-
-Problem:
-Detail routes use slug params plus optional `?id=...`. Reloading/shared links without query IDs can pass slugs as Convex IDs.
-
-Files:
-- `src/routes/app/$categoryId.tsx`
-- `src/routes/app/shopping-lists/$listId.tsx`
-- `src/routes/app/recipes/$recipeId.tsx`
-- Link callsites in cards/pages
-
-Plan:
-- Use Convex IDs directly in route params for now.
-- Remove slug fallback behavior where it causes invalid IDs.
-- Update Link callsites to pass `_id` as the route param.
-- Defer pretty slug URLs until there is a resolvable slug field/index.
+- Trim and reject empty names server-side.
+- Reject negative or non-finite amounts and thresholds.
+- Require positive recipe servings and valid serving multipliers.
+- Allow explicit unit clearing when `null` is supplied.
+- Reconcile linked automatic restock rows when pantry items are renamed, restocked, or thresholds change.
+- Replace weak invite-code randomness with cryptographically secure entropy and collision-safe retry behavior.
 
 Acceptance:
-- Reloading a detail URL works without query params.
-- Invalid IDs show a proper not-found state instead of infinite loading.
 
----
+- Invalid values cannot be written through direct Convex calls.
+- Automatic restock rows remain synchronized with their pantry item.
+- Invite codes are sufficiently unpredictable and unique.
 
-## Phase 3: Pantry Actions Consistency
+## Phase 2: Broken And Dangerous User Flows
 
-### 5. Replace pantry swipe actions with ellipsis menu
-
-Problem:
-Pantry uses hidden swipe actions, while recipes and lists use visible ellipsis/dropdown menus.
+### 5. Repair category filtering
 
 Files:
-- `src/features/pantry/pages/category-page.tsx`
-- `src/features/pantry/hooks/use-pantry.tsx`
+
+- `src/components/layouts/sheet-manager.tsx`
+- `src/features/pantry/forms/category-filter.tsx`
+- pantry page/category page state
+
+Changes:
+
+- Replace the no-op `onSelect={() => {}}` callback with real filter state.
+- Preserve the selected filter when navigating between pantry views where appropriate.
+- Add filtered empty states such as:
+  - `No items running low`
+  - `No out-of-stock items`
+  - `No in-stock items`
+
+Acceptance:
+
+- Selecting a filter changes the visible pantry items.
+- Clearing the filter restores all items.
+- Empty filtered results explain the state instead of showing blank content.
+
+### 6. Add destructive-action confirmation
+
+Files:
+
 - `src/features/pantry/components/pantry-item.tsx`
-- Possibly `src/components/motion/swipeable-list.tsx`
-
-Plan:
-- Remove `SwipeableList` usage from `CategoryPage`.
-- Render normal pantry rows/cards grouped by status.
-- Add an ellipsis dropdown to each `PantryItem`.
-- Dropdown actions:
-  - Edit
-  - Add to restock list
-  - Delete
-- Keep stock increment/decrement controls visible.
-- Keep inline expanded edit behavior using `PantryItemExpanded`.
-- Move action callbacks into `PantryItem` props or a small row wrapper:
-  - `onEdit(id)`
-  - `onAddToList(id)`
-  - `onDelete(id)`
-- Simplify `usePantry`:
-  - Remove `SwipeAction`, `SwipeableListItem`, `RIGHT_ACTIONS`, and `handleSwipeAction`.
-  - Return grouped raw pantry items instead of swipe list items.
-- If `SwipeableList` becomes unused, leave it in place unless removal is explicitly desired.
-
-Acceptance:
-- Pantry items use an ellipsis menu consistent with recipe/list modules.
-- Edit/add-to-list/delete still work.
-- Keyboard users can access actions without swipe gestures.
-
----
-
-## Phase 4: Loading, Not Found, And Stale State
-
-### 6. Separate loading from not-found states
-
-Problem:
-Several pages show skeletons for both loading and missing data.
-
-Files:
-- `src/features/pantry/pages/category-page.tsx`
 - `src/features/lists/pages/list-detail-page.tsx`
-- `src/features/recipes/pages/recipe-detail-page.tsx`
+- `src/features/settings/components/member-row.tsx`
+- `src/features/settings/components/danger-zone.tsx`
+- shared alert dialog components
 
-Plan:
-- If `isLoading`, show skeleton.
-- If not loading and entity is missing, show a compact not-found state with a back link.
-- Use plain, actionable copy.
+Actions:
 
-Acceptance:
-- Deleted/invalid records do not show infinite loading.
+- Delete pantry item.
+- Delete shopping list.
+- Remove household member.
+- Leave household.
 
-### 7. Fix stale pantry stock local state
+Changes:
 
-Problem:
-`PantryItem` initializes local amount from props but does not sync when Convex updates.
-
-File:
-- `src/features/pantry/components/pantry-item.tsx`
-
-Plan:
-- Add an effect to sync local `amount` when `item.amount` changes.
-- Keep optimistic local updates for immediate feedback.
+- Show the target name in the confirmation dialog.
+- Explain irreversible consequences.
+- Disable confirmation controls while the mutation is pending.
+- Navigate only after successful list deletion/archive.
 
 Acceptance:
-- External updates and failed/refetched mutations reflect correctly.
 
-### 8. Fix push-to-list servings initialization
+- A single accidental tap cannot permanently remove data.
+- Failed mutations keep the user in the current context.
+- Success and failure states are clearly communicated.
 
-Problem:
-`PushToListSheet` can initialize servings before recipe data loads.
-
-File:
-- `src/features/recipes/components/push-to-list-sheet.tsx`
-
-Plan:
-- Reset servings when `open` changes or when `recipe?._id` changes.
-- Default to `recipe.baseServings` once recipe data is available.
-
-Acceptance:
-- Opening push flow defaults to the recipe's base servings.
-
-### 9. Keep add-items sheet open on save failure
-
-Problem:
-Add-items sheet closes even when mutation fails.
-
-File:
-- `src/features/pantry/hooks/use-add-items-form.ts`
-
-Plan:
-- Only call `handleClose()` after mutation success.
-- Keep user inputs visible on error.
-
-Acceptance:
-- Failed saves show an error and preserve form state.
-
----
-
-## Phase 5: App Shell And Accessibility
-
-### 10. Fix Router Devtools production condition
-
-File:
-- `src/routes/__root.tsx`
-
-Plan:
-- Change devtools condition to `import.meta.env.DEV`.
-
-Acceptance:
-- Devtools only render in development.
-
-### 11. Reduce unnecessary remounting
-
-File:
-- `src/components/layouts/app/app-layout.tsx`
-
-Plan:
-- Remove `key={pathname}` from the animated route wrapper unless a full remount is required.
-- Keep route transition animation if possible without remounting all children.
-
-Acceptance:
-- Route changes do not unnecessarily reset local state/subscriptions.
-
-### 12. Fix header scroll tracking
+### 7. Add mutation pending and failure states
 
 Files:
-- `src/components/layouts/app/app-layout.tsx`
-- `src/components/layouts/app/app-header.tsx`
 
-Plan:
-- Prefer document scrolling by removing `overflow-y-scroll` from `main`, or
-- Wire header to the actual scroll container.
-- Use the smaller change that preserves layout behavior.
+- `src/components/layouts/sheet-manager.tsx`
+- `src/features/settings/components/invite-card.tsx`
+- profile and household settings cards
+- pantry stock controls
+- add-to-list and push-to-list sheets
+- edit pantry form hooks
+
+Changes:
+
+- Disable submit/action buttons while mutations are pending.
+- Use consistent labels such as `Saving…`, `Creating…`, or `Adding…`.
+- Keep sheets open when mutations fail.
+- Preserve entered form values after failure.
+- Add optimistic rollback for pantry quantity changes.
+- Catch rejected promises at the hook/component boundary.
 
 Acceptance:
-- Header visual state updates while app content scrolls.
 
-### 13. Add accessible labels to icon-only controls
+- Rapid taps do not create duplicate mutations.
+- Users know whether a mutation is pending, successful, or failed.
+- Failed actions are retryable without re-entering data.
+
+### 8. Add retryable query error states
 
 Files:
-- `src/components/layouts/app/app-nav.tsx`
-- `src/components/layouts/app/app-header.tsx`
-- Pantry/list/recipe icon buttons as touched
 
-Plan:
-- Add `aria-label` to icon-only buttons/links.
-- Restore visible bottom nav labels if design allows; otherwise use accessible labels only.
+- pantry, list, recipe, and household query hooks
+- `src/features/pantry/pages/pantry-page.tsx`
+- `src/features/lists/pages/lists-page.tsx`
+- `src/features/recipes/pages/recipes-page.tsx`
+- `src/features/settings/pages/household-page.tsx`
+
+Changes:
+
+- Expose query errors separately from loading and empty states.
+- Add reusable error state UI with `Try again`.
+- Do not silently display stale private data after authorization errors.
+- Distinguish:
+  - loading
+  - offline with cached data
+  - empty
+  - not found
+  - request failed
 
 Acceptance:
-- Icon-only controls have meaningful screen-reader names.
 
-### 14. Improve bottom sheet accessibility
+- Every primary page has an actionable failure state.
+- Deleted/missing records do not appear to be loading forever.
+- Retry re-runs the affected query without a full reload.
+
+## Phase 3: Forms And Accessibility
+
+### 9. Finish required-field semantics
+
+Files:
+
+- `src/components/ui/required-label.tsx`
+- `src/components/ui/select-input.tsx`
+- all form components under `src/features/`
+
+Changes:
+
+- Mark the asterisk `aria-hidden`.
+- Add `required` or `aria-required="true"` to required controls.
+- Associate every label with a stable control ID.
+- Forward `id`, `aria-describedby`, and `aria-invalid` through `SelectInput`.
+- Give custom units, toggles, recipe rows, and list-choice controls accessible names.
+- Add `role="alert"` or another live-region strategy to dynamic validation messages.
+
+Acceptance:
+
+- Screen readers announce required fields and validation errors.
+- Every control has a meaningful accessible name.
+- Error references always point to existing DOM elements.
+
+### 10. Consolidate recipe validation
+
+Files:
+
+- `src/lib/validations.ts`
+- `src/features/recipes/hooks/use-recipe-form.ts`
+- `src/features/recipes/components/new-recipe-sheet.tsx`
+
+Changes:
+
+- Require a non-empty recipe name.
+- Require at least one ingredient.
+- Validate every ingredient row individually.
+- Normalize trimmed names and numeric values before mutation submission.
+- Replace handwritten validation with the shared Zod schema.
+- Render separate error elements for separate fields.
+- Convert the sheet content into a real `<form>` with keyboard submission.
+
+Acceptance:
+
+- Blank ingredient rows cannot be silently discarded.
+- Every invalid field displays its own error.
+- Pressing Enter submits where appropriate.
+- Submitted values match the validated values.
+
+### 11. Improve sheet accessibility
 
 File:
+
 - `src/components/motion/bottom-sheet.tsx`
 
-Plan:
-- Add Escape-to-close.
-- Add a visible close button.
-- Add basic focus management:
-  - initial focus inside sheet
-  - restore focus to trigger where feasible
-- Consider focus trap if minimal implementation is insufficient.
+Changes:
+
+- Add a proper labelled title/description relationship.
+- Trap focus inside the open sheet.
+- Restore focus to the trigger on close.
+- Keep Escape and close-button behavior.
+- Ensure background content is inert while open.
+- Respect reduced motion for drag/open/close behavior.
 
 Acceptance:
-- Sheets are usable with keyboard and screen readers.
 
----
+- Keyboard users cannot tab behind an open sheet.
+- Screen readers announce the sheet title and description.
+- Focus returns to the control that opened the sheet.
 
-## Phase 6: UX Polish And Cleanup
+### 12. Improve control semantics
 
-### 15. Add filtered empty states
+Files:
 
-File:
-- `src/features/pantry/pages/category-page.tsx`
+- `src/features/lists/components/list-item-row.tsx`
+- `src/features/recipes/components/new-recipe-sheet.tsx`
+- pantry toggle controls
+- list-choice controls
 
-Plan:
-- When active tab has no matching rows, show a short message:
-  - "No items running low"
-  - "No out-of-stock items"
-  - "No in-stock items"
-- Include relevant CTA where useful.
+Changes:
+
+- Add item-specific labels to checkbox and delete controls.
+- Use `aria-pressed` or radio semantics for list selection.
+- Add labels to serving increment/decrement controls.
+- Add labels to ingredient add/remove actions.
+- Add visible or screen-reader-only labels to toggles.
 
 Acceptance:
-- Filtering never results in a blank content area.
 
-### 16. Replace unfinished prompt/console flows
+- Icon-only actions are understandable without sight.
+- Selected list state is exposed programmatically.
+- Keyboard interaction matches visual interaction.
+
+## Phase 4: Authentication And Settings UX
+
+### 13. Improve magic-link recovery flow
+
+Files:
+
+- `src/components/features/auth/login-page.tsx`
+- `src/components/features/auth/join-page.tsx`
+
+Changes:
+
+- Add `Use a different email` after sending.
+- Add `Resend link` with a short cooldown.
+- Preserve invite context on join flow.
+- Show a clear error when an email cannot receive a link.
+
+Acceptance:
+
+- A mistyped email does not trap the user.
+- Users can resend without refreshing the page.
+- Resend is protected against rapid repeated requests.
+
+### 14. Complete settings mutation UX
+
+Files:
+
+- `src/features/settings/api/*`
+- profile, household, invite, member, and danger-zone components
+
+Changes:
+
+- Apply offline guards to all settings mutations.
+- Add pending state to profile, household, invite, role, remove, and leave actions.
+- Confirm leaving a household.
+- Show the current owner clearly.
+- Keep failed edits in edit mode with the user’s input intact.
+
+Acceptance:
+
+- Offline settings actions fail with a consistent message.
+- No settings action can be double-submitted.
+- Leaving a household requires explicit confirmation.
+
+### 15. Remove misleading inactive UI
+
+Files:
+
+- `src/components/layouts/app/app-header.tsx`
+- related notification components if implemented
+
+Changes:
+
+- Implement notifications, or remove/disable the bell until it has behavior.
+- Add a tooltip or explanatory state if disabled intentionally.
+
+Acceptance:
+
+- Every visible primary control either works or clearly communicates its unavailable state.
+
+## Phase 5: Performance And Responsive UX
+
+### 16. Defer global search subscriptions
+
+Files:
+
+- `src/components/features/search/global-search-dialog.tsx`
+- `src/components/features/search/use-global-search.ts`
+
+Changes:
+
+- Skip pantry, recipe, and list queries while search is closed.
+- Mount search content only when opened.
+- Keep keyboard shortcut behavior intact.
+
+Acceptance:
+
+- Opening the app does not subscribe to search datasets unnecessarily.
+- Search results remain correct when opened.
+
+### 17. Reduce sheet bundle cost
 
 File:
+
 - `src/components/layouts/sheet-manager.tsx`
 
-Plan:
-- Replace `prompt()` rename flow with a sheet, or hide rename until implemented.
-- Remove non-action `console.log()` paths from user-facing flows.
+Changes:
+
+- Lazy-load heavier sheets where practical.
+- Avoid bundling unused feature form dependencies into the initial authenticated shell.
 
 Acceptance:
-- No placeholder behavior is reachable from production UI.
 
-### 17. Fix invalid selected background color
+- Initial authenticated bundle is reduced or no larger.
+- Sheet opening remains responsive.
+
+### 18. Reduce list and recipe rerenders
+
+Files:
+
+- `src/features/lists/components/list-item-row.tsx`
+- `src/features/lists/pages/list-detail-page.tsx`
+- `src/features/lists/hooks/use-lists.ts`
+- `src/features/recipes/hooks/use-recipe-form.ts`
+- `src/features/recipes/components/new-recipe-sheet.tsx`
+
+Changes:
+
+- Memoize stable row components.
+- Stabilize callbacks passed to list rows.
+- Compute list origin breakdowns once with a `Map`.
+- Use field-level recipe state or memoized ingredient rows.
+- Limit motion layout animation to insertions/removals and small collections.
+
+Acceptance:
+
+- Toggling one list item does not animate or rerender every row.
+- Typing in one ingredient does not rerender all ingredient rows.
+- Large lists remain responsive.
+
+### 19. Improve narrow-screen layouts
+
+Files:
+
+- `src/features/recipes/components/new-recipe-sheet.tsx`
+- detail page headers
+- list and pantry cards
+
+Changes:
+
+- Stack recipe ingredient fields on narrow screens.
+- Prevent long recipe/list/category titles from colliding with controls.
+- Use truncation plus accessible full-name text.
+- Test 320px, 375px, and 430px widths.
+
+Acceptance:
+
+- No horizontal overflow on supported mobile widths.
+- Long names remain readable and controls remain reachable.
+
+### 20. Remove render-blocking external font import
 
 File:
-- `src/features/recipes/components/push-to-list-sheet.tsx`
 
-Plan:
-- Replace `backgroundColor: "var(--color-primary)/10"` with a valid class or CSS value.
+- `src/index.css`
+
+Changes:
+
+- Use the installed local font packages instead of Google Fonts `@import`.
+- Preload only the fonts needed for the first render.
 
 Acceptance:
-- Selected list state visibly renders as intended.
 
----
+- No external font request is required for first paint.
+- Typography remains visually consistent.
 
-## Phase 7: Optional Convex Performance Indexes
+## Phase 6: Verification And Regression Coverage
 
-These are useful but should be weighed against migration cost.
-
-Potential indexes:
-- `householdMembers.by_user_and_household`
-- `shoppingLists.by_household_type_archivedAt`
-- `listItems.by_list_and_ticked`
-- `listItems.by_pantryItem_and_list`
-- `units.by_household_and_name`
-
-Plan:
-- Apply only indexes needed by the earlier fixes.
-- Defer broad performance schema changes unless current reads are slow or insights show high read amplification.
-
----
-
-## Verification
+### Automated checks
 
 Run:
 
 ```bash
-npm run check
-npx convex codegen
-npm run build
+pnpm check
+pnpm build
 ```
 
-Manual smoke tests:
+Add tests where the project test setup is introduced:
 
-- User cannot see another household's list items.
-- Recipe cannot push into a list from another household.
-- Pantry item menu supports edit, add to list, delete.
-- Pantry stock controls still update.
-- Detail pages reload correctly.
-- Invalid detail IDs show not-found states.
-- Create/edit recipe still works.
-- Push recipe to list defaults to base servings.
-- App nav/header controls have accessible labels.
+- cache isolation and null handling
+- archived list write rejection
+- ownership transfer/removal invariants
+- recipe schema validation
+- required field accessibility attributes
+
+### Manual smoke tests
+
+- Sign out and verify previous household data is not visible.
+- Switch offline and confirm cached data is clearly marked stale/read-only.
+- Try every archived-list mutation.
+- Delete pantry item, list, and member and verify confirmation appears.
+- Fail a mutation and verify the form stays open with values intact.
+- Use every form with keyboard only.
+- Open each bottom sheet and tab through it.
+- Run the app at 320px width.
+- Open search while offline and with a large dataset.
+- Test long recipe, list, category, and household names.
+
+## Non-Goals
+
+- No new product modules.
+- No pricing or marketing-page expansion.
+- No broad database denormalization unless performance measurements justify it.
+- No large animation redesign.
+- No speculative notification system until requirements are defined.
+
+## Implementation Order
+
+1. Cache isolation and archived-list backend protections.
+2. Ownership invariants and server-side validation.
+3. Destructive confirmations and mutation pending states.
+4. Query error states and category filtering.
+5. Form semantics, recipe validation, and sheet focus management.
+6. Authentication recovery and settings UX.
+7. Search subscriptions, rerender optimization, and mobile layout polish.
+8. Regression checks and manual smoke testing.

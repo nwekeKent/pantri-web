@@ -17,6 +17,9 @@ interface SelectInputProps {
   placeholder?: string;
   className?: string;
   disabled?: boolean;
+  id?: string;
+  "aria-describedby"?: string;
+  "aria-required"?: boolean;
   "aria-invalid"?: boolean;
 }
 
@@ -27,6 +30,9 @@ export function SelectInput({
   placeholder,
   className,
   disabled,
+  id,
+  "aria-describedby": ariaDescribedBy,
+  "aria-required": ariaRequired,
   "aria-invalid": ariaInvalid,
 }: SelectInputProps) {
   return (
@@ -36,6 +42,9 @@ export function SelectInput({
       disabled={disabled}
     >
       <SelectTrigger
+        id={id}
+        aria-describedby={ariaDescribedBy}
+        aria-required={ariaRequired}
         aria-invalid={ariaInvalid}
         className={cn(
           "h-10 w-full rounded-lg border-border bg-card data-[size=default]:h-10",

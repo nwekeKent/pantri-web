@@ -28,6 +28,7 @@ export function PantryItemExpanded({
     register,
     control,
     errors,
+    isSubmitting,
     unitOptions,
     showCustomUnit,
     setShowCustomUnit,
@@ -58,6 +59,8 @@ export function PantryItemExpanded({
                 id={`edit-item-name-${item._id}`}
                 type="text"
                 {...register("name")}
+                required
+                aria-required="true"
                 aria-invalid={!!errors.name}
                 aria-describedby={errors.name ? `edit-item-name-error-${item._id}` : undefined}
               />
@@ -78,6 +81,8 @@ export function PantryItemExpanded({
                   min={0}
                   step={0.01}
                   {...register("amount", { valueAsNumber: true })}
+                  required
+                  aria-required="true"
                   aria-invalid={!!errors.amount}
                   aria-describedby={errors.amount ? `edit-item-amount-error-${item._id}` : undefined}
                 />
@@ -136,6 +141,8 @@ export function PantryItemExpanded({
                 type="number"
                 min={0}
                 {...register("threshold", { valueAsNumber: true })}
+                required
+                aria-required="true"
                 aria-invalid={!!errors.threshold}
                 aria-describedby={errors.threshold ? `edit-item-threshold-error-${item._id}` : undefined}
               />
@@ -177,11 +184,12 @@ export function PantryItemExpanded({
                 variant="outline"
                 className="flex-1"
                 onClick={onCancel}
+                disabled={isSubmitting}
               >
                 Cancel
               </Button>
-              <Button type="submit" className="flex-1">
-                Save
+              <Button type="submit" className="flex-1" disabled={isSubmitting}>
+                {isSubmitting ? "Saving…" : "Save"}
               </Button>
             </div>
           </div>

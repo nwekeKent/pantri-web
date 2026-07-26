@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,7 @@ import type { ListItem as ListItemType } from "../types";
 
 interface ListItemRowProps {
   item: ListItemType;
-  onToggle: (id: string, ticked: boolean) => void;
+  onToggle?: (id: string, ticked: boolean) => void;
   onDelete?: (id: string) => void;
 }
 
@@ -23,9 +24,13 @@ const ORIGIN_LABELS = {
   manual: "",
 };
 
-export function ListItemRow({ item, onToggle, onDelete }: ListItemRowProps) {
+export const ListItemRow = memo(function ListItemRow({
+  item,
+  onToggle,
+  onDelete,
+}: ListItemRowProps) {
   const handleToggle = () => {
-    onToggle(item._id, !item.ticked);
+    onToggle?.(item._id, !item.ticked);
   };
 
   const qtyText = item.amount
@@ -42,12 +47,15 @@ export function ListItemRow({ item, onToggle, onDelete }: ListItemRowProps) {
         type="button"
         role="checkbox"
         aria-checked={item.ticked}
+        aria-label={`${item.ticked ? "Uncheck" : "Check off"} ${item.name}`}
+        disabled={!onToggle}
         onClick={handleToggle}
         className={cn(
           "flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 transition-all duration-200",
-          item.ticked
-            ? "border-primary bg-primary text-primary-foreground"
-            : "border-border bg-transparent hover:border-primary/50",
+            item.ticked
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-border bg-transparent hover:border-primary/50",
+            !onToggle && "cursor-not-allowed opacity-70",
         )}
       >
         {item.ticked && (
@@ -116,6 +124,7 @@ export function ListItemRow({ item, onToggle, onDelete }: ListItemRowProps) {
           variant="ghost"
           size="icon"
           className="h-8 w-8 shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          aria-label={`Remove ${item.name}`}
           onClick={() => onDelete?.(item._id)}
         >
           <Icon icon={Delete01Icon} size={16} />
@@ -123,4 +132,4 @@ export function ListItemRow({ item, onToggle, onDelete }: ListItemRowProps) {
       )}
     </motion.div>
   );
-}
+});

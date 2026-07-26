@@ -20,6 +20,7 @@ export function ProfileCard({ user }: { user: Doc<"users"> | null }) {
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(displayName);
   const [nameError, setNameError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const updateProfile = useUpdateProfile();
 
   const handleSave = async () => {
@@ -29,13 +30,18 @@ export function ProfileCard({ user }: { user: Doc<"users"> | null }) {
       return;
     }
 
-    await toast.promise(updateProfile(name), {
-      loading: "Saving profile…",
-      success: "Profile updated",
-      error: (err) => `Could not save: ${getErrorMessage(err)}`,
-    });
-    setNameError(null);
-    setIsEditing(false);
+    setIsSaving(true);
+    try {
+      await toast.promise(updateProfile(result.data.displayName), {
+        loading: "Saving profile…",
+        success: "Profile updated",
+        error: (err) => `Could not save: ${getErrorMessage(err)}`,
+      });
+      setNameError(null);
+      setIsEditing(false);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -74,6 +80,7 @@ export function ProfileCard({ user }: { user: Doc<"users"> | null }) {
                   size="icon-lg"
                   aria-label="Save profile"
                   onClick={handleSave}
+                  disabled={isSaving}
                 >
                   <Icon icon={Tick02Icon} size={16} />
                 </Button>

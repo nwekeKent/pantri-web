@@ -127,9 +127,11 @@ export function usePantry(categoryId: string, householdId: string | undefined) {
   );
 
   const deleteItem = useCallback(
-    (itemId: string) => {
-      deleteItemMutation(itemId as Id<"pantryItems">).catch((err) => {
-        toast.error(`Could not delete: ${getErrorMessage(err)}`);
+    async (itemId: string) => {
+      await toast.promise(deleteItemMutation(itemId as Id<"pantryItems">), {
+        loading: "Deleting item…",
+        success: "Item deleted",
+        error: (err) => `Could not delete: ${getErrorMessage(err)}`,
       });
     },
     [deleteItemMutation],

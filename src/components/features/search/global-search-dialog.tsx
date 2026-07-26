@@ -21,7 +21,7 @@ export function GlobalSearchDialog({
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
-  const { query, setQuery, groups, hasQuery, isLoading } = useGlobalSearch();
+  const { query, setQuery, groups, hasQuery, isLoading } = useGlobalSearch(open);
   const resultCount = groups.reduce((count, group) => count + group.results.length, 0);
 
   useEffect(() => {

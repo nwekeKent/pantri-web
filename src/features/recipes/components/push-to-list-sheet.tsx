@@ -29,6 +29,7 @@ export function PushToListSheet({
   const [step, setStep] = useState(0);
   const [servingOverride, setServingOverride] = useState<number | null>(null);
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const servings = servingOverride ?? recipe?.baseServings ?? 1;
   const lists = useMemo(
@@ -39,6 +40,7 @@ export function PushToListSheet({
   const scale = recipe ? servings / recipe.baseServings : 1;
 
   const handleClose = () => {
+    if (isSubmitting) return;
     setStep(0);
     setServingOverride(null);
     setSelectedListId(null);
@@ -48,19 +50,28 @@ export function PushToListSheet({
   const handleConfirm = async () => {
     if (!recipeId || !selectedListId) return;
 
-    await toast.promise(
-      pushToList({
-        listId: selectedListId as Id<"shoppingLists">,
-        recipeId: recipeId as Id<"recipes">,
-        servingMultiplier: servings / (recipe?.baseServings ?? 1),
-      }),
-      {
-        loading: "Adding to list…",
-        success: "Added to list",
-        error: (err) => `Could not add to list: ${getErrorMessage(err)}`,
-      },
-    );
-    handleClose();
+    setIsSubmitting(true);
+    try {
+      await toast.promise(
+        pushToList({
+          listId: selectedListId as Id<"shoppingLists">,
+          recipeId: recipeId as Id<"recipes">,
+          servingMultiplier: servings / (recipe?.baseServings ?? 1),
+        }),
+        {
+          loading: "Adding to list…",
+          success: "Added to list",
+          error: (err) => `Could not add to list: ${getErrorMessage(err)}`,
+        },
+      );
+      setIsSubmitting(false);
+      setStep(0);
+      setServingOverride(null);
+      setSelectedListId(null);
+      onClose();
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!recipe && !recipeLoading) return null;
@@ -196,6 +207,8 @@ export function PushToListSheet({
                         type="button"
                         variant="outline"
                         onClick={() => setSelectedListId(list._id)}
+                        aria-pressed={selectedListId === list._id}
+                        disabled={isSubmitting}
                         className="h-auto w-full justify-between px-4 py-3 text-left"
                         style={{
                           borderColor:
@@ -224,15 +237,18 @@ export function PushToListSheet({
                     variant="outline"
                     className="flex-1"
                     onClick={() => setStep(0)}
+                    disabled={isSubmitting}
                   >
                     Back
                   </Button>
                   <Button
                     className="flex-1"
                     onClick={handleConfirm}
-                    disabled={!selectedListId}
+                    disabled={!selectedListId || isSubmitting}
                   >
-                    Add {servings} serving{servings !== 1 ? "s" : ""}
+                    {isSubmitting
+                      ? "Adding…"
+                      : `Add ${servings} serving${servings !== 1 ? "s" : ""}`}
                   </Button>
                 </div>
               </motion.div>

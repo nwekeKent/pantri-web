@@ -89,7 +89,7 @@ export type RecipeIngredientFormValues = z.infer<typeof recipeIngredientSchema>;
 export const recipeSchema = z.object({
   name: z.string().trim().min(1, "Recipe name is required"),
   baseServings: z.coerce.number().int().min(1, "Servings must be at least 1"),
-  ingredients: z.array(recipeIngredientSchema),
+  ingredients: z.array(recipeIngredientSchema).min(1, "Add at least one ingredient"),
 });
 
 export type RecipeFormValues = z.infer<typeof recipeSchema>;

@@ -32,5 +32,7 @@ export function useCachedQueryValue<T>(
     return () => window.clearTimeout(timer);
   }, [cacheKey, liveValue]);
 
-  return liveValue ?? cachedValue ?? cachedSnapshot;
+  return liveValue !== undefined
+    ? liveValue
+    : cachedValue ?? cachedSnapshot;
 }

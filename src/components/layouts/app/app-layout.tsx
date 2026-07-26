@@ -8,6 +8,7 @@ import { AppNav } from "@/components/layouts/app/app-nav";
 import { OfflineBanner } from "@/components/layouts/app/offline-banner";
 import { SheetManager } from "@/components/layouts/sheet-manager";
 import { GlobalSearchDialog } from "@/components/features/search";
+import { AppErrorBoundary } from "./app-error-boundary";
 
 export const AppLayout = () => {
   const router = useRouter();
@@ -55,7 +56,9 @@ export const AppLayout = () => {
           transition={{ duration: 0.25, ease: "easeOut" }}
           className="h-full"
         >
-          <Outlet />
+          <AppErrorBoundary>
+            <Outlet />
+          </AppErrorBoundary>
         </motion.div>
       </main>
       <AppNav />

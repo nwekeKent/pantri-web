@@ -25,6 +25,7 @@ export function AddToListSheet({
   const addToList = useAddToList();
 
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const item = items.find((pantryItem) => pantryItem._id === itemId);
   const lists = useMemo(
     () => [restockList, ...active].filter((list) => list !== null),
@@ -32,25 +33,32 @@ export function AddToListSheet({
   );
 
   const handleClose = () => {
+    if (isSubmitting) return;
     setSelectedListId(null);
     onClose();
   };
 
   const handleConfirm = async () => {
     if (!itemId || !selectedListId) return;
-
-    await toast.promise(
-      addToList({
-        itemId: itemId as Id<"pantryItems">,
-        listId: selectedListId as Id<"shoppingLists">,
-      }),
-      {
-        loading: "Adding to list…",
-        success: "Added to list",
-        error: (err) => `Could not add to list: ${getErrorMessage(err)}`,
-      },
-    );
-    handleClose();
+    setIsSubmitting(true);
+    try {
+      await toast.promise(
+        addToList({
+          itemId: itemId as Id<"pantryItems">,
+          listId: selectedListId as Id<"shoppingLists">,
+        }),
+        {
+          loading: "Adding to list…",
+          success: "Added to list",
+          error: (err) => `Could not add to list: ${getErrorMessage(err)}`,
+        },
+      );
+      setIsSubmitting(false);
+      setSelectedListId(null);
+      onClose();
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!item && !itemLoading) return null;
@@ -89,6 +97,8 @@ export function AddToListSheet({
                     type="button"
                     variant="outline"
                     onClick={() => setSelectedListId(list._id)}
+                    aria-pressed={selectedListId === list._id}
+                    disabled={isSubmitting}
                     className="h-auto w-full justify-between px-4 py-3 text-left"
                     style={{
                       borderColor:
@@ -125,9 +135,9 @@ export function AddToListSheet({
                 type="button"
                 className="flex-1"
                 onClick={handleConfirm}
-                disabled={!selectedListId}
+                disabled={!selectedListId || isSubmitting}
               >
-                Add to list
+                {isSubmitting ? "Adding…" : "Add to list"}
               </Button>
             </div>
           </>

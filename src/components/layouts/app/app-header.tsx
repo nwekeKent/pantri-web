@@ -1,5 +1,5 @@
 import { Icon } from "@/components/ui/icon";
-import { BellIcon, Search01Icon } from "@hugeicons/core-free-icons";
+import { Search01Icon } from "@hugeicons/core-free-icons";
 import { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
 import LogoLight from "@/assets/branding/pantri-logo-light.svg";
@@ -64,10 +64,6 @@ export const AppHeader = ({ onOpenSearch }: { onOpenSearch: () => void }) => {
           onClick={onOpenSearch}
         >
           <Icon icon={Search01Icon} size={22} />
-        </Button>
-
-        <Button aria-label="Notifications" variant="outline" size="icon-lg">
-          <Icon icon={BellIcon} size={22} />
         </Button>
 
         <ThemeToggle

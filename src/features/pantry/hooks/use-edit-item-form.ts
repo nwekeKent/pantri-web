@@ -22,7 +22,7 @@ export function useEditItemForm({
     register,
     control,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<PantryItemFormValues>({
     resolver: zodResolver(pantryItemSchema),
     defaultValues: {
@@ -58,6 +58,7 @@ export function useEditItemForm({
     register,
     control,
     errors,
+    isSubmitting,
     unitOptions,
     showCustomUnit,
     setShowCustomUnit,

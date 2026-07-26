@@ -3,9 +3,11 @@ import { useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import type { HouseholdRole } from "../types";
+import { useOfflineGuard } from "@/hooks/use-offline-guard";
 
 export function useChangeMemberRole() {
   const mutation = useMutation(api.households.changeMemberRole);
+  const { requireOnline } = useOfflineGuard();
 
   return useCallback(
     async (args: {
@@ -13,8 +15,9 @@ export function useChangeMemberRole() {
       memberId: Id<"householdMembers">;
       role: HouseholdRole;
     }) => {
+      requireOnline();
       await mutation(args);
     },
-    [mutation],
+    [mutation, requireOnline],
   );
 }

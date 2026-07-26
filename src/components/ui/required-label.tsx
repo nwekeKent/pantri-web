@@ -8,7 +8,7 @@ export function RequiredLabel({
 }: ComponentProps<"label">) {
   return (
     <label className={cn("text-xs text-para", className)} {...props}>
-      {children} <span className="text-destructive">*</span>
+      {children} <span aria-hidden="true" className="text-destructive">*</span>
     </label>
   );
 }

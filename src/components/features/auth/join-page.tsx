@@ -31,15 +31,26 @@ export function JoinPage({
   const normalizedCode = rawInviteCode?.trim().toUpperCase() ?? "";
   const { isAuthenticated, isLoading: authLoading } = useConvexAuth();
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const [resendSeconds, setResendSeconds] = useState(0);
   const [isAccepting, setIsAccepting] = useState(false);
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<EmailAuthFormValues>({
     resolver: zodResolver(emailAuthSchema),
     defaultValues: { email: "" },
   });
+
+  useEffect(() => {
+    if (resendSeconds <= 0) return;
+    const timer = window.setInterval(
+      () => setResendSeconds((seconds) => Math.max(0, seconds - 1)),
+      1000,
+    );
+    return () => window.clearInterval(timer);
+  }, [resendSeconds]);
   const invitePreview = useQuery(
     api.households.validateInvite,
     normalizedCode ? { code: normalizedCode } : "skip",
@@ -92,6 +103,7 @@ export function JoinPage({
     try {
       await signIn("resend", formData);
       setSentTo(data.email);
+      setResendSeconds(30);
     } catch (err) {
       toast.error(`Could not send magic link: ${getErrorMessage(err)}`);
     }
@@ -168,9 +180,32 @@ export function JoinPage({
           ) : sentTo ? (
             <div className="rounded-lg border border-primary/20 bg-primary/10 p-3">
               <p className="text-sm font-medium text-foreground">Check your email</p>
-              <p className="mt-1 text-sm text-para">
-                We sent a sign-in link to {sentTo}. Open it to join this household.
-              </p>
+                <p className="mt-1 text-sm text-para">
+                  We sent a sign-in link to {sentTo}. Open it to join this household.
+                </p>
+                <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      reset({ email: sentTo });
+                      setSentTo(null);
+                      setResendSeconds(0);
+                    }}
+                  >
+                    Use a different email
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    disabled={isSubmitting || resendSeconds > 0}
+                    onClick={() => void submit()}
+                  >
+                    {resendSeconds > 0 ? `Resend in ${resendSeconds}s` : "Resend link"}
+                  </Button>
+                </div>
             </div>
           ) : (
             <form noValidate onSubmit={submit} className="flex flex-col gap-4">
@@ -182,6 +217,8 @@ export function JoinPage({
                   {...register("email")}
                   placeholder="you@example.com"
                   autoComplete="email"
+                  required
+                  aria-required="true"
                   aria-invalid={!!errors.email}
                   aria-describedby={
                     errors.email ? "join-email-error" : undefined

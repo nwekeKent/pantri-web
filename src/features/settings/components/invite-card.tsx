@@ -14,29 +14,31 @@ export function InviteCard({ householdId }: { householdId: string }) {
   const [role, setRole] = useState<"editor" | "viewer">("editor");
   const [expiryDays, setExpiryDays] = useState("7");
   const [invite, setInvite] = useState<GeneratedInvite | null>(null);
+  const [isGenerating, setIsGenerating] = useState(false);
   const generateInvite = useGenerateInvite();
   const inviteUrl = invite
     ? `${window.location.origin}/join?invite=${invite.code}`
     : null;
 
   const handleGenerate = async () => {
-    const invitePromise = generateInvite({
-      householdId: householdId as Id<"households">,
-      role,
-      expiryDays: Number(expiryDays),
-    });
-
-    toast.promise(
-      invitePromise,
-      {
+    if (isGenerating) return;
+    setIsGenerating(true);
+    try {
+      const invitePromise = generateInvite({
+        householdId: householdId as Id<"households">,
+        role,
+        expiryDays: Number(expiryDays),
+      });
+      await toast.promise(invitePromise, {
         loading: "Creating invite…",
         success: "Invite created",
         error: (err) => `Could not create invite: ${getErrorMessage(err)}`,
-      },
-    );
-
-    const result = await invitePromise;
-    setInvite(result);
+      });
+      const result = await invitePromise;
+      setInvite(result);
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   const handleCopy = async () => {
@@ -87,8 +89,8 @@ export function InviteCard({ householdId }: { householdId: string }) {
         </div>
       </div>
 
-      <Button className="mt-4 w-full" onClick={handleGenerate}>
-        Generate invite
+      <Button className="mt-4 w-full" onClick={handleGenerate} disabled={isGenerating}>
+        {isGenerating ? "Creating invite…" : "Generate invite"}
       </Button>
 
       {inviteUrl ? (

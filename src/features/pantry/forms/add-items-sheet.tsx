@@ -54,6 +54,8 @@ export function AddItemsSheet({
                 type="text"
                 {...register("name")}
                 placeholder="e.g. Cheddar cheese"
+                required
+                aria-required="true"
                 aria-invalid={!!errors.name}
                 aria-describedby={errors.name ? "pantry-item-name-error" : undefined}
               />
@@ -77,6 +79,8 @@ export function AddItemsSheet({
                     placeholder="Select"
                     options={categoryOptions}
                     disabled={!!defaultCategoryId}
+                    id="pantry-item-category"
+                    aria-required={true}
                     aria-invalid={!!errors.categoryId}
                   />
                 )}
@@ -96,6 +100,8 @@ export function AddItemsSheet({
                   min={0}
                   step={0.01}
                   {...register("amount", { valueAsNumber: true })}
+                  required
+                  aria-required="true"
                   aria-invalid={!!errors.amount}
                   aria-describedby={errors.amount ? "pantry-item-amount-error" : undefined}
                 />
@@ -152,6 +158,8 @@ export function AddItemsSheet({
                 type="number"
                 min={0}
                 {...register("threshold", { valueAsNumber: true })}
+                required
+                aria-required="true"
                 aria-invalid={!!errors.threshold}
                 aria-describedby={errors.threshold ? "pantry-item-threshold-error" : undefined}
               />

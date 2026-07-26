@@ -24,6 +24,30 @@ async function requireCategoryInHousehold(
   }
 }
 
+async function requireWritableList(
+  ctx: MutationCtx,
+  userId: Id<"users">,
+  listId: Id<"shoppingLists">,
+) {
+  const list = await ctx.db.get(listId);
+  if (!list) throw new Error("List not found");
+  await requireRole(ctx, userId, list.householdId, "write");
+  if (list.archivedAt) throw new Error("Archived lists are read-only");
+  return list;
+}
+
+function requireNonEmpty(value: string, label: string) {
+  const trimmed = value.trim();
+  if (!trimmed) throw new Error(`${label} is required`);
+  return trimmed;
+}
+
+function requireNonNegativeFinite(value: number, label: string) {
+  if (!Number.isFinite(value) || value < 0) {
+    throw new Error(`${label} must be 0 or more`);
+  }
+}
+
 // ── Queries ──
 
 export const getLists = query({
@@ -111,9 +135,10 @@ export const createList = mutation({
     const userId = await getCurrentUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
     await requireRole(ctx, userId, args.householdId, "write");
+    const name = requireNonEmpty(args.name, "List name");
     await ctx.db.insert("shoppingLists", {
       householdId: args.householdId,
-      name: args.name,
+      name,
       type: "custom",
       groupBy: args.groupBy,
       createdAt: Date.now(),
@@ -128,8 +153,8 @@ export const renameList = mutation({
     if (!userId) throw new Error("Not authenticated");
     const list = await ctx.db.get(args.listId);
     if (!list) throw new Error("List not found");
-    await requireRole(ctx, userId, list.householdId, "write");
-    await ctx.db.patch(args.listId, { name: args.name });
+    await requireWritableList(ctx, userId, args.listId);
+    await ctx.db.patch(args.listId, { name: requireNonEmpty(args.name, "List name") });
   },
 });
 
@@ -143,7 +168,7 @@ export const changeGroupBy = mutation({
     if (!userId) throw new Error("Not authenticated");
     const list = await ctx.db.get(args.listId);
     if (!list) throw new Error("List not found");
-    await requireRole(ctx, userId, list.householdId, "write");
+    await requireWritableList(ctx, userId, args.listId);
     await ctx.db.patch(args.listId, { groupBy: args.groupBy });
   },
 });
@@ -156,7 +181,7 @@ export const archiveList = mutation({
     const list = await ctx.db.get(args.listId);
     if (!list) throw new Error("List not found");
     if (list.type === "restock") throw new Error("Cannot archive the restock list");
-    await requireRole(ctx, userId, list.householdId, "write");
+    await requireWritableList(ctx, userId, args.listId);
     await ctx.db.patch(args.listId, { archivedAt: Date.now() });
   },
 });
@@ -207,11 +232,13 @@ export const addListItem = mutation({
     if (!userId) throw new Error("Not authenticated");
     const list = await ctx.db.get(args.listId);
     if (!list) throw new Error("List not found");
-    await requireRole(ctx, userId, list.householdId, "write");
+    await requireWritableList(ctx, userId, args.listId);
     await requireCategoryInHousehold(ctx, args.categoryId, list.householdId);
+    const name = requireNonEmpty(args.name, "List item name");
+    if (args.amount !== undefined) requireNonNegativeFinite(args.amount, "Amount");
     await ctx.db.insert("listItems", {
       listId: args.listId,
-      name: args.name,
+      name,
       categoryId: args.categoryId,
       amount: args.amount,
       unit: args.unit,
@@ -238,7 +265,7 @@ export const toggleListItem = mutation({
     if (!item) throw new Error("Item not found");
     const list = await ctx.db.get(item.listId);
     if (!list) throw new Error("List not found");
-    await getMember(ctx, userId, list.householdId);
+    await requireWritableList(ctx, userId, list._id);
     await ctx.db.patch(args.itemId, {
       ticked: args.ticked,
       tickedAt: args.ticked ? Date.now() : undefined,
@@ -253,7 +280,7 @@ export const clearTickedItems = mutation({
     if (!userId) throw new Error("Not authenticated");
     const list = await ctx.db.get(args.listId);
     if (!list) throw new Error("List not found");
-    await requireRole(ctx, userId, list.householdId, "write");
+    await requireWritableList(ctx, userId, args.listId);
     const ticked = await ctx.db
       .query("listItems")
       .withIndex("by_list", (q) => q.eq("listId", args.listId))
@@ -274,7 +301,7 @@ export const deleteListItem = mutation({
     if (!item) throw new Error("Item not found");
     const list = await ctx.db.get(item.listId);
     if (!list) throw new Error("List not found");
-    await requireRole(ctx, userId, list.householdId, "write");
+    await requireWritableList(ctx, userId, list._id);
     await ctx.db.delete(args.itemId);
   },
 });

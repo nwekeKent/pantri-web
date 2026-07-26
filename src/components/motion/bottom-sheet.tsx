@@ -8,7 +8,7 @@ import {
   useDragControls,
   useReducedMotion,
 } from "motion/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { EASE_DRAWER } from "@/lib/ease";
 import { cn } from "@/lib/utils";
@@ -47,6 +47,8 @@ export function BottomSheet({
   const dragControls = useDragControls();
   const sheetRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const titleId = useId();
+  const descriptionId = useId();
   const reduce = useReducedMotion();
   const heightRef = useRef(0);
 
@@ -87,6 +89,28 @@ export function BottomSheet({
     const frame = requestAnimationFrame(() => sheetRef.current?.focus());
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onOpenChange(false);
+      if (event.key !== "Tab" || !sheetRef.current) return;
+
+      const focusable = Array.from(
+        sheetRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+      if (focusable.length === 0) {
+        event.preventDefault();
+        sheetRef.current.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
 
     window.addEventListener("keydown", onKeyDown);
@@ -173,7 +197,8 @@ export function BottomSheet({
             )}
             role="dialog"
             aria-modal="true"
-            aria-label={title}
+            aria-labelledby={title ? titleId : undefined}
+            aria-describedby={description ? descriptionId : undefined}
             tabIndex={-1}
           >
             <div
@@ -185,12 +210,12 @@ export function BottomSheet({
                 <div className="mt-3 flex w-full items-start justify-between gap-3">
                   <div className="min-w-0">
                   {title ? (
-                    <h2 className="text-base font-semibold text-foreground">
+                      <h2 id={titleId} className="text-base font-semibold text-foreground">
                       {title}
                     </h2>
                   ) : null}
                   {description ? (
-                    <p className="mt-0.5 text-sm text-muted-foreground">
+                      <p id={descriptionId} className="mt-0.5 text-sm text-muted-foreground">
                       {description}
                     </p>
                   ) : null}

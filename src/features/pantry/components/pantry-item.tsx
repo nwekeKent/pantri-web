@@ -2,6 +2,7 @@ import { useState } from "react";
 import NumberFlow from "@number-flow/react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Icon } from "@/components/ui/icon";
 import {
   DropdownMenu,
@@ -24,7 +25,7 @@ interface PantryItemProps {
   onUpdateStock?: (id: string, newAmount: number) => void;
   onEdit?: (id: string) => void;
   onAddToList?: (id: string) => void;
-  onDelete?: (id: string) => void;
+  onDelete?: (id: string) => void | Promise<void>;
 }
 
 function getItemStatus(item: PantryItemType): {
@@ -53,6 +54,7 @@ export function PantryItem({
   onAddToList,
   onDelete,
 }: PantryItemProps) {
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [stock, setStock] = useState({
     sourceAmount: item.amount,
     amount: item.amount,
@@ -165,7 +167,7 @@ export function PantryItem({
             <DropdownMenuSeparator />
             <DropdownMenuItem
               variant="destructive"
-              onClick={() => onDelete?.(item._id)}
+              onClick={() => setDeleteConfirmOpen(true)}
             >
               <Icon icon={Delete01Icon} size={16} />
               Delete
@@ -173,6 +175,17 @@ export function PantryItem({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      <ConfirmDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        title={`Delete ${item.name}?`}
+        description="This pantry item and its linked shopping-list entries will be permanently deleted."
+        confirmLabel="Delete item"
+        onConfirm={async () => {
+          await onDelete?.(item._id);
+        }}
+      />
 
       {/* Stock bar */}
       <StockBar amount={amount} threshold={item.threshold} className="mt-3" />

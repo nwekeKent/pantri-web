@@ -34,7 +34,10 @@ function roleRank(role: Doc<"householdMembers">["role"]) {
 }
 
 function randomInviteCode() {
-  return Math.random().toString(36).slice(2, 8).toUpperCase();
+  const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const bytes = new Uint8Array(10);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");
 }
 
 export const getHouseholdProfile = query({
@@ -134,6 +137,17 @@ export const changeMemberRole = mutation({
       if (household && household.ownerId !== target.userId) {
         await ctx.db.patch(args.householdId, { ownerId: target.userId });
       }
+    } else {
+      const household = await ctx.db.get(args.householdId);
+      if (household?.ownerId === target.userId) {
+        const replacement = members.find(
+          (member) => member._id !== target._id && member.role === "owner",
+        );
+        if (!replacement) {
+          throw new Error("A household needs at least one owner");
+        }
+        await ctx.db.patch(args.householdId, { ownerId: replacement.userId });
+      }
     }
   },
 });
@@ -157,6 +171,16 @@ export const removeMember = mutation({
     }
 
     await ctx.db.delete(args.memberId);
+
+    const household = await ctx.db.get(args.householdId);
+    if (household?.ownerId === target.userId) {
+      const replacement = members.find(
+        (member) => member._id !== target._id && member.role === "owner",
+      );
+      if (replacement) {
+        await ctx.db.patch(args.householdId, { ownerId: replacement.userId });
+      }
+    }
   },
 });
 
@@ -171,15 +195,20 @@ export const generateInvite = mutation({
     await requireRole(ctx, userId, args.householdId, "admin");
 
     const expiryDays = Math.max(1, Math.min(30, Math.round(args.expiryDays)));
-    let code = randomInviteCode();
-    for (let i = 0; i < 5; i++) {
+    let code: string | null = null;
+    for (let i = 0; i < 20; i++) {
+      const candidate = randomInviteCode();
       const existing = await ctx.db
         .query("invites")
-        .withIndex("by_code", (q) => q.eq("code", code))
+        .withIndex("by_code", (q) => q.eq("code", candidate))
         .first();
-      if (!existing) break;
-      code = randomInviteCode();
+      if (!existing) {
+        code = candidate;
+        break;
+      }
     }
+
+    if (!code) throw new Error("Could not create a unique invite code");
 
     const now = Date.now();
     const expiresAt = now + expiryDays * 24 * 60 * 60 * 1000;
@@ -289,5 +318,15 @@ export const leaveHousehold = mutation({
     }
 
     await ctx.db.delete(member._id);
+
+    const household = await ctx.db.get(args.householdId);
+    if (household?.ownerId === userId) {
+      const replacement = members.find(
+        (candidate) => candidate._id !== member._id && candidate.role === "owner",
+      );
+      if (replacement) {
+        await ctx.db.patch(args.householdId, { ownerId: replacement.userId });
+      }
+    }
   },
 });

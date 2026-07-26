@@ -25,6 +25,7 @@ export function HouseholdSummaryCard({
   const [isEditing, setIsEditing] = useState(false);
   const [name, setName] = useState(profile.name);
   const [nameError, setNameError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const editHousehold = useEditHousehold();
   const isOwner = role === "owner";
 
@@ -35,16 +36,21 @@ export function HouseholdSummaryCard({
       return;
     }
 
-    await toast.promise(
-      editHousehold(profile._id as Id<"households">, result.data.name),
-      {
-        loading: "Saving household…",
-        success: "Household updated",
-        error: (err) => `Could not save: ${getErrorMessage(err)}`,
-      },
-    );
-    setNameError(null);
-    setIsEditing(false);
+    setIsSaving(true);
+    try {
+      await toast.promise(
+        editHousehold(profile._id as Id<"households">, result.data.name),
+        {
+          loading: "Saving household…",
+          success: "Household updated",
+          error: (err) => `Could not save: ${getErrorMessage(err)}`,
+        },
+      );
+      setNameError(null);
+      setIsEditing(false);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -71,7 +77,7 @@ export function HouseholdSummaryCard({
                   aria-invalid={!!nameError}
                   aria-describedby={nameError ? "household-name-error" : undefined}
                 />
-                <Button size="icon" aria-label="Save household name" onClick={saveName}>
+                <Button size="icon" aria-label="Save household name" onClick={saveName} disabled={isSaving}>
                   <Icon icon={Tick02Icon} size={16} />
                 </Button>
               </div>

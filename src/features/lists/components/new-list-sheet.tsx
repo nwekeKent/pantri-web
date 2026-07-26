@@ -17,7 +17,7 @@ export function NewListSheet({
 }: {
   open: boolean;
   onClose: () => void;
-  onCreate?: (name: string) => void;
+  onCreate?: (name: string) => void | Promise<void>;
 }) {
   const {
     register,
@@ -29,8 +29,8 @@ export function NewListSheet({
     defaultValues: { name: "", type: "custom", groupBy: "category" },
   });
 
-  const submit = handleSubmit((data) => {
-    onCreate?.(data.name);
+  const submit = handleSubmit(async (data) => {
+    await onCreate?.(data.name);
     reset();
     onClose();
   });
@@ -56,6 +56,8 @@ export function NewListSheet({
             type="text"
             {...register("name")}
             placeholder="Weekend BBQ, Thanksgiving..."
+            required
+            aria-required="true"
             aria-invalid={!!errors.name}
             aria-describedby={errors.name ? "new-list-name-error" : undefined}
           />

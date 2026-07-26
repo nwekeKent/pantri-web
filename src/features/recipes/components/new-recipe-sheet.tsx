@@ -70,7 +70,14 @@ export function NewRecipeSheet({
           Loading recipe…
         </div>
       ) : (
-        <div className="flex flex-col gap-6">
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleSave();
+          }}
+          className="flex flex-col gap-6"
+        >
           {/* Name */}
           <div className="flex flex-col gap-1">
             <RequiredLabel htmlFor="recipe-name">Name</RequiredLabel>
@@ -80,6 +87,8 @@ export function NewRecipeSheet({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Jollof rice, Egusi soup…"
+              required
+              aria-required="true"
               aria-invalid={!!errors.name}
               aria-describedby={errors.name ? "recipe-name-error" : undefined}
             />
@@ -95,8 +104,10 @@ export function NewRecipeSheet({
             <RequiredLabel>Servings</RequiredLabel>
             <div className="flex items-center gap-3">
               <Button
+                type="button"
                 variant="outline"
                 size="icon"
+                aria-label="Decrease servings"
                 onClick={() => setServings((s) => Math.max(1, s - 1))}
               >
                 <Icon icon={MinusSignIcon} size={16} />
@@ -105,8 +116,10 @@ export function NewRecipeSheet({
                 {servings}
               </span>
               <Button
+                type="button"
                 variant="outline"
                 size="icon"
+                aria-label="Increase servings"
                 onClick={() => setServings((s) => s + 1)}
               >
                 <Icon icon={PlusSignIcon} size={16} />
@@ -124,7 +137,8 @@ export function NewRecipeSheet({
               <p className="text-xs text-destructive">{errors.ingredients}</p>
             )}
 
-            <div className="flex flex-col rounded-xl border border-border bg-card overflow-hidden">
+            <div className="overflow-x-auto rounded-xl border border-border bg-card">
+              <div className="min-w-[25rem] overflow-hidden">
               <div className="grid grid-cols-[minmax(0,1fr)_4rem_5rem_2rem_2rem] gap-2 border-b border-border px-3 py-2 text-xs text-para">
                 <span>Name</span>
                 <span>Qty</span>
@@ -146,6 +160,9 @@ export function NewRecipeSheet({
                       updateIngredient(ing.id, { name: e.target.value })
                     }
                     placeholder="Ingredient name"
+                    aria-label={`${ing.name || "Ingredient"} name`}
+                    required
+                    aria-required="true"
                     className="h-9 flex-1 min-w-0 bg-background"
                     aria-invalid={!!errors.ingredientNames[ing.id]}
                     aria-describedby={
@@ -167,6 +184,7 @@ export function NewRecipeSheet({
                         })
                       }
                     placeholder="Qty"
+                    aria-label={`${ing.name || "Ingredient"} quantity`}
                     className="h-9 w-16 bg-background"
                     aria-invalid={!!errors.ingredientAmounts[ing.id]}
                     aria-describedby={
@@ -186,15 +204,18 @@ export function NewRecipeSheet({
                     }
                     placeholder="—"
                     options={unitOptions}
+                    aria-label={`${ing.name || "Ingredient"} unit`}
                     className="h-9 w-20 bg-background"
                   />
 
                   {/* Add after */}
                   <Button
+                    type="button"
                     variant="outline"
                     size="icon-xs"
                     className="h-7 w-7 shrink-0"
                     onClick={() => addIngredientAfter(ing.id)}
+                    aria-label={`Add ingredient after ${ing.name || "this ingredient"}`}
                     title="Add ingredient after"
                   >
                     <Icon icon={PlusSignIcon} size={14} />
@@ -203,10 +224,12 @@ export function NewRecipeSheet({
                   {/* Remove */}
                   {ingredients.length > 1 && (
                     <Button
+                      type="button"
                       variant="outline"
                       size="icon-xs"
                       className="h-7 w-7 shrink-0 text-destructive hover:text-destructive hover:bg-destructive/10"
                       onClick={() => removeIngredient(ing.id)}
+                      aria-label={`Remove ${ing.name || "ingredient"}`}
                       title="Remove ingredient"
                     >
                       <Icon icon={Delete01Icon} size={14} />
@@ -228,13 +251,14 @@ export function NewRecipeSheet({
                   )}
                 </motion.div>
               ))}
+              </div>
             </div>
           </div>
 
           {/* Save */}
           <Button
+            type="submit"
             className="w-full"
-            onClick={handleSave}
             disabled={isSaving}
           >
             {isEdit
@@ -243,7 +267,7 @@ export function NewRecipeSheet({
                 ? "Save duplicate"
                 : "Save recipe"}
           </Button>
-        </div>
+        </form>
       )}
     </BottomSheet>
   );

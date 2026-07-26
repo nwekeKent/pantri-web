@@ -138,7 +138,7 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
           <Icon icon={ArrowLeft01Icon} size={16} />
           Pantry
         </Link>
-        <h1 className="text-lg font-semibold text-foreground">
+        <h1 className="min-w-0 max-w-[calc(100%-8rem)] truncate text-lg font-semibold text-foreground" title={category.name}>
           {category.name}
         </h1>
       </div>

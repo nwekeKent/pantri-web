@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { getErrorMessage } from "@/lib/utils";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useLeaveHousehold } from "../api";
@@ -12,16 +14,23 @@ export function DangerZone({
   isOwner: boolean;
 }) {
   const leaveHousehold = useLeaveHousehold();
+  const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
 
   const handleLeave = async () => {
-    await toast.promise(
-      leaveHousehold(householdId as Id<"households">),
-      {
-        loading: "Leaving household…",
-        success: "You left the household",
-        error: (err) => `Could not leave: ${getErrorMessage(err)}`,
-      },
-    );
+    setIsLeaving(true);
+    try {
+      await toast.promise(
+        leaveHousehold(householdId as Id<"households">),
+        {
+          loading: "Leaving household…",
+          success: "You left the household",
+          error: (err) => `Could not leave: ${getErrorMessage(err)}`,
+        },
+      );
+    } finally {
+      setIsLeaving(false);
+    }
   };
 
   return (
@@ -44,9 +53,17 @@ export function DangerZone({
           <p className="text-sm text-para">
             You will lose access to this pantry, its lists, and recipes.
           </p>
-          <Button variant="destructive" onClick={handleLeave}>
+          <Button variant="destructive" onClick={() => setLeaveConfirmOpen(true)} disabled={isLeaving}>
             Leave household
           </Button>
+          <ConfirmDialog
+            open={leaveConfirmOpen}
+            onOpenChange={setLeaveConfirmOpen}
+            title="Leave this household?"
+            description="You will lose access to this pantry, its shopping lists, and recipes. You will need a new invite to return."
+            confirmLabel="Leave household"
+            onConfirm={handleLeave}
+          />
         </div>
       )}
     </section>

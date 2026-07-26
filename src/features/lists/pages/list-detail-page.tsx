@@ -1,4 +1,5 @@
 import { Link, useRouter } from "@tanstack/react-router";
+import { useCallback, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useMutation } from "convex/react";
 import { toast } from "sonner";
@@ -22,6 +23,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useHousehold } from "@/hooks/use-household";
 import { usePantryCategories } from "@/features/pantry";
 import { useListDetail } from "../hooks";
@@ -49,6 +51,15 @@ export function ListDetailPage({ listId }: { listId: string }) {
   const archiveListMutation = useMutation(api.lists.archiveList);
   const unarchiveListMutation = useMutation(api.lists.unarchiveList);
   const deleteListMutation = useMutation(api.lists.deleteList);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const handleToggleItem = useCallback(
+    (id: string, ticked: boolean) => toggleItem(id, ticked),
+    [toggleItem],
+  );
+  const handleDeleteItem = useCallback(
+    (id: string) => deleteItem(id),
+    [deleteItem],
+  );
 
   if (isLoading) {
     return (
@@ -128,12 +139,14 @@ export function ListDetailPage({ listId }: { listId: string }) {
     }
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     const listId = list._id as Id<"shoppingLists">;
-    router.navigate({ to: "/app/shopping-lists" });
-    deleteListMutation({ listId }).catch((err) => {
-      toast.error(`Could not delete: ${getErrorMessage(err)}`);
+    await toast.promise(deleteListMutation({ listId }), {
+      loading: "Deleting list…",
+      success: "List deleted",
+      error: (err) => `Could not delete: ${getErrorMessage(err)}`,
     });
+    await router.navigate({ to: "/app/shopping-lists" });
   };
 
   return (
@@ -146,7 +159,7 @@ export function ListDetailPage({ listId }: { listId: string }) {
           <Icon icon={ArrowLeft01Icon} size={16} />
           Lists
         </Link>
-        <h1 className="text-lg font-semibold text-foreground">
+        <h1 className="min-w-0 max-w-[calc(100%-8rem)] truncate text-lg font-semibold text-foreground" title={list.name}>
             {list.name}
           </h1>
 
@@ -167,7 +180,10 @@ export function ListDetailPage({ listId }: { listId: string }) {
                 {isArchived ? "Unarchive" : "Archive"}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem variant="destructive" onClick={handleDelete}>
+               <DropdownMenuItem
+                 variant="destructive"
+                 onClick={() => setDeleteConfirmOpen(true)}
+               >
                 <Icon icon={Delete01Icon} size={16} />
                 Delete
               </DropdownMenuItem>
@@ -203,6 +219,12 @@ export function ListDetailPage({ listId }: { listId: string }) {
         </AnimatePresence>
       </motion.div>
 
+      {isArchived && (
+        <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-sm text-amber-600 dark:text-amber-400">
+          This list is archived and read-only. Restore it to make changes.
+        </div>
+      )}
+
       <div className="flex flex-col gap-1">
         {grouped.map(([groupName, groupItems]) => (
           <motion.div
@@ -225,8 +247,8 @@ export function ListDetailPage({ listId }: { listId: string }) {
                 <ListItemRow
                   key={item._id}
                   item={item}
-                  onToggle={(id, ticked) => toggleItem(id, ticked)}
-                  onDelete={(id) => deleteItem(id)}
+                  onToggle={isArchived ? undefined : handleToggleItem}
+                  onDelete={isArchived ? undefined : handleDeleteItem}
                 />
               ))}
             </motion.div>
@@ -234,12 +256,20 @@ export function ListDetailPage({ listId }: { listId: string }) {
         ))}
       </div>
 
-      <div className="mt-3">
-        <InlineAddItem
-          onAdd={(name) => addItem(name)}
-          placeholder="Add item..."
-        />
-      </div>
+      {!isArchived && (
+        <div className="mt-3">
+          <InlineAddItem onAdd={addItem} placeholder="Add item..." />
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={deleteConfirmOpen}
+        onOpenChange={setDeleteConfirmOpen}
+        title={`Delete ${list.name}?`}
+        description="This list and all of its items will be permanently deleted."
+        confirmLabel="Delete list"
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { toast } from "sonner";
 import { Delete01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Icon } from "@/components/ui/icon";
 import { SelectInput } from "@/components/ui/select-input";
 import { getErrorMessage } from "@/lib/utils";
@@ -27,36 +29,49 @@ export function MemberRow({
   isOwner: boolean;
   isCurrentUser: boolean;
 }) {
+  const [removeConfirmOpen, setRemoveConfirmOpen] = useState(false);
   const changeRole = useChangeMemberRole();
   const removeMember = useRemoveMember();
+  const [isUpdatingRole, setIsUpdatingRole] = useState(false);
+  const [isRemoving, setIsRemoving] = useState(false);
 
   const handleRoleChange = async (role: string) => {
-    await toast.promise(
-      changeRole({
-        householdId: householdId as Id<"households">,
-        memberId: member._id as Id<"householdMembers">,
-        role: role as HouseholdRole,
-      }),
-      {
-        loading: "Updating role…",
-        success: "Role updated",
-        error: (err) => `Could not update role: ${getErrorMessage(err)}`,
-      },
-    );
+    setIsUpdatingRole(true);
+    try {
+      await toast.promise(
+        changeRole({
+          householdId: householdId as Id<"households">,
+          memberId: member._id as Id<"householdMembers">,
+          role: role as HouseholdRole,
+        }),
+        {
+          loading: "Updating role…",
+          success: "Role updated",
+          error: (err) => `Could not update role: ${getErrorMessage(err)}`,
+        },
+      );
+    } finally {
+      setIsUpdatingRole(false);
+    }
   };
 
   const handleRemove = async () => {
-    await toast.promise(
-      removeMember({
-        householdId: householdId as Id<"households">,
-        memberId: member._id as Id<"householdMembers">,
-      }),
-      {
-        loading: "Removing member…",
-        success: "Member removed",
-        error: (err) => `Could not remove member: ${getErrorMessage(err)}`,
-      },
-    );
+    setIsRemoving(true);
+    try {
+      await toast.promise(
+        removeMember({
+          householdId: householdId as Id<"households">,
+          memberId: member._id as Id<"householdMembers">,
+        }),
+        {
+          loading: "Removing member…",
+          success: "Member removed",
+          error: (err) => `Could not remove member: ${getErrorMessage(err)}`,
+        },
+      );
+    } finally {
+      setIsRemoving(false);
+    }
   };
 
   return (
@@ -85,12 +100,14 @@ export function MemberRow({
             onValueChange={handleRoleChange}
             options={ROLE_OPTIONS}
             className="w-28"
+            disabled={isUpdatingRole || isRemoving}
           />
           <Button
             variant="destructive"
             size="icon-sm"
             aria-label={`Remove ${member.name ?? "member"}`}
-            onClick={handleRemove}
+            onClick={() => setRemoveConfirmOpen(true)}
+            disabled={isUpdatingRole || isRemoving}
           >
             <Icon icon={Delete01Icon} size={14} />
           </Button>
@@ -98,6 +115,14 @@ export function MemberRow({
       ) : (
         <RoleBadge role={member.role} />
       )}
+      <ConfirmDialog
+        open={removeConfirmOpen}
+        onOpenChange={setRemoveConfirmOpen}
+        title={`Remove ${member.name ?? "this member"}?`}
+        description="They will immediately lose access to this household's pantry, lists, and recipes."
+        confirmLabel="Remove member"
+        onConfirm={handleRemove}
+      />
     </div>
   );
 }

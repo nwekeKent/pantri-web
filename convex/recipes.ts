@@ -102,6 +102,35 @@ const ingredientInput = v.object({
   categoryId: v.optional(v.id("categories")),
 });
 
+function requireNonEmpty(value: string, label: string) {
+  const trimmed = value.trim();
+  if (!trimmed) throw new Error(`${label} is required`);
+  return trimmed;
+}
+
+function requirePositiveFinite(value: number, label: string) {
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new Error(`${label} must be greater than 0`);
+  }
+}
+
+function requireNonNegativeFinite(value: number, label: string) {
+  if (!Number.isFinite(value) || value < 0) {
+    throw new Error(`${label} must be 0 or more`);
+  }
+}
+
+function validateIngredient(ingredient: {
+  name: string;
+  amount?: number;
+}, index: number) {
+  const name = requireNonEmpty(ingredient.name, `Ingredient ${index + 1} name`);
+  if (ingredient.amount !== undefined) {
+    requireNonNegativeFinite(ingredient.amount, `Ingredient ${index + 1} amount`);
+  }
+  return name;
+}
+
 export const createRecipe = mutation({
   args: {
     householdId: v.id("households"),
@@ -112,11 +141,14 @@ export const createRecipe = mutation({
   handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
     await requireRole(ctx, userId, args.householdId, "write");
+    const name = requireNonEmpty(args.name, "Recipe name");
+    requirePositiveFinite(args.baseServings, "Servings");
+    if (args.ingredients.length === 0) throw new Error("Add at least one ingredient");
 
     const now = Date.now();
     const recipeId = await ctx.db.insert("recipes", {
       householdId: args.householdId,
-      name: args.name,
+      name,
       baseServings: args.baseServings,
       createdAt: now,
       createdBy: userId,
@@ -124,10 +156,11 @@ export const createRecipe = mutation({
 
     for (let i = 0; i < args.ingredients.length; i++) {
       const ing = args.ingredients[i];
+      const ingredientName = validateIngredient(ing, i);
       await requireCategoryInHousehold(ctx, ing.categoryId, args.householdId);
       await ctx.db.insert("recipeIngredients", {
         recipeId,
-        name: ing.name,
+        name: ingredientName,
         amount: ing.amount,
         unit: ing.unit,
         categoryId: ing.categoryId,
@@ -152,6 +185,14 @@ export const editRecipe = mutation({
     if (!recipe) throw new Error("Recipe not found");
     await requireRole(ctx, userId, recipe.householdId, "write");
 
+    if (args.name !== undefined) args.name = requireNonEmpty(args.name, "Recipe name");
+    if (args.baseServings !== undefined) {
+      requirePositiveFinite(args.baseServings, "Servings");
+    }
+    if (args.ingredients !== undefined && args.ingredients.length === 0) {
+      throw new Error("Add at least one ingredient");
+    }
+
     const patch: Record<string, unknown> = {};
     if (args.name !== undefined) patch.name = args.name;
     if (args.baseServings !== undefined) patch.baseServings = args.baseServings;
@@ -170,10 +211,11 @@ export const editRecipe = mutation({
 
       for (let i = 0; i < args.ingredients.length; i++) {
         const ing = args.ingredients[i];
+        const ingredientName = validateIngredient(ing, i);
         await requireCategoryInHousehold(ctx, ing.categoryId, recipe.householdId);
         await ctx.db.insert("recipeIngredients", {
           recipeId: args.recipeId,
-          name: ing.name,
+          name: ingredientName,
           amount: ing.amount,
           unit: ing.unit,
           categoryId: ing.categoryId,
@@ -220,6 +262,10 @@ export const addListItemsFromRecipe = mutation({
     if (list.householdId !== recipe.householdId) {
       throw new Error("List not found");
     }
+    if (list.archivedAt) {
+      throw new Error("Archived lists are read-only");
+    }
+    requirePositiveFinite(args.servingMultiplier, "Serving multiplier");
 
     const ingredients = await ctx.db
       .query("recipeIngredients")

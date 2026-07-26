@@ -167,19 +167,22 @@ export function useRecipeForm({
     }
 
     for (const ingredient of ingredients) {
+      if (!ingredient.name.trim()) {
+        nextErrors.ingredientNames[ingredient.id] = "Ingredient name is required";
+      }
       if (ingredient.amount !== null && ingredient.amount < 0) {
         nextErrors.ingredientAmounts[ingredient.id] = "Qty must be 0 or more";
       }
     }
 
-    if (!ingredients.some((ingredient) => ingredient.name.trim())) {
+    if (ingredients.length === 0) {
       nextErrors.ingredients = "Add at least one ingredient";
-      nextErrors.ingredientNames[ingredients[0]?.id ?? ""] = "Ingredient name is required";
     }
 
     if (
       nextErrors.name ||
       nextErrors.ingredients ||
+      Object.values(nextErrors.ingredientNames).some(Boolean) ||
       Object.values(nextErrors.ingredientAmounts).some(Boolean)
     ) {
       setErrors(nextErrors);

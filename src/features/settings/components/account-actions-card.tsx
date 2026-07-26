@@ -4,6 +4,7 @@ import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/utils";
+import { clearOfflineCache } from "@/lib/offline-cache";
 
 export function AccountActionsCard() {
   const router = useRouter();
@@ -18,6 +19,7 @@ export function AccountActionsCard() {
         success: "Signed out",
         error: (err) => `Could not sign out: ${getErrorMessage(err)}`,
       });
+      clearOfflineCache();
       await router.navigate({ to: "/login", replace: true });
     } finally {
       setIsSigningOut(false);

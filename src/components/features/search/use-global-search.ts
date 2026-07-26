@@ -21,12 +21,12 @@ export type GlobalSearchGroup = {
 
 const RESULT_LIMIT = 6;
 
-export function useGlobalSearch() {
+export function useGlobalSearch(enabled = true) {
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
   const normalizedQuery = deferredQuery.trim().toLowerCase();
   const { household, isLoading: householdLoading } = useHousehold();
-  const householdId = household?._id;
+  const householdId = enabled ? household?._id : undefined;
   const { items: pantryItems, isLoading: pantryLoading } = usePantryItems(householdId);
   const { recipes, isLoading: recipesLoading } = useRecipes(householdId);
   const { items: listItems, isLoading: listItemsLoading } = useAllListItems(householdId);

@@ -1,16 +1,42 @@
+import { lazy, Suspense } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { useSheetStore } from "@/store/index";
-import { NewListSheet, ListOptionsSheet } from "@/features/lists";
-import {
-  NewRecipeSheet,
-  PushToListSheet,
-} from "@/features/recipes";
-import { AddItemsSheet, AddToListSheet, CategoryFilterSheet } from "@/features/pantry";
 import { useMutation } from "convex/react";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
+
+const NewListSheet = lazy(() =>
+  import("@/features/lists/components/new-list-sheet").then((module) => ({
+    default: module.NewListSheet,
+  })),
+);
+const ListOptionsSheet = lazy(() =>
+  import("@/features/lists/components/list-options-sheet").then((module) => ({
+    default: module.ListOptionsSheet,
+  })),
+);
+const NewRecipeSheet = lazy(() =>
+  import("@/features/recipes/components/new-recipe-sheet").then((module) => ({
+    default: module.NewRecipeSheet,
+  })),
+);
+const PushToListSheet = lazy(() =>
+  import("@/features/recipes/components/push-to-list-sheet").then((module) => ({
+    default: module.PushToListSheet,
+  })),
+);
+const AddItemsSheet = lazy(() =>
+  import("@/features/pantry/forms/add-items-sheet").then((module) => ({
+    default: module.AddItemsSheet,
+  })),
+);
+const AddToListSheet = lazy(() =>
+  import("@/features/pantry/forms/add-to-list-sheet").then((module) => ({
+    default: module.AddToListSheet,
+  })),
+);
 
 export function SheetManager() {
   const router = useRouter();
@@ -27,7 +53,8 @@ export function SheetManager() {
   const householdId = sheetProps.householdId as string | undefined;
 
   return (
-    <>
+    <Suspense fallback={null}>
+      <>
       {activeSheet === "add-items" ? (
         <AddItemsSheet
           open
@@ -44,29 +71,24 @@ export function SheetManager() {
         />
       ) : null}
 
-      {activeSheet === "category-filter" ? (
-        <CategoryFilterSheet
-          open
-          onClose={close}
-          selected={(sheetProps.selected as string | null) ?? null}
-          onSelect={() => {}}
-        />
-      ) : null}
-
       {activeSheet === "new-list" ? (
         <NewListSheet
           open
           onClose={close}
-          onCreate={(name) => {
+          onCreate={async (name) => {
             if (!householdId) return;
-            close();
-            createListMutation({
-              householdId: householdId as Id<"households">,
-              name,
-              groupBy: "category",
-            }).catch((err) => {
-              toast.error(`Could not create list: ${getErrorMessage(err)}`);
-            });
+            await toast.promise(
+              createListMutation({
+                householdId: householdId as Id<"households">,
+                name,
+                groupBy: "category",
+              }),
+              {
+                loading: "Creating list…",
+                success: "List created",
+                error: (err) => `Could not create list: ${getErrorMessage(err)}`,
+              },
+            );
           }}
         />
       ) : null}
@@ -94,13 +116,14 @@ export function SheetManager() {
               toast.error(`Could not restore: ${getErrorMessage(err)}`);
             });
           }}
-          onDelete={() => {
+          onDelete={async () => {
             const listId = sheetProps.listId as Id<"shoppingLists">;
-            close();
-            navigateToListRoot();
-            deleteListMutation({ listId }).catch((err) => {
-              toast.error(`Could not delete: ${getErrorMessage(err)}`);
+            await toast.promise(deleteListMutation({ listId }), {
+              loading: "Deleting list…",
+              success: "List deleted",
+              error: (err) => `Could not delete: ${getErrorMessage(err)}`,
             });
+            await navigateToListRoot();
           }}
         />
       ) : null}
@@ -121,6 +144,7 @@ export function SheetManager() {
           recipeId={(sheetProps.recipeId as string) ?? undefined}
         />
       ) : null}
-    </>
+      </>
+    </Suspense>
   );
 }
