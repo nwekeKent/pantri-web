@@ -111,7 +111,7 @@ export function JoinPage({
 
   if (!normalizedCode) {
     return (
-      <AuthLayout>
+      <AuthLayout description="Join your household pantry with a secure invite link.">
         <JoinMessage
           title="Invite link is missing"
           description="Ask the household owner to send you a new invite link."
@@ -126,8 +126,8 @@ export function JoinPage({
 
   if (isLoading) {
     return (
-      <AuthLayout>
-        <div className="rounded-lg border border-border bg-card p-4">
+      <AuthLayout description="Checking your household invite…">
+        <div className="flex w-full flex-col gap-3">
           <Skeleton className="h-5 w-32" />
           <Skeleton className="mt-3 h-4 w-full" />
           <Skeleton className="mt-2 h-4 w-3/4" />
@@ -140,9 +140,9 @@ export function JoinPage({
   if (!invitePreview?.valid) {
     const description = getInvalidInviteCopy(invitePreview?.reason);
     return (
-      <AuthLayout>
+      <AuthLayout description="Join your household pantry with a secure invite link.">
         <JoinMessage title="Invite unavailable" description={description}>
-          <Button asChild variant="outline" className="w-full">
+          <Button asChild variant="secondary" className="w-full ">
             <Link to="/app">Back to Pantri</Link>
           </Button>
         </JoinMessage>
@@ -151,66 +151,71 @@ export function JoinPage({
   }
 
   return (
-    <AuthLayout>
-      <section className="rounded-lg border border-border bg-card p-4 shadow-sm">
-        <div className="flex flex-col gap-1">
-          <p className="text-xs font-medium uppercase tracking-wider text-primary">
+    <AuthLayout description="You have been invited to keep this household pantry in sync.">
+      <section className="w-full text-left">
+        <div className="flex flex-col gap-1 text-center">
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
             Household invite
           </p>
-          <h1 className="text-xl font-semibold text-foreground">
+          <h1 className="mt-1 text-2xl font-semibold text-foreground">
             Join {invitePreview.householdName}
           </h1>
-          <p className="text-sm text-para">
+          <p className="text-sm leading-6 text-para">
             You have been invited as {invitePreview.role === "editor" ? "an" : "a"} {invitePreview.role}.
           </p>
         </div>
 
-        <div className="mt-4 rounded-lg border border-border bg-background/60 p-3">
+        <div className="mx-auto mt-6 max-w-xs border-y border-border py-3 text-center">
           <p className="text-xs text-para">Invite code</p>
           <p className="mt-1 font-mono text-sm font-medium text-foreground">
             {normalizedCode}
           </p>
         </div>
 
-        <div className="mt-4 flex flex-col gap-2">
+        <div className="mt-6 flex flex-col gap-2">
           {authLoading || isAuthenticated ? (
             <Button disabled className="w-full">
               {isAccepting ? "Joining household…" : "Checking sign in…"}
             </Button>
           ) : sentTo ? (
-            <div className="rounded-lg border border-primary/20 bg-primary/10 p-3">
-              <p className="text-sm font-medium text-foreground">Check your email</p>
-                <p className="mt-1 text-sm text-para">
-                  We sent a sign-in link to {sentTo}. Open it to join this household.
+            <div className="flex flex-col gap-6 border-l-2 border-primary pl-4">
+              <div>
+                <p className="text-sm font-semibold text-foreground">
+                  Check your email
                 </p>
-                <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      reset({ email: sentTo });
-                      setSentTo(null);
-                      setResendSeconds(0);
-                    }}
-                  >
-                    Use a different email
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    disabled={isSubmitting || resendSeconds > 0}
-                    onClick={() => void submit()}
-                  >
-                    {resendSeconds > 0 ? `Resend in ${resendSeconds}s` : "Resend link"}
-                  </Button>
-                </div>
+                <p className="mt-1 text-sm leading-6 text-para">
+                  We sent a sign-in link to {sentTo}. Open it to join this
+                  household.
+                </p>
+              </div>
+              <div className="-ml-4 flex flex-col gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => {
+                    reset({ email: sentTo });
+                    setSentTo(null);
+                    setResendSeconds(0);
+                  }}
+                >
+                  Use a different email
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full"
+                  disabled={isSubmitting || resendSeconds > 0}
+                  onClick={() => void submit()}
+                >
+                  {resendSeconds > 0 ? `Resend in ${resendSeconds}s` : "Resend link"}
+                </Button>
+              </div>
             </div>
           ) : (
-            <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+            <form noValidate onSubmit={submit} className="flex flex-col gap-3">
               <div className="flex flex-col gap-1">
-                <RequiredLabel htmlFor="join-email">Email</RequiredLabel>
+                <RequiredLabel htmlFor="join-email" className="sr-only">Email</RequiredLabel>
                 <Input
                   id="join-email"
                   type="email"
@@ -230,12 +235,12 @@ export function JoinPage({
                   </p>
                 )}
               </div>
-              <Button type="submit" disabled={isSubmitting}>
+              <Button type="submit" className="h-11 w-full" disabled={isSubmitting}>
                 {isSubmitting ? "Sending…" : "Join household"}
               </Button>
             </form>
           )}
-          <Button asChild variant="outline" className="w-full">
+          <Button asChild variant="secondary" className="w-full">
             <Link to="/app">Cancel</Link>
           </Button>
         </div>
@@ -254,7 +259,7 @@ function JoinMessage({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-lg border border-border bg-card p-4 text-center shadow-sm">
+    <section className="w-full text-center">
       <h1 className="text-lg font-semibold text-foreground">{title}</h1>
       <p className="mt-1 text-sm text-para">{description}</p>
       <div className="mt-5">{children}</div>

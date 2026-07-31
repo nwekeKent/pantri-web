@@ -52,30 +52,24 @@ export function LoginPage() {
 
   return (
     <AuthLayout>
-      <section className="w-full max-w-md rounded-lg border border-border bg-card p-4 shadow-sm">
-        <div className="flex flex-col gap-1">
-          <p className="text-xs font-medium uppercase tracking-wider text-primary">
-            Welcome to Pantri
-          </p>
-          <h1 className="text-xl font-semibold text-foreground">
-            Sign in with email
-          </h1>
-          <p className="text-sm text-para">
-            We'll send you a secure link to open your household pantry.
-          </p>
-        </div>
-
+      <section className="w-full">
+        <h1 className="sr-only">Sign in to Pantri</h1>
         {sentTo ? (
-          <div className="mt-5 rounded-lg border border-primary/20 bg-primary/10 p-3">
-            <p className="text-sm font-medium text-foreground">Check your email</p>
-            <p className="mt-1 text-sm text-para">
-              We sent a sign-in link to {sentTo}. Open it on this device to continue.
-            </p>
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <div className="flex flex-col gap-6 text-left">
+            <div className="border-l-2 border-primary pl-4">
+              <p className="text-sm font-semibold text-foreground">
+                Check your email
+              </p>
+              <p className="mt-1 text-sm leading-6 text-para">
+                We sent a sign-in link to {sentTo}. Open it on this device to
+                continue.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2">
               <Button
                 type="button"
-                size="sm"
                 variant="outline"
+                className="w-full"
                 onClick={() => {
                   reset({ email: sentTo });
                   setSentTo(null);
@@ -86,8 +80,8 @@ export function LoginPage() {
               </Button>
               <Button
                 type="button"
-                size="sm"
                 variant="ghost"
+                className="w-full"
                 disabled={isSubmitting || resendSeconds > 0}
                 onClick={() => void submit()}
               >
@@ -96,16 +90,14 @@ export function LoginPage() {
             </div>
           </div>
         ) : (
-          <form noValidate onSubmit={submit} className="mt-5 flex flex-col gap-4">
+          <form noValidate onSubmit={submit} className="flex flex-col gap-3 text-left">
             <div className="flex flex-col gap-1">
-              <RequiredLabel htmlFor="login-email">
-                Email
-              </RequiredLabel>
+              <RequiredLabel htmlFor="login-email" className="sr-only">Email</RequiredLabel>
               <Input
                 id="login-email"
                 type="email"
                 {...register("email")}
-                placeholder="you@example.com"
+                placeholder="Enter your email"
                 autoComplete="email"
                 required
                 aria-required="true"
@@ -120,7 +112,7 @@ export function LoginPage() {
                 </p>
               )}
             </div>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" className="mt-1 h-11 w-full" disabled={isSubmitting}>
               {isSubmitting ? "Sending…" : "Send magic link"}
             </Button>
           </form>

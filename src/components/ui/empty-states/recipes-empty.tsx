@@ -29,10 +29,7 @@ export function RecipesEmpty({ onSaveRecipe }: RecipesEmptyProps) {
         <Button size="lg" onClick={onSaveRecipe}>
           <Icon icon={Add01Icon} data-icon="inline-start" />
           Save first recipe
-        </Button>
-        <p className="text-xs text-para">
-          You can adjust servings before pushing to a list
-        </p>
+        </Button>h
       </div>
 
       {/* Tips */}
