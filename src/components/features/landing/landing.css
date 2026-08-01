@@ -1,3 +1,18 @@
+.landing-page {
+  --background: var(--light-background);
+  --foreground: var(--light-foreground);
+  --paragraph: var(--light-paragraph);
+  --card: var(--light-card);
+  --card-foreground: var(--light-card-foreground);
+  --muted: var(--light-muted);
+  --muted-foreground: var(--light-muted-foreground);
+  --border: var(--light-border);
+  --input: var(--light-input);
+  --primary: var(--light-primary);
+  --primary-foreground: var(--light-primary-foreground);
+  color-scheme: light;
+}
+
 .landing-page-reveal {
   animation: landing-reveal 700ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
@@ -6,23 +21,20 @@
 .landing-page-reveal-delay-2 { animation-delay: 150ms; }
 .landing-page-reveal-delay-3 { animation-delay: 220ms; }
 
-.landing-float {
-  animation: landing-float 7s ease-in-out infinite;
-}
-
-.landing-float-delayed {
-  animation: landing-float 7s 1.4s ease-in-out infinite;
-}
-
 .landing-hover-lift {
-  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 220ms ease;
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    box-shadow 220ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .landing-hover-lift:hover {
     transform: translateY(-4px);
-    box-shadow: 0 20px 50px rgba(20, 32, 22, 0.1);
+    box-shadow: 0 20px 50px color-mix(in oklch, var(--foreground) 10%, transparent);
   }
+}
+
+.landing-asset-skeleton {
+  background: var(--card);
 }
 
 @keyframes landing-reveal {
@@ -36,15 +48,9 @@
   }
 }
 
-@keyframes landing-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .landing-page-reveal,
-  .landing-float,
-  .landing-float-delayed {
+  .landing-asset-skeleton {
     animation: none;
   }
 

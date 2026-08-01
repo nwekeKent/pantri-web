@@ -36,7 +36,20 @@
 
     --apple-dark: #292929;
 
-    --font-body: "Work Sans", sans-serif;
+    --font-body: "Inter", sans-serif;
+
+    /* Preserve the light palette for routes that intentionally ignore app theme. */
+    --light-background: var(--background);
+    --light-foreground: var(--foreground);
+    --light-paragraph: var(--paragraph);
+    --light-card: var(--card);
+    --light-card-foreground: var(--card-foreground);
+    --light-muted: var(--muted);
+    --light-muted-foreground: var(--muted-foreground);
+    --light-border: var(--border);
+    --light-input: var(--input);
+    --light-primary: var(--primary);
+    --light-primary-foreground: var(--primary-foreground);
 }
 
 @supports (height: 100dvh) {
@@ -116,10 +129,11 @@
         @apply border-border outline-ring/50;
     }
     body {
-        @apply tracking-wide bg-background text-foreground;
+        @apply antialiased bg-background text-foreground;
         font-family: var(--font-body);
         font-optical-sizing: auto;
         font-style: normal;
+        font-synthesis: none;
     }
 
     html {

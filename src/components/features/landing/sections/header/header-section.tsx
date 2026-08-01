@@ -1,31 +1,31 @@
 import { Link } from "@tanstack/react-router";
-import { BracketButton, FrameMarker } from "../../components";
+import { Button } from "@/components/ui/button";
+import LogoDark from "@/assets/branding/pantri-logo.svg";
 
 export function HeaderSection() {
   return (
-    <header className="sticky top-0 z-20 border-b border-[#224a2d]/15 bg-[#eef1ea]/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur-xl">
       <div className="relative flex h-[72px] items-center justify-between px-4 sm:px-8 lg:px-10">
-        <FrameMarker className="-bottom-1.5 -left-1.5 hidden sm:block" />
-        <FrameMarker className="-bottom-1.5 -right-1.5 hidden sm:block" />
-        <Link to="/" className="flex items-center gap-2 font-heading text-xl font-semibold tracking-tight">
-          <span className="grid size-7 place-items-center rounded-full bg-[#1d9e75] text-sm text-white">P</span>
-          Pantri
+        <Link to="/" aria-label="Pantri home">
+          <img src={LogoDark} alt="Pantri" className="h-8 w-auto" />
         </Link>
-        <nav className="hidden items-center gap-7 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#4d5e50] md:flex">
-          <a href="#why" className="transition-colors hover:text-[#142016]">
-            Why
+        <nav className="hidden items-center gap-7 text-sm font-medium text-para md:flex">
+          <a href="#why" className="transition-colors hover:text-foreground">
+            Why it works
           </a>
-          <a href="#features" className="transition-colors hover:text-[#142016]">
+          <a href="#features" className="transition-colors hover:text-foreground">
             Features
           </a>
-          <a href="#households" className="transition-colors hover:text-[#142016]">
+          <a href="#households" className="transition-colors hover:text-foreground">
             Households
           </a>
-          <a href="#faq" className="transition-colors hover:text-[#142016]">
+          <a href="#faq" className="transition-colors hover:text-foreground">
             FAQ
           </a>
         </nav>
-        <BracketButton to="/login">Web App</BracketButton>
+        <Button asChild size="sm">
+          <Link to="/login">Open Pantri</Link>
+        </Button>
       </div>
     </header>
   );

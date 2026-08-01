@@ -11,8 +11,8 @@ import "./landing.css";
 
 export function LandingPage() {
   return (
-    <main className="min-h-screen bg-[#eef1ea] text-[#142016]">
-      <div className="mx-auto min-h-screen max-w-[1280px] border-x border-[#224a2d]/15 bg-[#f7f4ea]/55">
+    <main className="landing-page min-h-screen bg-background text-foreground">
+      <div className="mx-auto min-h-screen max-w-[1280px] border-x border-border bg-background">
         <HeaderSection />
         <HeroSection />
         <ProofRowSection />

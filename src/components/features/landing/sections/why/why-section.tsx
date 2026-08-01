@@ -1,40 +1,37 @@
-import { FrameMarker, SectionLabel } from "../../components";
+import { SectionLabel } from "../../components";
 
 const whyItems = [
-  "Know what is in stock",
-  "Catch low items early",
-  "Avoid duplicate purchases",
-  "Keep lists connected to inventory",
+  "See what is already in stock",
+  "Notice what is running low",
+  "Avoid buying the same thing twice",
+  "Keep pantry items connected to lists",
 ];
 
 export function WhySection() {
   return (
     <section
       id="why"
-      className="relative grid gap-10 border-b border-[#224a2d]/15 px-4 py-16 sm:px-6 lg:grid-cols-[0.75fr_1.25fr] lg:px-8 lg:py-24"
+      className="grid gap-10 border-b border-border px-4 py-16 sm:px-6 lg:grid-cols-[0.75fr_1.25fr] lg:px-8 lg:py-24"
     >
-      <FrameMarker className="-bottom-1.5 -left-1.5 hidden sm:block" />
-      <FrameMarker className="-bottom-1.5 -right-1.5 hidden sm:block" />
       <div className="flex flex-col gap-4">
-        <SectionLabel index="01">Why Pantri</SectionLabel>
-        <p className="max-w-sm text-sm leading-6 text-[#4d5e50]">
-          Pantry knowledge usually lives in memory, notes, and scattered texts.
+        <SectionLabel>Why Pantri</SectionLabel>
+        <p className="max-w-sm text-sm leading-relaxed text-para">
+          A shared kitchen works better when everyone can see the same thing.
         </p>
       </div>
       <div className="flex flex-col gap-8">
-        <h2 className="max-w-3xl font-heading text-4xl font-semibold leading-none tracking-[-0.04em] sm:text-6xl">
-          Stop shopping from memory.
+        <h2 className="max-w-2xl text-balance font-heading text-4xl font-medium leading-[1.05] tracking-[-0.035em] sm:text-5xl">
+          Your pantry shouldn&apos;t live in one person&apos;s head.
         </h2>
-        <p className="max-w-3xl text-base leading-7 text-[#4d5e50] sm:text-lg">
-          Pantri gives everyone one shared place to check before they shop, so
-          the basics are easier to maintain and duplicate purchases are easier
-          to avoid.
+        <p className="max-w-2xl text-pretty text-base leading-relaxed text-para sm:text-lg">
+          When one person knows what&apos;s left, everyone else has to guess. Pantri
+          gives the household one current place to check, update, and shop from.
         </p>
-        <div className="grid gap-px overflow-hidden border border-[#224a2d]/15 bg-[#224a2d]/15 sm:grid-cols-2">
-          {whyItems.map((item, index) => (
-            <div key={item} className="landing-hover-lift bg-[#f7f4ea] p-5">
-              <span className="mb-8 block text-[10px] font-semibold tracking-[0.2em] text-[#6b7b6f]">0{index + 1}</span>
-              <p className="font-heading text-xl font-semibold tracking-tight">
+        <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
+          {whyItems.map((item) => (
+            <div key={item} className="landing-hover-lift bg-card p-5">
+              <span className="mb-8 block size-2 rounded-full bg-primary" aria-hidden="true" />
+              <p className="font-heading text-xl font-medium leading-snug tracking-[-0.01em] text-card-foreground">
                 {item}
               </p>
             </div>
