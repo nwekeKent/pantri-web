@@ -1,22 +1,15 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
-import { useAuthActions, useConvexAuth } from "@convex-dev/auth/react";
+import { useConvexAuth } from "@convex-dev/auth/react";
 import { useMutation, useQuery } from "convex/react";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { RequiredLabel } from "@/components/ui/required-label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AuthLayout } from "@/components/features/auth/auth-layout";
+import { EmailOtpForm } from "@/components/features/auth/email-otp-form";
 import { api } from "@/convex/_generated/api";
 import { getErrorMessage } from "@/lib/utils";
-import {
-  emailAuthSchema,
-  type EmailAuthFormValues,
-} from "@/lib/validations";
 
 export function JoinPage({
   invite: inviteParam,
@@ -26,31 +19,10 @@ export function JoinPage({
   code?: string;
 }) {
   const router = useRouter();
-  const { signIn } = useAuthActions();
   const rawInviteCode = inviteParam ?? code;
   const normalizedCode = rawInviteCode?.trim().toUpperCase() ?? "";
   const { isAuthenticated, isLoading: authLoading } = useConvexAuth();
-  const [sentTo, setSentTo] = useState<string | null>(null);
-  const [resendSeconds, setResendSeconds] = useState(0);
   const [isAccepting, setIsAccepting] = useState(false);
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm<EmailAuthFormValues>({
-    resolver: zodResolver(emailAuthSchema),
-    defaultValues: { email: "" },
-  });
-
-  useEffect(() => {
-    if (resendSeconds <= 0) return;
-    const timer = window.setInterval(
-      () => setResendSeconds((seconds) => Math.max(0, seconds - 1)),
-      1000,
-    );
-    return () => window.clearInterval(timer);
-  }, [resendSeconds]);
   const invitePreview = useQuery(
     api.households.validateInvite,
     normalizedCode ? { code: normalizedCode } : "skip",
@@ -58,56 +30,21 @@ export function JoinPage({
   const acceptInvite = useMutation(api.households.acceptInvite);
 
   const isLoading = Boolean(normalizedCode) && invitePreview === undefined;
-  const invitePath = `/join?invite=${normalizedCode}`;
 
-  useEffect(() => {
-    if (
-      authLoading ||
-      !isAuthenticated ||
-      !invitePreview?.valid ||
-      isAccepting
-    ) {
-      return;
-    }
-
-    const joinHousehold = async () => {
-      setIsAccepting(true);
-      try {
-        await toast.promise(acceptInvite({ code: normalizedCode }), {
+  const joinHousehold = async () => {
+    setIsAccepting(true);
+    try {
+      await toast.promise(acceptInvite({ code: normalizedCode }), {
         loading: "Joining household…",
         success: "Joined household",
         error: (err) => `Could not join: ${getErrorMessage(err)}`,
-        });
-        await router.navigate({ to: "/app", replace: true });
-      } catch {
-        setIsAccepting(false);
-      }
-    };
-
-    void joinHousehold();
-  }, [
-    acceptInvite,
-    authLoading,
-    invitePreview?.valid,
-    isAccepting,
-    isAuthenticated,
-    normalizedCode,
-    router,
-  ]);
-
-  const submit = handleSubmit(async (data) => {
-    const formData = new FormData();
-    formData.set("email", data.email);
-    formData.set("redirectTo", invitePath);
-
-    try {
-      await signIn("resend", formData);
-      setSentTo(data.email);
-      setResendSeconds(30);
+      });
+      await router.navigate({ to: "/app", replace: true });
     } catch (err) {
-      toast.error(`Could not send magic link: ${getErrorMessage(err)}`);
+      setIsAccepting(false);
+      throw err;
     }
-  });
+  };
 
   if (!normalizedCode) {
     return (
@@ -174,71 +111,23 @@ export function JoinPage({
 
         <div className="mt-6 flex flex-col gap-2">
           {authLoading || isAuthenticated ? (
-            <Button disabled className="w-full">
-              {isAccepting ? "Joining household…" : "Checking sign in…"}
+            <Button
+              className="w-full"
+              disabled={isAccepting || authLoading}
+              onClick={() => void joinHousehold().catch(() => undefined)}
+            >
+              {isAccepting
+                ? "Joining household…"
+                : authLoading
+                  ? "Checking sign in…"
+                  : "Join household"}
             </Button>
-          ) : sentTo ? (
-            <div className="flex flex-col gap-6 border-l-2 border-primary pl-4">
-              <div>
-                <p className="text-sm font-semibold text-foreground">
-                  Check your email
-                </p>
-                <p className="mt-1 text-sm leading-6 text-para">
-                  We sent a sign-in link to {sentTo}. Open it to join this
-                  household.
-                </p>
-              </div>
-              <div className="-ml-4 flex flex-col gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full"
-                  onClick={() => {
-                    reset({ email: sentTo });
-                    setSentTo(null);
-                    setResendSeconds(0);
-                  }}
-                >
-                  Use a different email
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="w-full"
-                  disabled={isSubmitting || resendSeconds > 0}
-                  onClick={() => void submit()}
-                >
-                  {resendSeconds > 0 ? `Resend in ${resendSeconds}s` : "Resend link"}
-                </Button>
-              </div>
-            </div>
           ) : (
-            <form noValidate onSubmit={submit} className="flex flex-col gap-3">
-              <div className="flex flex-col gap-1">
-                <RequiredLabel htmlFor="join-email" className="sr-only">Email</RequiredLabel>
-                <Input
-                  id="join-email"
-                  type="email"
-                  {...register("email")}
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                  required
-                  aria-required="true"
-                  aria-invalid={!!errors.email}
-                  aria-describedby={
-                    errors.email ? "join-email-error" : undefined
-                  }
-                />
-                {errors.email && (
-                  <p id="join-email-error" className="text-xs text-destructive">
-                    {errors.email.message}
-                  </p>
-                )}
-              </div>
-              <Button type="submit" className="h-11 w-full" disabled={isSubmitting}>
-                {isSubmitting ? "Sending…" : "Join household"}
-              </Button>
-            </form>
+            <EmailOtpForm
+              emailPlaceholder="you@example.com"
+              submitLabel="Join household"
+              onVerified={joinHousehold}
+            />
           )}
           <Button asChild variant="secondary" className="w-full">
             <Link to="/app">Cancel</Link>

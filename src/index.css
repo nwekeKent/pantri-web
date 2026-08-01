@@ -1,8 +1,11 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap');
+
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+
 
 :root {
     --background: #f7f7f7;
@@ -32,7 +35,7 @@
 
     --apple-dark: #292929;
 
-    --font-body: "Inter", sans-serif;
+    --font-body: "Work Sans", sans-serif;
 }
 
 .dark {
@@ -66,7 +69,7 @@
 }
 
 @theme inline {
-    --font-heading: "Geist", sans-serif;
+    --font-heading: "Bricolage Grotesque", sans-serif;
     --font-body: var(--font-body);
 
     --color-chart-5: var(--chart-5);
