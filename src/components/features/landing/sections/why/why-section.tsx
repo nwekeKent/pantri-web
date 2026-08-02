@@ -23,15 +23,15 @@ export function WhySection() {
         <h2 className="max-w-2xl text-balance font-heading text-4xl font-medium leading-[1.05] tracking-[-0.035em] sm:text-5xl">
           Your pantry shouldn&apos;t live in one person&apos;s head.
         </h2>
-        <p className="max-w-2xl text-pretty text-base leading-relaxed text-para sm:text-lg">
+        <p className="max-w-2xl text-pretty text-base leading-relaxed text-para">
           When one person knows what&apos;s left, everyone else has to guess. Pantri
           gives the household one current place to check, update, and shop from.
         </p>
         <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
           {whyItems.map((item) => (
-            <div key={item} className="landing-hover-lift bg-card p-5">
+            <div key={item} className="bg-card p-5">
               <span className="mb-8 block size-2 rounded-full bg-primary" aria-hidden="true" />
-              <p className="font-heading text-xl font-medium leading-snug tracking-[-0.01em] text-card-foreground">
+              <p className="font-heading text-lg font-medium leading-snug tracking-[-0.01em] text-card-foreground">
                 {item}
               </p>
             </div>

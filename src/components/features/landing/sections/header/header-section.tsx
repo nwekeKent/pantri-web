@@ -23,7 +23,7 @@ export function HeaderSection() {
             FAQ
           </a>
         </nav>
-        <Button asChild size="sm">
+        <Button asChild>
           <Link to="/login">Open Pantri</Link>
         </Button>
       </div>
