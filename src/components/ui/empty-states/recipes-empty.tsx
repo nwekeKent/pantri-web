@@ -9,7 +9,7 @@ interface RecipesEmptyProps {
 
 export function RecipesEmpty({ onSaveRecipe }: RecipesEmptyProps) {
   return (
-    <div className="flex h-[70vh] flex-col items-center justify-center gap-8 text-center">
+    <div className="flex min-h-[calc(var(--app-viewport-height)-12rem)] flex-col items-center justify-center gap-8 py-8 text-center">
       {/* SVG illustration */}
       <RecipesEmptySvg className="h-15 w-auto max-w-full text-para/30 dark:text-card" />
 
@@ -29,7 +29,7 @@ export function RecipesEmpty({ onSaveRecipe }: RecipesEmptyProps) {
         <Button size="lg" onClick={onSaveRecipe}>
           <Icon icon={Add01Icon} data-icon="inline-start" />
           Save first recipe
-        </Button>h
+        </Button>
       </div>
 
       {/* Tips */}

@@ -59,7 +59,7 @@ export function GlobalSearchDialog({
             </InputGroup>
           </div>
 
-          <div className="max-h-[min(32rem,calc(100dvh-10rem))] overflow-y-auto p-2">
+          <div className="max-h-[min(32rem,calc(var(--app-viewport-height)-10rem))] overflow-y-auto p-2">
             {isLoading && !hasQuery ? (
               <SearchState title="Loading your pantry..." />
             ) : !hasQuery ? (

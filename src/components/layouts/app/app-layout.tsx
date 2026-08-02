@@ -38,18 +38,18 @@ export const AppLayout = () => {
 
   if (isLoading || !isAuthenticated) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-background px-4 text-center text-sm text-para">
+      <div className="flex min-h-[var(--app-viewport-height)] items-center justify-center bg-background px-4 text-center text-sm text-para">
         Checking sign in…
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col min-h-dvh">
+    <div className="flex min-h-[var(--app-viewport-height)] flex-col">
       <AppHeader onOpenSearch={() => setSearchOpen(true)} />
       <GlobalSearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
       <OfflineBanner />
-      <main className="flex-1 pt-[calc(6rem+env(safe-area-inset-top))] px-4 md:px-[10%] pb-24">
+      <main className="flex-1 px-4 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-[calc(6rem+env(safe-area-inset-top))] md:px-[10%]">
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}

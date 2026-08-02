@@ -77,7 +77,7 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
 
   if (!category) {
     return (
-      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 text-center">
+      <div className="flex min-h-[calc(var(--app-viewport-height)-12rem)] flex-col items-center justify-center gap-4 text-center">
         <div className="flex flex-col gap-1">
           <h1 className="text-lg font-semibold text-foreground">
             Category not found

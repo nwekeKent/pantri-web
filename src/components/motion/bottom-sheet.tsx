@@ -151,8 +151,11 @@ export function BottomSheet({
   const snapValue = snapPoints[snap];
   const heightStyle =
     snapValue === "auto"
-      ? { maxHeight: "92vh" }
-      : { height: `${snapValue * 100}vh` };
+      ? { maxHeight: "calc(var(--app-viewport-height) - env(safe-area-inset-top))" }
+      : {
+          height: `${snapValue * 100}dvh`,
+          maxHeight: "calc(var(--app-viewport-height) - env(safe-area-inset-top))",
+        };
 
   // Portal to <body>: an ancestor with backdrop-filter or transform becomes
   // the containing block for fixed descendants, which would position the
@@ -232,7 +235,7 @@ export function BottomSheet({
               ) : null}
             </div>
             {/* overscroll-contain stops boundary scrolls from chaining to the page. */}
-            <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
+            <div className="flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
               {children}
             </div>
           </motion.div>

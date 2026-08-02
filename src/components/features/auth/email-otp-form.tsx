@@ -7,7 +7,6 @@ import { OTPInput } from "@/components/motion/otp-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RequiredLabel } from "@/components/ui/required-label";
-import { getErrorMessage } from "@/lib/utils";
 import {
   emailAuthSchema,
   type EmailAuthFormValues,
@@ -61,7 +60,10 @@ export function EmailOtpForm({
       setVerificationError(null);
       setResendSeconds(30);
     } catch (err) {
-      toast.error(`Could not send verification code: ${getErrorMessage(err)}`);
+      if (import.meta.env.DEV) {
+        console.error("Could not send verification code", err);
+      }
+      toast.error("We couldn't send a code right now. Please try again.");
     }
   });
 
@@ -84,7 +86,12 @@ export function EmailOtpForm({
       await signIn("resend-otp", formData);
       await onVerified(sentTo);
     } catch (err) {
-      setVerificationError(getErrorMessage(err));
+      if (import.meta.env.DEV) {
+        console.error("Could not verify code", err);
+      }
+      setVerificationError(
+        "That code is incorrect or has expired. Check it and try again.",
+      );
     } finally {
       setIsVerifying(false);
     }
@@ -114,13 +121,7 @@ export function EmailOtpForm({
             autoFocus
             disabled={isVerifying}
             className="w-full items-center mt-4"
-            aria-describedby={verificationError ? "otp-error" : undefined}
           />
-          {verificationError ? (
-            <span id="otp-error" className="sr-only" role="alert">
-              {verificationError}
-            </span>
-          ) : null}
           <Button type="submit" className="h-11 w-full mt-4" disabled={isVerifying}>
             {isVerifying ? "Verifying…" : submitLabel}
           </Button>

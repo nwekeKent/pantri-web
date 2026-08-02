@@ -9,7 +9,7 @@ interface PantriEmptyProps {
 
 export function PantriEmpty({ onAddItem }: PantriEmptyProps) {
   return (
-    <div className="flex flex-col h-[70vh] items-center justify-center gap-8 text-center">
+    <div className="flex min-h-[calc(var(--app-viewport-height)-12rem)] flex-col items-center justify-center gap-8 py-8 text-center">
       {/* SVG illustration */}
 
       <PantriEmptySvg className="w-auto max-w-full h-15 text-para/30 dark:text-card" />

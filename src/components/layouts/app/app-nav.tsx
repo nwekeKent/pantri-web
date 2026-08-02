@@ -26,7 +26,7 @@ export const AppNav = () => {
   const { pathname } = useLocation();
 
   return (
-    <nav className="fixed bottom-5 left-1/2 -translate-x-1/2 flex items-center gap-1 rounded-lg border border-border bg-card/20 px-1.5 py-1.5 shadow-lg backdrop-blur-xl backdrop-saturate-250 min-h-11.5">
+    <nav className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex min-h-11.5 -translate-x-1/2 items-center gap-1 rounded-lg border border-border bg-card/20 px-1.5 py-1.5 shadow-lg backdrop-blur-xl backdrop-saturate-250">
       {navItems.map((item) => {
         const isActive =
           pathname === item.to ||

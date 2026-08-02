@@ -15,7 +15,7 @@ export function AuthLayout({
   const logoSrc = resolvedTheme === "dark" ? LogoLight : LogoDark;
 
   return (
-    <main className="relative flex min-h-dvh items-center justify-center bg-background px-5 py-12 text-foreground sm:px-6">
+    <main className="relative flex min-h-[var(--app-viewport-height)] items-center justify-center bg-background px-5 pb-[calc(3rem+env(safe-area-inset-bottom))] pt-[calc(3rem+env(safe-area-inset-top))] text-foreground sm:px-6">
       <div className="absolute right-4 top-4 md:right-6 md:top-6">
         <ThemeToggle
           variant="circle-blur"

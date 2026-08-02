@@ -373,9 +373,10 @@ export function OTPInput({
 
       {message ? (
         <p
+          role={status === "error" ? "alert" : undefined}
           aria-live="polite"
           className={cn(
-            "text-sm",
+            "max-w-full text-center text-sm leading-5",
             showSuccess
               ? "text-emerald-500"
               : status === "error"
