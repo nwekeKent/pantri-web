@@ -48,10 +48,10 @@ export function DashboardStats({ stats }: DashboardStatsProps) {
       {items.map((item, index) => (
         <motion.div
           key={item.label}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           transition={{ duration: 0.22, delay: index * 0.04, ease: "easeOut" }}
-          className="group rounded-lg border border-border bg-card p-4 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-sm"
+          className="rounded-lg border border-border bg-card p-4"
         >
           <div className="flex items-start justify-between gap-3">
             <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-para">
@@ -59,7 +59,7 @@ export function DashboardStats({ stats }: DashboardStatsProps) {
             </p>
             <span
               className={cn(
-                "grid size-8 shrink-0 place-items-center rounded-lg transition-transform duration-200 group-hover:scale-105",
+                "grid size-8 shrink-0 place-items-center rounded-lg",
                 item.iconBackground,
                 item.iconColor,
               )}

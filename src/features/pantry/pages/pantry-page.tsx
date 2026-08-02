@@ -19,10 +19,10 @@ export function PantryPage() {
   if (householdLoading || dashboardLoading) {
     return (
       <div className="flex flex-col gap-6">
-        <div className="grid grid-cols-3 gap-3">
-          <Skeleton className="h-20 w-full rounded-lg" />
-          <Skeleton className="h-20 w-full rounded-lg" />
-          <Skeleton className="h-20 w-full rounded-lg" />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <Skeleton className="h-28 w-full rounded-lg" />
+          <Skeleton className="h-28 w-full rounded-lg" />
+          <Skeleton className="h-28 w-full rounded-lg" />
         </div>
         <div className="flex items-center justify-between">
           <Skeleton className="h-5 w-28" />

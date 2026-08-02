@@ -38,10 +38,10 @@ export function ListCard({ list, index, originBreakdown }: ListCardProps) {
         params={{ listId: list._id }}
         className={cn(
           "group block rounded-lg border bg-card p-4",
-          "transition-all duration-200 active:scale-[0.98]",
+          "transition-colors duration-200",
           isRestock
-            ? "border-primary/20 hover:border-primary/40 hover:shadow-lg"
-            : "border-border hover:border-primary/30 hover:shadow-lg",
+            ? "border-primary/20 hover:border-primary/40"
+            : "border-border hover:border-primary/30",
         )}
       >
         {/* Header */}
@@ -62,11 +62,15 @@ export function ListCard({ list, index, originBreakdown }: ListCardProps) {
               </p>
             </div>
           </div>
-          {list.archivedAt && (
+          {isRestock ? (
+            <span className="shrink-0 rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+              Auto generated
+            </span>
+          ) : list.archivedAt ? (
             <span className="shrink-0 rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[11px] text-para">
               Archived
             </span>
-          )}
+          ) : null}
         </div>
 
         {/* Progress bar */}
