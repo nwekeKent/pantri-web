@@ -34,7 +34,7 @@ export const featureSections = [
       "Save household recipes",
       "Store ingredients with units",
       "Add ingredients to shopping lists",
-      "Stop retyping the same shop",
+      "Stop retyping the same ingredients every time",
     ],
     visual: "recipes",
   },

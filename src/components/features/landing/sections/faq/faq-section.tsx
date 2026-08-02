@@ -5,7 +5,7 @@ const faqs = [
   {
     question: "How do I sign in?",
     answer:
-      "Enter your email and Pantri sends a one-time verification code. No password to remember.",
+      "Enter your email and we'll send a one-time verification code. No password to remember.",
   },
   {
     question: "Can I share Pantri with my household?",

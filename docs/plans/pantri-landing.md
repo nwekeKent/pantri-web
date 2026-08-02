@@ -41,7 +41,7 @@ Pantri is a shared household pantry app for pantry inventory, shopping lists, re
 
 Primary promise:
 
-> Know what's in the kitchen before you shop.
+> One kitchen. Everyone in the loop.
 
 Expanded promise:
 
@@ -96,7 +96,7 @@ FOR THE PEOPLE WHO SHARE A KITCHEN
 Heading:
 
 ```txt
-Know what's in the kitchen before you shop.
+One kitchen. Everyone in the loop.
 ```
 
 Copy:
@@ -124,10 +124,10 @@ Use three product truths instead of abstract metrics:
 One shared view
 Inventory, lists, and recipes stay connected.
 
-Fewer duplicate buys
+No more buying what you already have
 Check what's already at home before you shop.
 
-Made for households
+Built for shared kitchens
 Invite partners, roommates, or family.
 ```
 
@@ -150,7 +150,7 @@ When one person knows what's left, everyone else has to guess. Pantri gives the 
 Supporting points:
 
 - See what is already in stock.
-- Notice what is running low.
+- See what's running low before it runs out.
 - Avoid buying the same thing twice.
 - Keep pantry items connected to shopping lists.
 
@@ -225,7 +225,7 @@ Supporting points:
 - Save household recipes.
 - Store ingredients with amounts and units.
 - Add ingredients to restock or custom lists.
-- Stop retyping the same shop.
+- Stop retyping the same ingredients every time.
 
 Asset placeholder: recipe detail paired with the add-to-list sheet.
 
@@ -256,7 +256,7 @@ Asset placeholder: members/settings screen with invite state and roles.
 
 ### 9. Mobile And Offline
 
-Eyebrow: `Mobile and offline`.
+Eyebrow: `When you're shopping`.
 
 Heading:
 
@@ -267,15 +267,14 @@ Take Pantri into the aisle.
 Copy:
 
 ```txt
-Install Pantri on your phone, check recently loaded pantry data when the connection drops, and make changes when you're back online.
+Install Pantri on your phone, check what you have when the connection drops, and make changes when you're back online.
 ```
 
 Supporting points:
 
-- Installable PWA.
-- Mobile-first layout.
-- Cached read-only data.
-- Clear offline status in the header.
+- Install Pantri on your phone.
+- Works in the aisle, even without signal.
+- Changes wait until you're back online.
 
 Asset placeholder: mobile pantry screen showing the real read-only offline status strip.
 
@@ -285,7 +284,7 @@ Use an accessible accordion with one answer open at a time.
 
 ```txt
 How do I sign in?
-Enter your email and Pantri sends a one-time verification code. No password to remember.
+Enter your email and we'll send a one-time verification code. No password to remember.
 
 Can I share Pantri with my household?
 Yes. Owners can create secure invite links and assign editor or viewer access.
@@ -305,7 +304,7 @@ Yes. Pantri is a mobile-first PWA that can be installed from a supported browser
 Heading:
 
 ```txt
-Make the next shop easier for everyone.
+Make every shop easier than the last.
 ```
 
 Copy:
@@ -319,7 +318,7 @@ CTA: `Open Pantri` → `/login`.
 Footer tagline:
 
 ```txt
-One shared place for the kitchen.
+Your pantry shouldn't live in one person's head.
 ```
 
 ## Asset Skeletons

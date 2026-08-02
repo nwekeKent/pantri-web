@@ -2,7 +2,7 @@ import { SectionLabel } from "../../components";
 
 const whyItems = [
   "See what is already in stock",
-  "Notice what is running low",
+  "See what's running low before it runs out",
   "Avoid buying the same thing twice",
   "Keep pantry items connected to lists",
 ];

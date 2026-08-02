@@ -4,11 +4,11 @@ const proofItems = [
     label: "Inventory, lists, and recipes stay connected.",
   },
   {
-    value: "Fewer duplicate buys",
+    value: "No more buying what you already have",
     label: "Check what is already at home before you shop.",
   },
   {
-    value: "Made for households",
+    value: "Built for shared kitchens",
     label: "Invite partners, roommates, or family.",
   },
 ];
