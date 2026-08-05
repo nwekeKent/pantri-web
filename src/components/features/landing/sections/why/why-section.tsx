@@ -1,10 +1,17 @@
+import {
+  Alert01Icon,
+  Copy02Icon,
+  Link03Icon,
+  RefrigeratorIcon,
+} from "@hugeicons/core-free-icons";
+import { Icon } from "@/components/ui/icon";
 import { SectionLabel } from "../../components";
 
 const whyItems = [
-  "See what is already in stock",
-  "See what's running low before it runs out",
-  "Avoid buying the same thing twice",
-  "Keep pantry items connected to lists",
+  { text: "See what is already in stock", icon: RefrigeratorIcon },
+  { text: "See what's running low before it runs out", icon: Alert01Icon },
+  { text: "Avoid buying the same thing twice", icon: Copy02Icon },
+  { text: "Keep pantry items connected to lists", icon: Link03Icon },
 ];
 
 export function WhySection() {
@@ -29,10 +36,15 @@ export function WhySection() {
         </p>
         <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
           {whyItems.map((item) => (
-            <div key={item} className="bg-card p-5">
-              <span className="mb-8 block size-2 rounded-full bg-primary" aria-hidden="true" />
+            <div key={item.text} className="bg-card p-5">
+              <div
+                className="mb-8 grid size-10 place-items-center rounded-sm bg-background text-primary"
+                aria-hidden="true"
+              >
+                <Icon icon={item.icon} size={20} strokeWidth={1.5} />
+              </div>
               <p className="font-heading text-sm font-medium leading-snug tracking-[-0.01em] text-card-foreground">
-                {item}
+                {item.text}
               </p>
             </div>
           ))}
