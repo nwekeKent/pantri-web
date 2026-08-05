@@ -3,8 +3,6 @@ import ReactDOM from "react-dom/client";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import { registerSW } from "virtual:pwa-register";
-import "@fontsource-variable/bricolage-grotesque/wght.css";
-import "@fontsource-variable/inter/wght.css";
 
 import "./index.css";
 import { Toaster } from "@/components/ui/sonner";

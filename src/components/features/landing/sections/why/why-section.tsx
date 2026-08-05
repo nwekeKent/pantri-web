@@ -21,10 +21,10 @@ export function WhySection() {
       </div>
       <div className="flex flex-col gap-8">
         <h2 className="max-w-2xl text-balance font-heading text-4xl font-medium leading-[1.05] tracking-[-0.035em] sm:text-5xl">
-          Your pantry shouldn&apos;t live in one person&apos;s head.
+          Your pantry shouldn't live in one person's head.
         </h2>
         <p className="max-w-2xl text-pretty text-base leading-relaxed text-para">
-          When one person knows what&apos;s left, everyone else has to guess. Pantri
+          When one person knows what's left, everyone else has to guess. Pantri
           gives the household one current place to check, update, and shop from.
         </p>
         <div className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">

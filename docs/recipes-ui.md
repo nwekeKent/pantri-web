@@ -95,7 +95,7 @@ interface RecipeSummary {
 ## Design System Compliance
 
 - **Tokens**: `bg-background`, `text-foreground`, `text-para`, `bg-card`, `border-border`, `text-primary`, `bg-primary`
-- **Typography**: Bricolage Grotesk (headings), Work Sans (body)
+- **Typography**: Cera Round across headings and body text
 - **Motion**: Staggered card entrance, spring for interactive elements
 - **Icons**: `@hugeicons/core-free-icons` via `<Icon />` wrapper
 - **Card style**: `rounded-lg border border-border bg-card`

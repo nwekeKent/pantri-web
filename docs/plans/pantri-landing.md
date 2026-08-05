@@ -31,7 +31,7 @@ Do not carry over Talise's crypto/fintech visual language. Remove the following 
 - Use the shared `Button` component for every CTA.
 - Use `rounded-lg` or the existing shared radius for buttons, screenshot frames, and cards.
 - Use existing UI primitives from `src/components/ui/`, especially `Button` and `Skeleton`.
-- Keep Bricolage Grotesque for headings and Inter for body copy.
+- Use Cera Round for headings and body copy.
 - Keep borders and dividers restrained. The product screenshots should provide most of the visual interest.
 - Use real Pantri UI assets when available. Until then, use labeled skeleton placeholders that preserve the intended composition and dimensions.
 

@@ -14,7 +14,7 @@ export function HeroSection() {
           </h1>
           <p className="max-w-xl text-pretty text-base leading-relaxed text-para sm:text-lg">
             Pantri connects your pantry, shopping lists, and recipes so everyone
-            can see what&apos;s running low, what&apos;s already on the list, and what
+            can see what's running low, what's already on the list, and what
             dinner needs.
           </p>
           <div className="flex flex-col gap-3 landing-page-reveal landing-page-reveal-delay-2 sm:flex-row sm:items-center">

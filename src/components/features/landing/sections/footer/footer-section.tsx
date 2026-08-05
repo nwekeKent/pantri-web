@@ -9,7 +9,7 @@ export function FooterSection() {
             Pantri
           </Link>
           <p className="text-sm leading-relaxed text-para">
-            Your pantry shouldn&apos;t live in one person&apos;s head.
+            Your pantry shouldn't live in one person's head.
           </p>
         </div>
         <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-para">

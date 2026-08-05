@@ -10,7 +10,7 @@ export function HeaderSection() {
   const logoSrc = resolvedTheme === "dark" ? LogoLight : LogoDark;
 
   return (
-    <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur-xl">
+    <header className="sticky top-0 z-20 border-b border-border bg-background/20 backdrop-blur-xl backdrop-saturate-150">
       <div className="relative flex h-[72px] items-center justify-between px-4 sm:px-8 lg:px-10">
         <Link to="/" aria-label="Pantri home">
           <img src={logoSrc} alt="Pantri" className="h-8 w-auto" />

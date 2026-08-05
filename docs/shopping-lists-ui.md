@@ -21,7 +21,7 @@ The Shopping Lists module is Pantree's collaborative list manager. It supports a
 ## Design System Compliance
 
 - **Tokens**: `bg-background`, `text-foreground`, `text-para`, `bg-card`, `border-border`, `text-primary`, `bg-primary`
-- **Typography**: Bricolage Grotesk (headings), Work Sans (body)
+- **Typography**: Cera Round across headings and body text
 - **Motion**: `motion.div` for page transitions, `layout` for list reorders, spring for checkbox checkmark
 - **Icons**: `@hugeicons/core-free-icons` via `<Icon />` wrapper
 - **Elevation**: Cards use `bg-card` + `border-border` + `hover:shadow-lg`. No dark: variants.

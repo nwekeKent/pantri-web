@@ -1,10 +1,62 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap');
-
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+
+@font-face {
+    font-family: "Cera Round";
+    src: url("./assets/fonts/cera-round/CeraRoundProThin.otf") format("opentype");
+    font-style: normal;
+    font-weight: 100;
+    font-display: swap;
+    unicode-range: U+0041-005A, U+0061-007A, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF, U+0100-024F, U+1E00-1EFF;
+}
+
+@font-face {
+    font-family: "Cera Round";
+    src: url("./assets/fonts/cera-round/CeraRoundProLight.otf") format("opentype");
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+    unicode-range: U+0041-005A, U+0061-007A, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF, U+0100-024F, U+1E00-1EFF;
+}
+
+@font-face {
+    font-family: "Cera Round";
+    src: url("./assets/fonts/cera-round/CeraRoundProRegular.otf") format("opentype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+0041-005A, U+0061-007A, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF, U+0100-024F, U+1E00-1EFF;
+}
+
+@font-face {
+    font-family: "Cera Round";
+    src: url("./assets/fonts/cera-round/CeraRoundProMedium.otf") format("opentype");
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    unicode-range: U+0041-005A, U+0061-007A, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF, U+0100-024F, U+1E00-1EFF;
+}
+
+@font-face {
+    font-family: "Cera Round";
+    src: url("./assets/fonts/cera-round/CeraRoundProBold.otf") format("opentype");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    unicode-range: U+0041-005A, U+0061-007A, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF, U+0100-024F, U+1E00-1EFF;
+}
+
+@font-face {
+    font-family: "Cera Round";
+    src: url("./assets/fonts/cera-round/CeraRoundProBlack.otf") format("opentype");
+    font-style: normal;
+    font-weight: 900;
+    font-display: swap;
+    unicode-range: U+0041-005A, U+0061-007A, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF, U+0100-024F, U+1E00-1EFF;
+}
 
 
 :root {
@@ -36,7 +88,7 @@
 
     --apple-dark: #292929;
 
-    --font-body: "Inter", sans-serif;
+    --font-body: "Cera Round", sans-serif;
 
     /* Preserve the light palette for routes that intentionally ignore app theme. */
     --light-background: var(--background);
@@ -89,7 +141,7 @@
 }
 
 @theme inline {
-    --font-heading: "Bricolage Grotesque", sans-serif;
+    --font-heading: "Cera Round", sans-serif;
     --font-body: var(--font-body);
 
     --color-chart-5: var(--chart-5);
@@ -128,6 +180,12 @@
     * {
         @apply border-border outline-ring/50;
     }
+
+    ::selection {
+        background-color: var(--primary);
+        color: var(--primary-foreground);
+    }
+
     body {
         @apply antialiased bg-background text-foreground;
         font-family: var(--font-body);
