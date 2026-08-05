@@ -1,4 +1,6 @@
 import { LandingAssetSkeleton, SectionLabel } from "../../components";
+import offlineDark from "@/assets/pantri-mockups/offline-dark.webp";
+import offlineLight from "@/assets/pantri-mockups/offline-light.webp";
 
 const mobileReadyItems = [
   "Install Pantri on your phone",
@@ -25,6 +27,8 @@ export function MobileReadySection() {
             label="Offline pantry state"
             detail="Your pantry, even when the connection drops"
             variant="screen"
+            lightSrc={offlineLight}
+            darkSrc={offlineDark}
           />
         </div>
         <div className="grid content-start gap-3 text-sm leading-relaxed text-para">

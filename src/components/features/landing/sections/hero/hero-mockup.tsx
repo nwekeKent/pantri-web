@@ -1,4 +1,6 @@
 import { LandingAssetSkeleton } from "../../components";
+import heroDark from "@/assets/pantri-mockups/hero-collage.webp";
+import heroLight from "@/assets/pantri-mockups/hero-collage-light.webp";
 
 export function HeroMockup() {
   return (
@@ -7,6 +9,8 @@ export function HeroMockup() {
         label="Hero product collage"
         detail="Pantry, shopping list, and recipe screens"
         variant="hero"
+        lightSrc={heroLight}
+        darkSrc={heroDark}
         className="min-h-[280px] sm:min-h-[420px]"
       />
     </div>

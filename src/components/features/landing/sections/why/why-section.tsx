@@ -31,7 +31,7 @@ export function WhySection() {
           {whyItems.map((item) => (
             <div key={item} className="bg-card p-5">
               <span className="mb-8 block size-2 rounded-full bg-primary" aria-hidden="true" />
-              <p className="font-heading text-lg font-medium leading-snug tracking-[-0.01em] text-card-foreground">
+              <p className="font-heading text-sm font-medium leading-snug tracking-[-0.01em] text-card-foreground">
                 {item}
               </p>
             </div>

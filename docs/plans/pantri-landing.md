@@ -326,14 +326,20 @@ Your pantry shouldn't live in one person's head.
 The first implementation must reserve space for these assets without inventing final visuals:
 
 ```txt
-public/landing/hero-collage.png
-public/landing/pantry-screen.png
-public/landing/lists-screen.png
-public/landing/recipes-screen.png
-public/landing/recipe-to-list.png
-public/landing/household-screen.png
-public/landing/offline-screen.png
-public/landing/og-image.png
+src/assets/pantri-mockups/hero-collage-light.webp
+src/assets/pantri-mockups/hero-collage.webp
+src/assets/pantri-mockups/pantry-light.webp
+src/assets/pantri-mockups/pantry-dark.webp
+src/assets/pantri-mockups/lists-light.webp
+src/assets/pantri-mockups/lists-dark.webp
+src/assets/pantri-mockups/recipes-light.webp
+src/assets/pantri-mockups/recipes-dark.webp
+src/assets/pantri-mockups/push-to-list-light.webp
+src/assets/pantri-mockups/push-to-list-dark.webp
+src/assets/pantri-mockups/household-light.webp
+src/assets/pantri-mockups/household-dark.webp
+src/assets/pantri-mockups/offline-light.webp
+src/assets/pantri-mockups/offline-dark.webp
 ```
 
 Skeleton requirements:
@@ -350,13 +356,14 @@ Skeleton requirements:
 - Pantry dashboard: categories, quantities, low-stock state, and summary stats.
 - Pantry item detail: amount, unit, threshold, and restock control.
 - Shopping list detail: ticked and unticked items with origins.
-- Recipe detail: ingredients, amounts, and add-to-list action.
-- Add-to-list sheet: restock and custom list choices.
+- Recipe detail: ingredients, amounts, and add-to-list action in one phone mockup.
+- Add-to-list sheet: retained as an optional future interaction asset.
 - Household settings: member list, roles, and invite card.
 - Offline pantry state: cached data and the read-only header strip.
 - Open Graph image: logo, headline, and product collage.
 
-Use real Pantri UI captures or faithful Figma recreations. Generate at 2x resolution, use light-mode product screens, and remove personal data.
+Use real Pantri UI captures or faithful Figma recreations. Generate at 2x resolution, use matching light/dark product screens, and remove personal data.
+The dark pantry asset must be named `pantry-dark.webp`; avoid the previous `panrry-dark.png` typo.
 
 ## Implementation Rules
 
@@ -364,7 +371,7 @@ Use real Pantri UI captures or faithful Figma recreations. Generate at 2x resolu
 - Use `Skeleton` from `src/components/ui/skeleton.tsx` for missing assets.
 - Remove `BracketButton` usage and delete the component if no other consumer remains.
 - Use `bg-background`, `bg-card`, `text-foreground`, `text-para`, `border-border`, and `bg-primary` wherever applicable.
-- Keep the landing page light-only with no theme toggle.
+- Keep the landing page theme-aware with the shared `ThemeToggle` and theme-specific product assets.
 - Keep the hero copy above the asset area on desktop and mobile.
 - Keep the landing page responsive at 320px width.
 - Respect reduced motion and keyboard focus.

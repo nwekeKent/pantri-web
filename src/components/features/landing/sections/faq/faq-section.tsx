@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { BouncyAccordion } from "@/components/motion/bouncy-accordion";
 import { SectionLabel } from "../../components";
 
 const faqs = [
@@ -30,8 +30,6 @@ const faqs = [
 ];
 
 export function FaqSection() {
-  const [openIndex, setOpenIndex] = useState(0);
-
   return (
     <section
       id="faq"
@@ -44,41 +42,23 @@ export function FaqSection() {
             Clear answers before you open the app.
           </h2>
         </div>
-        <div className="overflow-hidden rounded-lg border border-border bg-border">
-          {faqs.map((item, index) => {
-            const isOpen = openIndex === index;
-            const answerId = `landing-faq-answer-${index}`;
-
-            return (
-              <article key={item.question} className="border-b border-border last:border-b-0">
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  aria-controls={answerId}
-                  className="flex w-full items-center justify-between gap-6 bg-card px-5 py-5 text-left transition-colors hover:bg-muted sm:px-6"
-                  onClick={() => setOpenIndex(isOpen ? -1 : index)}
-                >
-                  <span className="text-pretty font-heading text-lg font-medium leading-snug tracking-[-0.01em] text-card-foreground sm:text-xl">
-                    {item.question}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="text-xl font-light text-primary"
-                  >
-                    {isOpen ? "−" : "+"}
-                  </span>
-                </button>
-                <div
-                  id={answerId}
-                  hidden={!isOpen}
-                  className="bg-card px-5 pb-5 text-sm leading-relaxed text-para sm:px-6"
-                >
-                  {item.answer}
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        <BouncyAccordion
+          items={faqs.map((item) => ({
+            id: item.question.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+            title: item.question,
+            description: item.answer,
+          }))}
+          className="overflow-hidden rounded-lg"
+          classNames={{
+            trigger:
+              "min-h-[64px] px-5 text-left hover:bg-muted/70 sm:px-6",
+            title:
+              "whitespace-normal text-pretty font-heading text-base font-medium leading-snug tracking-[-0.01em] text-card-foreground",
+            chevron: "text-primary",
+            content: "bg-card",
+            description: "text-sm leading-relaxed text-para",
+          }}
+        />
       </div>
     </section>
   );
