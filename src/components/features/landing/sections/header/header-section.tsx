@@ -36,7 +36,7 @@ export function HeaderSection() {
             className="rounded-lg border border-border bg-background p-2.5 text-para hover:text-foreground"
             iconClassName="h-5 w-5"
           />
-          <Button asChild size="default">
+          <Button asChild size="default" className="landing-pressable">
             <Link to="/login">Open Pantri</Link>
           </Button>
         </div>

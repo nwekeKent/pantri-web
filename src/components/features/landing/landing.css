@@ -13,48 +13,23 @@
   color-scheme: light;
 }
 
-.landing-page-reveal {
-  animation: landing-reveal 700ms cubic-bezier(0.23, 1, 0.32, 1) both;
+.landing-page .landing-pressable {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
 }
 
-.landing-page-reveal-delay-1 { animation-delay: 80ms; }
-.landing-page-reveal-delay-2 { animation-delay: 150ms; }
-.landing-page-reveal-delay-3 { animation-delay: 220ms; }
-
-.landing-hover-lift {
-  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
-    box-shadow 220ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .landing-hover-lift:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 20px 50px color-mix(in oklch, var(--foreground) 10%, transparent);
-  }
+.landing-page .landing-pressable:active {
+  transform: translateY(1px) scale(0.98);
 }
 
 .landing-asset-skeleton {
   background: var(--card);
 }
 
-@keyframes landing-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .landing-page-reveal,
-  .landing-asset-skeleton {
-    animation: none;
-  }
-
-  .landing-hover-lift {
+  .landing-page .landing-pressable {
     transition: none;
   }
 

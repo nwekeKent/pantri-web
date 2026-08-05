@@ -197,6 +197,8 @@
     html {
         min-height: 100%;
         scrollbar-width: none;
+        scroll-behavior: smooth;
+        scroll-padding-top: 72px;
     }
 
     body,
@@ -236,13 +238,12 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 /* Firefox */
-input[type="number"] {
+    input[type="number"] {
     -moz-appearance: textfield;
 }
 
-/*
-#FAFAF9
-#F0EFED
-#0d0d0c
-rgba(13,13,12,.62)
-#e5e7eb*/
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}

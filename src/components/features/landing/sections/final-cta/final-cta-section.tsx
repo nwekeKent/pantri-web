@@ -13,7 +13,7 @@ export function FinalCtaSection() {
         <p className="max-w-xl text-pretty text-base leading-relaxed text-para">
           Start with the pantry you have. Keep the household in sync from there.
         </p>
-        <Button asChild size="lg">
+        <Button asChild size="lg" className="landing-pressable">
           <Link to="/login">Open Pantri</Link>
         </Button>
       </div>
