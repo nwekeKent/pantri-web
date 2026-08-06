@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,46 @@ import { PantryItem } from "../components/pantry-item";
 import { PantryItemExpanded } from "../forms/pantry-item-expanded";
 import { usePantry, TABS } from "../hooks/use-pantry";
 import type { PantryItem as PantryItemType } from "../types";
+
+const SECTION_HEIGHT_TRANSITION = {
+  type: "spring" as const,
+  stiffness: 400,
+  damping: 40,
+};
+
+function AnimatedSectionHeight({ children }: { children: ReactNode }) {
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number>();
+
+  useLayoutEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
+
+    const updateHeight = () => {
+      const nextHeight = Math.ceil(content.getBoundingClientRect().height);
+      setHeight((currentHeight) =>
+        currentHeight === nextHeight ? currentHeight : nextHeight,
+      );
+    };
+
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(content);
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <motion.div
+      initial={false}
+      animate={{ height: height ?? "auto" }}
+      transition={SECTION_HEIGHT_TRANSITION}
+      className="overflow-hidden"
+    >
+      <div ref={contentRef}>{children}</div>
+    </motion.div>
+  );
+}
 
 export function CategoryPage({ categoryId }: { categoryId: string }) {
   const { household } = useHousehold();
@@ -196,63 +237,72 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
           {emptyItems.length > 0 && (
             <motion.div
               key="out-of-stock-section"
-              layout
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ type: "spring", stiffness: 500, damping: 30 }}
-              className="flex flex-col gap-2"
+              className="w-full"
             >
-              <h3 className="text-xs font-medium uppercase tracking-wider text-destructive">
-                Out of stock
-              </h3>
-              <div className="flex flex-col gap-2">
-                {emptyItems.map((item) => (
-                  <div key={item._id}>{renderItem(item)}</div>
-                ))}
-              </div>
+              <AnimatedSectionHeight>
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-xs font-medium uppercase tracking-wider text-destructive">
+                    Out of stock
+                  </h3>
+                  <div className="flex flex-col gap-2">
+                    {emptyItems.map((item) => (
+                      <div key={item._id}>{renderItem(item)}</div>
+                    ))}
+                  </div>
+                </div>
+              </AnimatedSectionHeight>
             </motion.div>
           )}
 
           {lowItems.length > 0 && (
             <motion.div
               key="low-section"
-              layout
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ type: "spring", stiffness: 500, damping: 30 }}
-              className="flex flex-col gap-2"
+              className="w-full"
             >
-              <h3 className="text-xs font-medium uppercase tracking-wider text-amber-500">
-                Running low
-              </h3>
-              <div className="flex flex-col gap-2">
-                {lowItems.map((item) => (
-                  <div key={item._id}>{renderItem(item)}</div>
-                ))}
-              </div>
+              <AnimatedSectionHeight>
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-xs font-medium uppercase tracking-wider text-amber-500">
+                    Running low
+                  </h3>
+                  <div className="flex flex-col gap-2">
+                    {lowItems.map((item) => (
+                      <div key={item._id}>{renderItem(item)}</div>
+                    ))}
+                  </div>
+                </div>
+              </AnimatedSectionHeight>
             </motion.div>
           )}
 
           {stockItems.length > 0 && (
             <motion.div
               key="stock-section"
-              layout
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              transition={{ type: "spring", stiffness: 500, damping: 30 }}
-              className="flex flex-col gap-2"
+              transition={{ type: "spring", stiffness: 400, damping: 40 }}
+              className="w-full"
             >
-              <h3 className="text-xs font-medium uppercase tracking-wider text-para">
-                In stock
-              </h3>
-              <div className="flex flex-col gap-2">
-                {stockItems.map((item) => (
-                  <div key={item._id}>{renderItem(item)}</div>
-                ))}
-              </div>
+              <AnimatedSectionHeight>
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-xs font-medium uppercase tracking-wider text-para">
+                    In stock
+                  </h3>
+                  <div className="flex flex-col gap-2">
+                    {stockItems.map((item) => (
+                      <div key={item._id}>{renderItem(item)}</div>
+                    ))}
+                  </div>
+                </div>
+              </AnimatedSectionHeight>
             </motion.div>
           )}
         </AnimatePresence>
