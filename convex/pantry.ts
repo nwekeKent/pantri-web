@@ -4,6 +4,7 @@ import type { MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import type { Auth } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
+import { DEFAULT_UNITS } from "./helpers/householdBootstrap";
 import { getMember, requireRole } from "./helpers/requireRole";
 
 async function getCurrentUserId(ctx: { auth: Auth }) {
@@ -122,8 +123,14 @@ export const getCategorySummaries = query({
       });
     }
 
+    const sorted = summaries.toSorted((a, b) => {
+      if (a.totalItems === 0 && b.totalItems > 0) return 1;
+      if (a.totalItems > 0 && b.totalItems === 0) return -1;
+      return a.category.order - b.category.order;
+    });
+
     return {
-      categories: summaries,
+      categories: sorted,
       stats: { totalItems, runningLow, outOfStock },
     };
   },
@@ -459,18 +466,6 @@ export const addToList = mutation({
     });
   },
 });
-
-const DEFAULT_UNITS = [
-  "g",
-  "kg",
-  "mL",
-  "L",
-  "pcs",
-  "tbsp",
-  "tsp",
-  "cups",
-  "oz",
-];
 
 // ── Units ──
 

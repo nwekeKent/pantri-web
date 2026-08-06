@@ -3,7 +3,7 @@ import { twMerge } from "tailwind-merge"
 
 const APP_ERROR_MESSAGES: Record<string, string> = {
   NOT_AUTHENTICATED:
-    "Your sign-in is still being confirmed. Please try again.",
+    "We couldn't confirm your sign-in. Sign in and try again.",
   INVITE_NOT_FOUND:
     "This invite could not be found. Ask for a new invite link.",
   INVITE_EXPIRED:
@@ -70,7 +70,7 @@ function sanitizeErrorMessage(message: string, fallback: string): string {
   if (serverMessage) {
     const readableMessage = serverMessage.trim();
     if (readableMessage === "Not authenticated") {
-      return "Your session has expired. Sign in and try again.";
+      return "We couldn't confirm your sign-in. Sign in and try again.";
     }
     if (
       readableMessage.includes("{") ||

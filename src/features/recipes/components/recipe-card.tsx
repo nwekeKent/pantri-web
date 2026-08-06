@@ -47,17 +47,17 @@ export function RecipeCard({ recipe, index }: RecipeCardProps) {
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: index * 0.06, ease: "easeOut" }}
-      className="rounded-lg border border-border bg-card p-4"
+      className="relative rounded-lg border border-border bg-card p-4"
     >
-      <div className="flex items-start justify-between gap-3">
+      <Link
+        to="/app/recipes/$recipeId"
+        params={{ recipeId: recipe._id }}
+        className="absolute inset-0 z-0"
+        aria-label={recipe.name}
+      />
+      <div className="relative z-10 flex items-start justify-between gap-3">
         <div>
-          <Link
-            to="/app/recipes/$recipeId"
-            params={{ recipeId: recipe._id }}
-            className="block"
-          >
-            <h3 className="font-semibold text-foreground">{recipe.name}</h3>
-          </Link>
+          <h3 className="font-semibold text-foreground">{recipe.name}</h3>
           <p className="mt-0.5 text-xs text-para">
             {recipe.ingredientCount} ingredients · base {recipe.baseServings}{" "}
             servings
@@ -69,7 +69,7 @@ export function RecipeCard({ recipe, index }: RecipeCardProps) {
             <Button
               variant="outline"
               size="icon"
-              className="h-8 w-8 shrink-0"
+              className="relative z-20 h-8 w-8 shrink-0"
             >
               <Icon icon={MoreVerticalIcon} size={16} />
             </Button>

@@ -36,14 +36,6 @@ export const AppLayout = () => {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  if (isLoading || !isAuthenticated) {
-    return (
-      <div className="flex min-h-[var(--app-viewport-height)] items-center justify-center bg-background px-4 text-center text-sm text-para">
-        Checking sign in…
-      </div>
-    );
-  }
-
   return (
     <div className="flex min-h-[var(--app-viewport-height)] flex-col">
       <AppHeader onOpenSearch={() => setSearchOpen(true)} />

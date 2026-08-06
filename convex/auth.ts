@@ -3,7 +3,7 @@ import type { QueryCtx } from "./_generated/server";
 import { convexAuth, getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { ResendOTP } from "./ResendOTP";
-import { createDefaultHousehold } from "./helpers/householdBootstrap";
+import { createDefaultHousehold, migrateExistingCategories } from "./helpers/householdBootstrap";
 
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
   providers: [ResendOTP],
@@ -25,7 +25,10 @@ export const getOrCreateUser = mutation({
       .query("householdMembers")
       .withIndex("by_user", (q) => q.eq("userId", userId))
       .unique();
-    if (existingMembership) return userId;
+    if (existingMembership) {
+      await migrateExistingCategories(ctx, existingMembership.householdId);
+      return userId;
+    }
 
     await createDefaultHousehold(ctx, userId);
 
