@@ -13,10 +13,12 @@ import {
 export function NewListSheet({
   open,
   onClose,
+  onExitComplete,
   onCreate,
 }: {
   open: boolean;
   onClose: () => void;
+  onExitComplete?: () => void;
   onCreate?: (name: string) => void | Promise<void>;
 }) {
   const {
@@ -43,6 +45,7 @@ export function NewListSheet({
     <BottomSheet
       open={open}
       onOpenChange={handleOpenChange}
+      onExitComplete={onExitComplete}
       title="New list"
       snapPoints={[0.32]}
     >

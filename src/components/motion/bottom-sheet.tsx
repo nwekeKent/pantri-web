@@ -28,6 +28,7 @@ export interface BottomSheetProps {
   description?: string;
   children?: ReactNode;
   className?: string;
+  onExitComplete?: () => void;
   /** Min drag distance (px) past current snap to dismiss. */
   dismissThreshold?: number;
 }
@@ -41,6 +42,7 @@ export function BottomSheet({
   description,
   children,
   className,
+  onExitComplete,
   dismissThreshold = 120,
 }: BottomSheetProps) {
   const [snap, setSnap] = useState(defaultSnap);
@@ -161,7 +163,7 @@ export function BottomSheet({
   // the containing block for fixed descendants, which would position the
   // sheet against that ancestor instead of the viewport.
   return createPortal(
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={onExitComplete}>
       {open ? (
         <div className="pointer-events-none fixed inset-0 z-50">
           <motion.div

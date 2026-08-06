@@ -17,11 +17,13 @@ import { RECIPE_UNITS } from "@/lib/constants";
 export function NewRecipeSheet({
   open,
   onClose,
+  onExitComplete,
   recipeId,
   mode,
 }: {
   open: boolean;
   onClose: () => void;
+  onExitComplete?: () => void;
   recipeId?: string;
   mode?: string;
 }) {
@@ -62,6 +64,7 @@ export function NewRecipeSheet({
     <BottomSheet
       open={open}
       onOpenChange={handleOpenChange}
+      onExitComplete={onExitComplete}
       title={sheetTitle}
       snapPoints={["auto", 0.92]}
     >

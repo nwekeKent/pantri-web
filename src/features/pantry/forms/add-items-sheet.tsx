@@ -11,10 +11,12 @@ import { useHousehold } from "@/hooks/use-household";
 export function AddItemsSheet({
   open,
   onClose,
+  onExitComplete,
   defaultCategoryId,
 }: {
   open: boolean;
   onClose: () => void;
+  onExitComplete?: () => void;
   defaultCategoryId?: string;
 }) {
   const { household } = useHousehold();
@@ -42,6 +44,7 @@ export function AddItemsSheet({
     <BottomSheet
       open={open}
       onOpenChange={handleClose}
+      onExitComplete={onExitComplete}
       title="Add pantry item"
       snapPoints={["auto", 0.92]}
     >

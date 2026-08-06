@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 export function ListOptionsSheet({
   open,
   onClose,
+  onExitComplete,
   listName,
   isRestock,
   isArchived,
@@ -18,6 +19,7 @@ export function ListOptionsSheet({
 }: {
   open: boolean;
   onClose: () => void;
+  onExitComplete?: () => void;
   listName: string;
   isRestock?: boolean;
   isArchived?: boolean;
@@ -34,6 +36,7 @@ export function ListOptionsSheet({
       <BottomSheet
         open={open}
         onOpenChange={onClose}
+        onExitComplete={onExitComplete}
         title={listName}
         snapPoints={isRestock ? [0.32] : [0.42]}
       >
