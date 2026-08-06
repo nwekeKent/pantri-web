@@ -10,6 +10,8 @@
 
 import type * as ResendOTP from "../ResendOTP.js";
 import type * as auth from "../auth.js";
+import type * as helpers_errors from "../helpers/errors.js";
+import type * as helpers_householdBootstrap from "../helpers/householdBootstrap.js";
 import type * as helpers_requireRole from "../helpers/requireRole.js";
 import type * as households from "../households.js";
 import type * as http from "../http.js";
@@ -26,6 +28,8 @@ import type {
 declare const fullApi: ApiFromModules<{
   ResendOTP: typeof ResendOTP;
   auth: typeof auth;
+  "helpers/errors": typeof helpers_errors;
+  "helpers/householdBootstrap": typeof helpers_householdBootstrap;
   "helpers/requireRole": typeof helpers_requireRole;
   households: typeof households;
   http: typeof http;

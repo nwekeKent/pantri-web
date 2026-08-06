@@ -1,14 +1,13 @@
-import { useQuery } from "convex/react";
-import { useConvexAuth } from "@convex-dev/auth/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { createQueryCacheKey } from "@/lib/offline-cache";
 import { useCachedQueryValue } from "./use-cached-query-value";
 
 // useCurrentUser exposes the caller's user document plus auth loading state.
-// Pair with the anonymous auto-sign-in in src/routes/__root.tsx.
+// Pair with the authenticated app bootstrap in src/routes/__root.tsx.
 //
 // `user` is null when:
-//   - not authenticated yet (still signing in anonymously)
+//   - not authenticated yet (still signing in)
 //   - authenticated but getOrCreateUser hasn't run yet
 //   - authenticated and onboarding completed → Doc<"users">
 export function useCurrentUser() {

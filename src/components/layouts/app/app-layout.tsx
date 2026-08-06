@@ -1,6 +1,6 @@
 import { Outlet } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useConvexAuth } from "@convex-dev/auth/react";
+import { useConvexAuth } from "convex/react";
 import { useRouter } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { AppHeader } from "@/components/layouts/app/app-header";

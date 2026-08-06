@@ -3,34 +3,11 @@ import type { QueryCtx } from "./_generated/server";
 import { convexAuth, getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { ResendOTP } from "./ResendOTP";
+import { createDefaultHousehold } from "./helpers/householdBootstrap";
 
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
   providers: [ResendOTP],
 });
-
-const DEFAULT_CATEGORIES = [
-  { name: "Produce", emoji: "🥬", color: "#7CB342" },
-  { name: "Proteins", emoji: "🥩", color: "#C85432" },
-  { name: "Dairy", emoji: "🥛", color: "#E8F4F8" },
-  { name: "Grains", emoji: "🌾", color: "#D2B48C" },
-  { name: "Snacks", emoji: "🍪", color: "#FFB74D" },
-  { name: "Condiments", emoji: "🍶", color: "#8D6E63" },
-  { name: "Beverages", emoji: "☕", color: "#42A5F5" },
-  { name: "Toiletries", emoji: "🧼", color: "#90CAF9" },
-  { name: "Personal Care", emoji: "🧴", color: "#CE93D8" },
-];
-
-const DEFAULT_UNITS = [
-  "g",
-  "kg",
-  "mL",
-  "L",
-  "pcs",
-  "tbsp",
-  "tsp",
-  "cups",
-  "oz",
-];
 
 async function getCurrentUserInner(ctx: QueryCtx) {
   const userId = await getAuthUserId(ctx);
@@ -47,46 +24,10 @@ export const getOrCreateUser = mutation({
     const existingMembership = await ctx.db
       .query("householdMembers")
       .withIndex("by_user", (q) => q.eq("userId", userId))
-      .first();
+      .unique();
     if (existingMembership) return userId;
 
-    const now = Date.now();
-    const householdId = await ctx.db.insert("households", {
-      name: "My household",
-      ownerId: userId,
-      createdAt: now,
-    });
-
-    await ctx.db.insert("householdMembers", {
-      householdId,
-      userId,
-      role: "owner",
-      joinedAt: now,
-    });
-
-    for (let i = 0; i < DEFAULT_CATEGORIES.length; i++) {
-      const cat = DEFAULT_CATEGORIES[i];
-      await ctx.db.insert("categories", {
-        householdId,
-        name: cat.name,
-        emoji: cat.emoji,
-        color: cat.color,
-        isDefault: true,
-        order: i,
-      });
-    }
-
-    for (const unitName of DEFAULT_UNITS) {
-      await ctx.db.insert("units", { householdId, name: unitName });
-    }
-
-    await ctx.db.insert("shoppingLists", {
-      householdId,
-      name: "Restock list",
-      type: "restock",
-      groupBy: "category",
-      createdAt: now,
-    });
+    await createDefaultHousehold(ctx, userId);
 
     return userId;
   },

@@ -1,5 +1,4 @@
-import { useQuery } from "convex/react";
-import { useConvexAuth } from "@convex-dev/auth/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { createQueryCacheKey } from "@/lib/offline-cache";
 import { useCachedQueryValue } from "./use-cached-query-value";
