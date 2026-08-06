@@ -1,10 +1,8 @@
 import { Controller } from "react-hook-form";
-import { motion, AnimatePresence } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RequiredLabel } from "@/components/ui/required-label";
 import { SelectInput } from "@/components/ui/select-input";
-import { cn } from "@/lib/utils";
 import { type PantryItemFormValues } from "@/lib/validations";
 import { useEditItemForm } from "../hooks/use-edit-item-form";
 import type { PantryItem } from "../types";
@@ -36,22 +34,11 @@ export function PantryItemExpanded({
   } = useEditItemForm({ item, categoryId, householdId, onSave });
 
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={`expanded-${item._id}`}
-        initial={{ opacity: 0, height: 0 }}
-        animate={{ opacity: 1, height: "auto" }}
-        exit={{ opacity: 0, height: 0 }}
-        transition={{ duration: 0.25, ease: "easeOut" }}
-        className="overflow-hidden"
-      >
-        <form
-          onSubmit={submit}
-          className={cn(
-            "rounded-lg border bg-card p-4",
-          )}
-        >
-          <div className="flex flex-col gap-3">
+    <form
+      onSubmit={submit}
+      className="rounded-xl border bg-card p-4"
+    >
+      <div className="flex flex-col gap-3">
             {/* Name */}
             <div className="flex flex-col gap-1">
               <RequiredLabel htmlFor={`edit-item-name-${item._id}`}>Name</RequiredLabel>
@@ -192,9 +179,7 @@ export function PantryItemExpanded({
                 {isSubmitting ? "Saving…" : "Save"}
               </Button>
             </div>
-          </div>
-        </form>
-      </motion.div>
-    </AnimatePresence>
+      </div>
+    </form>
   );
 }

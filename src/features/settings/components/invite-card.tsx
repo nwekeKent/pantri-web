@@ -50,7 +50,7 @@ export function InviteCard({ householdId }: { householdId: string }) {
   return (
     <section className="rounded-lg border border-primary/20 bg-card p-4 shadow-sm">
       <div className="flex items-start gap-3">
-        <div className="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary">
+        <div className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary">
           <Icon icon={Link01Icon} size={16} />
         </div>
         <div>

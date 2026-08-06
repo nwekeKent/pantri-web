@@ -80,7 +80,7 @@ export function PantryItem({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border bg-card px-4 py-3 shadow-sm",
+        "rounded-xl border border-border bg-card px-4 py-3 shadow-sm",
         status.variant === "low" && "border-amber-500",
         status.variant === "empty" && "border-destructive",
       )}

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
@@ -50,6 +50,7 @@ export function useListDetail(listId: string, categories?: PantryCategory[]) {
   const deleteMutation = useMutation(api.lists.deleteListItem);
   const clearTickedMutation = useMutation(api.lists.clearTickedItems);
   const { guardOnline } = useOfflineGuard();
+  const deletingItemIds = useRef(new Set<string>());
 
   const sortedItems = useMemo(() => {
     if (!cachedItems) return [];
@@ -70,7 +71,7 @@ export function useListDetail(listId: string, categories?: PantryCategory[]) {
   const tickedCount = cachedItems?.filter((i) => i.ticked).length ?? 0;
 
   const toggleItem = (itemId: string, ticked: boolean) => {
-    if (!guardOnline()) return;
+    if (deletingItemIds.current.has(itemId) || !guardOnline()) return;
     toggleMutation({ itemId: itemId as Id<"listItems">, ticked }).catch(
       (err) => {
         toast.error(`Could not update: ${getErrorMessage(err)}`);
@@ -88,10 +89,16 @@ export function useListDetail(listId: string, categories?: PantryCategory[]) {
   };
 
   const deleteItem = (itemId: string) => {
-    if (!guardOnline()) return;
-    deleteMutation({ itemId: itemId as Id<"listItems"> }).catch((err) => {
-      toast.error(`Could not remove: ${getErrorMessage(err)}`);
-    });
+    if (deletingItemIds.current.has(itemId) || !guardOnline()) return;
+
+    deletingItemIds.current.add(itemId);
+    deleteMutation({ itemId: itemId as Id<"listItems"> })
+      .catch((err) => {
+        toast.error(`Could not remove: ${getErrorMessage(err)}`);
+      })
+      .finally(() => {
+        deletingItemIds.current.delete(itemId);
+      });
   };
 
   const clearTicked = () => {

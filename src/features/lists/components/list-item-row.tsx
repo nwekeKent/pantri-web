@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, type MouseEvent } from "react";
 import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -33,6 +33,20 @@ export const ListItemRow = memo(function ListItemRow({
     onToggle?.(item._id, !item.ticked);
   };
 
+  const handleRowClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (!onToggle) return;
+
+    const target = event.target;
+    if (
+      target instanceof Element &&
+      target.closest("button, a, input, select, textarea, [role='button']")
+    ) {
+      return;
+    }
+
+    handleToggle();
+  };
+
   const qtyText = item.amount
     ? `${item.amount}${item.unit ? ` ${item.unit}` : ""}`
     : "";
@@ -40,7 +54,11 @@ export const ListItemRow = memo(function ListItemRow({
   return (
     <motion.div
       layout
-      className="group relative flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:border-primary/20"
+      onClick={handleRowClick}
+      className={cn(
+        "group relative flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:border-primary/20",
+        onToggle && "cursor-pointer",
+      )}
     >
       {/* Checkbox */}
       <button
@@ -49,9 +67,12 @@ export const ListItemRow = memo(function ListItemRow({
         aria-checked={item.ticked}
         aria-label={`${item.ticked ? "Uncheck" : "Check off"} ${item.name}`}
         disabled={!onToggle}
-        onClick={handleToggle}
+        onClick={(e) => {
+          e.stopPropagation();
+          handleToggle();
+        }}
         className={cn(
-          "flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 transition-all duration-200",
+          "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200",
             item.ticked
               ? "border-primary bg-primary text-primary-foreground"
               : "border-border bg-transparent hover:border-primary/50",
@@ -121,11 +142,15 @@ export const ListItemRow = memo(function ListItemRow({
       {/* Delete button */}
       {onDelete && (
         <Button
+          type="button"
           variant="ghost"
           size="icon"
           className="h-8 w-8 shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
           aria-label={`Remove ${item.name}`}
-          onClick={() => onDelete?.(item._id)}
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete?.(item._id);
+          }}
         >
           <Icon icon={Delete01Icon} size={16} />
         </Button>

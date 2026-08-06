@@ -64,10 +64,14 @@ export function ListDetailPage({ listId }: { listId: string }) {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-5 pb-24">
-        <div className="relative flex items-center justify-center py-2">
-          <Skeleton className="absolute left-0 h-9 w-24 rounded-lg" />
+        <div className="flex items-center gap-3 py-2">
+          <div className="flex flex-1 justify-start">
+            <Skeleton className="h-9 w-24 rounded-lg" />
+          </div>
           <Skeleton className="h-6 w-40" />
-          <Skeleton className="absolute right-0 h-9 w-9 rounded-lg" />
+          <div className="flex flex-1 justify-end">
+            <Skeleton className="h-9 w-9 rounded-lg" />
+          </div>
         </div>
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
@@ -151,45 +155,48 @@ export function ListDetailPage({ listId }: { listId: string }) {
 
   return (
     <div className="flex flex-col gap-5 pb-24">
-      <div className="relative flex items-center justify-center">
-        <Link
-          to="/app/shopping-lists"
-          className="absolute left-0 inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground transition-colors hover:text-primary"
-        >
-          <Icon icon={ArrowLeft01Icon} size={16} />
-          Lists
-        </Link>
-        <h1 className="min-w-0 max-w-[calc(100%-8rem)] truncate text-lg font-semibold text-foreground" title={list.name}>
-            {list.name}
-          </h1>
-
-        {!isRestock && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                className="absolute right-0 h-9 w-9"
-              >
-                <Icon icon={MoreVerticalIcon} size={18} />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="min-w-40">
-              <DropdownMenuItem onClick={handleArchive}>
-                <Icon icon={Archive01Icon} size={16} />
-                {isArchived ? "Unarchive" : "Archive"}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-               <DropdownMenuItem
-                 variant="destructive"
-                 onClick={() => setDeleteConfirmOpen(true)}
-               >
-                <Icon icon={Delete01Icon} size={16} />
-                Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
+      <div className="flex items-center gap-3">
+        <div className="flex flex-1 justify-start">
+          <Link
+            to="/app/shopping-lists"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground transition-colors hover:text-primary"
+          >
+            <Icon icon={ArrowLeft01Icon} size={16} />
+            Lists
+          </Link>
+        </div>
+        <h1 className="min-w-0 max-w-[50%] truncate text-center text-lg font-semibold text-foreground" title={list.name}>
+          {list.name}
+        </h1>
+        <div className="flex flex-1 justify-end">
+          {!isRestock && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="h-9 w-9"
+                >
+                  <Icon icon={MoreVerticalIcon} size={18} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-40">
+                <DropdownMenuItem onClick={handleArchive}>
+                  <Icon icon={Archive01Icon} size={16} />
+                  {isArchived ? "Unarchive" : "Archive"}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => setDeleteConfirmOpen(true)}
+                >
+                  <Icon icon={Delete01Icon} size={16} />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
       </div>
 
       <motion.div
@@ -220,7 +227,7 @@ export function ListDetailPage({ listId }: { listId: string }) {
       </motion.div>
 
       {isArchived && (
-        <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-sm text-amber-600 dark:text-amber-400">
+        <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-sm text-amber-600 dark:text-amber-400">
           This list is archived and read-only. Restore it to make changes.
         </div>
       )}

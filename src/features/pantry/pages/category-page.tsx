@@ -37,12 +37,9 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-8">
-        <div className="flex items-center py-2">
-          <div className="flex flex-1 justify-start">
-            <Skeleton className="h-9 w-24 rounded-lg" />
-          </div>
+        <div className="relative flex items-center justify-center py-2">
+          <Skeleton className="absolute left-0 h-9 w-24 rounded-lg" />
           <Skeleton className="h-6 w-40" />
-          <div className="flex flex-1 justify-end" />
         </div>
         <div className="flex items-center gap-3">
           <Skeleton className="h-14 w-14 rounded-lg" />
@@ -133,20 +130,17 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
   return (
     <div className="flex flex-col gap-8">
       {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="flex flex-1 justify-start">
-          <Link
-            to="/app"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground transition-colors hover:text-primary"
-          >
-            <Icon icon={ArrowLeft01Icon} size={16} />
-            Pantry
-          </Link>
-        </div>
-        <h1 className="min-w-0 max-w-[50%] truncate text-center text-lg font-semibold text-foreground" title={category.name}>
+      <div className="relative flex items-center justify-center">
+        <Link
+          to="/app"
+          className="absolute left-0 inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground transition-colors hover:text-primary"
+        >
+          <Icon icon={ArrowLeft01Icon} size={16} />
+          Pantry
+        </Link>
+        <h1 className="min-w-0 max-w-[calc(100%-8rem)] truncate text-lg font-semibold text-foreground" title={category.name}>
           {category.name}
         </h1>
-        <div className="flex flex-1 justify-end" />
       </div>
 
       {/* Category info */}

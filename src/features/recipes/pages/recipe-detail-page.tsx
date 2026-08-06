@@ -7,7 +7,7 @@ import {
   ArrowLeft01Icon,
   PencilEdit01Icon,
   Copy01Icon,
-  ArrowRight01Icon,
+  ShoppingCartCheck01Icon,
 } from "@hugeicons/core-free-icons";
 import { useHousehold } from "@/hooks/use-household";
 import { usePantryCategories } from "@/features/pantry";
@@ -26,15 +26,18 @@ export function RecipeDetailPage({ recipeId }: { recipeId: string }) {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-5 pb-24">
-        <div className="relative flex items-center justify-center py-2">
-          <Skeleton className="absolute left-0 h-9 w-24 rounded-lg" />
+        <div className="flex items-center gap-3 py-2">
+          <div className="flex flex-1 justify-start">
+            <Skeleton className="h-9 w-24 rounded-lg" />
+          </div>
           <Skeleton className="h-6 w-40" />
+          <div className="flex flex-1 justify-end" />
         </div>
         <div className="flex flex-col gap-4">
           <Skeleton className="h-4 w-48" />
           <div className="flex flex-col gap-3">
             <Skeleton className="h-3 w-20" />
-            <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
+            <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
               <div className="flex items-center justify-between">
                 <Skeleton className="h-4 w-28" />
                 <Skeleton className="h-4 w-12" />
@@ -80,17 +83,23 @@ export function RecipeDetailPage({ recipeId }: { recipeId: string }) {
 
   return (
     <div className="flex flex-col gap-5 pb-24">
-      <div className="relative flex items-center justify-center">
-        <Link
-          to="/app/recipes"
-          className="absolute left-0 inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground transition-colors hover:text-primary"
+      <div className="flex items-center gap-3">
+        <div className="flex flex-1 justify-start">
+          <Link
+            to="/app/recipes"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground transition-colors hover:text-primary"
+          >
+            <Icon icon={ArrowLeft01Icon} size={16} />
+            Recipes
+          </Link>
+        </div>
+        <h1
+          className="min-w-0 max-w-[50%] truncate text-center text-lg font-semibold text-foreground"
+          title={recipe.name}
         >
-          <Icon icon={ArrowLeft01Icon} size={16} />
-          Recipes
-        </Link>
-        <h1 className="min-w-0 max-w-[calc(100%-8rem)] truncate text-lg font-semibold text-foreground" title={recipe.name}>
           {recipe.name}
         </h1>
+        <div className="flex flex-1 justify-end" />
       </div>
 
       <motion.div
@@ -105,10 +114,12 @@ export function RecipeDetailPage({ recipeId }: { recipeId: string }) {
         <div className="flex flex-col gap-3">
           {grouped.map(([categoryName, ingredients]) => (
             <div key={categoryName} className="flex flex-col gap-2">
-              <h3 className="text-xs font-medium text-para uppercase tracking-wider">
-                {categoryName}
-              </h3>
-              <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
+              {categoryName !== "Uncategorized" && (
+                <h3 className="text-xs font-medium text-para uppercase tracking-wider">
+                  {categoryName}
+                </h3>
+              )}
+              <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
                 {ingredients.map((ing) => (
                   <div
                     key={ing._id}
@@ -127,7 +138,7 @@ export function RecipeDetailPage({ recipeId }: { recipeId: string }) {
           ))}
         </div>
 
-        <div className="mt-2 grid grid-cols-3 gap-2 rounded-xl border border-border bg-background/50 p-1">
+        <div className="mt-2 grid grid-cols-3 gap-2 rounded-lg border border-border bg-background/50 p-1">
           <Button
             type="button"
             variant="ghost"
@@ -156,9 +167,9 @@ export function RecipeDetailPage({ recipeId }: { recipeId: string }) {
             onClick={() =>
               open("push-to-list", { recipeId: recipe._id, recipeName: recipe.name })
             }
-            className="h-auto flex-col gap-1 px-2 py-3 text-xs text-foreground"
+            className="h-auto flex-col gap-1 px-2 py-3 text-xs text-para"
           >
-            <Icon icon={ArrowRight01Icon} size={18} />
+            <Icon icon={ShoppingCartCheck01Icon} size={18} />
             <span className="leading-tight">Push to list</span>
           </Button>
         </div>
