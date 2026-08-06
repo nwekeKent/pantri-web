@@ -3,6 +3,8 @@ import ReactDOM from "react-dom/client";
 import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import { registerSW } from "virtual:pwa-register";
+import { MotionConfig } from "motion/react";
+import { toast } from "sonner";
 
 import "./index.css";
 import { Toaster } from "@/components/ui/sonner";
@@ -12,7 +14,19 @@ import { convex } from "./convex";
 // Import the generated route tree
 import { routeTree } from "./routeTree.gen";
 
-registerSW({ immediate: true });
+const updateServiceWorker: (reloadPage?: boolean) => Promise<void> = registerSW({
+  immediate: true,
+  onNeedRefresh() {
+    toast("Update available", {
+      description: "Save your work, then update Pantri.",
+      duration: Number.POSITIVE_INFINITY,
+      action: {
+        label: "Update",
+        onClick: () => void updateServiceWorker(true),
+      },
+    });
+  },
+});
 
 // Create a new router instance
 const router = createRouter({ routeTree });
@@ -32,8 +46,10 @@ if (!rootElement.innerHTML) {
     <StrictMode>
       <ConvexAuthProvider client={convex}>
         <OfflineCacheIdentity>
-          <RouterProvider router={router} />
-          <Toaster />
+          <MotionConfig reducedMotion="user">
+            <RouterProvider router={router} />
+            <Toaster />
+          </MotionConfig>
         </OfflineCacheIdentity>
       </ConvexAuthProvider>
     </StrictMode>,

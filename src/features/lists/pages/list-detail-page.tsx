@@ -34,7 +34,7 @@ import { ListItemRow } from "../components/list-item-row";
 
 export function ListDetailPage({ listId }: { listId: string }) {
   const router = useRouter();
-  const { household } = useHousehold();
+  const { household, canWrite, canTick } = useHousehold();
   const householdId = household?._id;
   const categories = usePantryCategories(householdId) ?? [];
   const {
@@ -169,10 +169,11 @@ export function ListDetailPage({ listId }: { listId: string }) {
           {list.name}
         </h1>
         <div className="flex flex-1 justify-end">
-          {!isRestock && (
+          {canWrite && !isRestock ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
+                  aria-label={`Open actions for ${list.name}`}
                   variant="outline"
                   size="icon"
                   className="h-9 w-9"
@@ -195,7 +196,7 @@ export function ListDetailPage({ listId }: { listId: string }) {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          )}
+          ) : null}
         </div>
       </div>
 
@@ -254,8 +255,12 @@ export function ListDetailPage({ listId }: { listId: string }) {
                 <ListItemRow
                   key={item._id}
                   item={item}
-                  onToggle={isArchived ? undefined : handleToggleItem}
-                  onDelete={isArchived ? undefined : handleDeleteItem}
+                  onToggle={
+                    !isArchived && canTick ? handleToggleItem : undefined
+                  }
+                  onDelete={
+                    !isArchived && canWrite ? handleDeleteItem : undefined
+                  }
                 />
               ))}
             </motion.div>
@@ -263,11 +268,11 @@ export function ListDetailPage({ listId }: { listId: string }) {
         ))}
       </div>
 
-      {!isArchived && (
+      {!isArchived && canWrite ? (
         <div className="mt-3">
           <InlineAddItem onAdd={addItem} placeholder="Add item..." />
         </div>
-      )}
+      ) : null}
 
       <ConfirmDialog
         open={deleteConfirmOpen}

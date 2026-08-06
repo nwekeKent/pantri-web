@@ -170,7 +170,7 @@ export function BottomSheet({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={DRAWER}
+            transition={reduce ? { duration: 0.18, ease: EASE_DRAWER } : DRAWER}
             onClick={() => onOpenChange(false)}
             // A dim scrim with a light blur. backdrop-blur is GPU-expensive and
             // re-rasterizes every frame the sheet drags over it; a small radius

@@ -10,7 +10,7 @@ import { useRecipes } from "../hooks";
 import { RecipeCard } from "../components/recipe-card";
 
 export function RecipesPage() {
-  const { household, isLoading: householdLoading } = useHousehold();
+  const { household, canWrite, isLoading: householdLoading } = useHousehold();
   const { recipes, isLoading: recipesLoading } = useRecipes(household?._id);
   const { open } = useSheetStore();
 
@@ -40,7 +40,9 @@ export function RecipesPage() {
         transition={{ duration: 0.35, ease: "easeOut" }}
         className="flex flex-1 items-center justify-center"
       >
-        <RecipesEmpty onSaveRecipe={() => open("new-recipe")} />
+        <RecipesEmpty
+          onSaveRecipe={canWrite ? () => open("new-recipe") : undefined}
+        />
       </motion.div>
     );
   }
@@ -54,20 +56,27 @@ export function RecipesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-semibold text-foreground">Saved recipes</h1>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => open("new-recipe")}
-        >
-          <Icon icon={Add01Icon} size={16} />
-          New recipe
-        </Button>
+        {canWrite ? (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => open("new-recipe")}
+          >
+            <Icon icon={Add01Icon} size={16} />
+            New recipe
+          </Button>
+        ) : null}
       </div>
 
       {/* Recipe cards */}
       <div className="flex flex-col gap-4">
         {recipes.map((recipe, index) => (
-          <RecipeCard key={recipe._id} recipe={recipe} index={index} />
+          <RecipeCard
+            key={recipe._id}
+            recipe={recipe}
+            index={index}
+            canWrite={canWrite}
+          />
         ))}
       </div>
     </motion.div>

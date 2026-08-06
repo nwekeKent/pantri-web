@@ -24,10 +24,17 @@ export function useHousehold() {
     createQueryCacheKey("auth.getCurrentMembership"),
     membership,
   );
+  const role = cachedMembership?.role ?? null;
+  const canWrite = role === "owner" || role === "editor";
 
   return {
     household: cachedHousehold,
-    role: cachedMembership?.role ?? null,
-    isLoading: authLoading || cachedHousehold === undefined,
+    role,
+    canWrite,
+    canTick: canWrite || role === "viewer",
+    isLoading:
+      authLoading ||
+      cachedHousehold === undefined ||
+      cachedMembership === undefined,
   };
 }

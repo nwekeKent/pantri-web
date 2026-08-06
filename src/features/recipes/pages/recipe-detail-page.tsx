@@ -17,7 +17,7 @@ import { useSheetStore } from "@/store/index";
 import type { RecipeIngredient } from "../types";
 
 export function RecipeDetailPage({ recipeId }: { recipeId: string }) {
-  const { household } = useHousehold();
+  const { household, canWrite } = useHousehold();
   const householdId = household?._id;
   const { recipe, isLoading } = useRecipeDetail(recipeId);
   const { open } = useSheetStore();
@@ -138,7 +138,8 @@ export function RecipeDetailPage({ recipeId }: { recipeId: string }) {
           ))}
         </div>
 
-        <div className="mt-2 grid grid-cols-3 gap-2 rounded-lg border border-border bg-background/50 p-1">
+        {canWrite ? (
+          <div className="mt-2 grid grid-cols-3 gap-2 rounded-lg border border-border bg-background/50 p-1">
           <Button
             type="button"
             variant="ghost"
@@ -172,7 +173,8 @@ export function RecipeDetailPage({ recipeId }: { recipeId: string }) {
             <Icon icon={ShoppingCartCheck01Icon} size={18} />
             <span className="leading-tight">Push to list</span>
           </Button>
-        </div>
+          </div>
+        ) : null}
       </motion.div>
     </div>
   );

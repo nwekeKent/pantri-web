@@ -53,7 +53,7 @@ function AnimatedSectionHeight({ children }: { children: ReactNode }) {
 }
 
 export function CategoryPage({ categoryId }: { categoryId: string }) {
-  const { household } = useHousehold();
+  const { household, canWrite } = useHousehold();
   const householdId = household?._id;
   const { open } = useSheetStore();
 
@@ -135,7 +135,7 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
   }
 
   const renderItem = (pantryItem: PantryItemType) => {
-    if (editingItemId === pantryItem._id) {
+    if (canWrite && editingItemId === pantryItem._id) {
       return (
         <PantryItemExpanded
           item={pantryItem}
@@ -150,10 +150,12 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
     return (
       <PantryItem
         item={pantryItem}
-        onUpdateStock={updateStock}
-        onEdit={setEditingItemId}
-        onAddToList={(itemId) => open("add-to-list", { itemId })}
-        onDelete={deleteItem}
+        onUpdateStock={canWrite ? updateStock : undefined}
+        onEdit={canWrite ? setEditingItemId : undefined}
+        onAddToList={
+          canWrite ? (itemId) => open("add-to-list", { itemId }) : undefined
+        }
+        onDelete={canWrite ? deleteItem : undefined}
       />
     );
   };
@@ -223,6 +225,7 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
             key={tab.id}
             type="button"
             variant={activeTab === tab.id ? "default" : "outline"}
+            aria-pressed={activeTab === tab.id}
             onClick={() => setActiveTab(tab.id)}
             className="shrink-0 px-4"
           >
@@ -311,21 +314,25 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
           <div className="rounded-2xl border border-dashed border-border bg-card/60 px-4 py-8 text-center">
             <p className="text-sm font-medium text-foreground">{emptyMessage}</p>
             <p className="mt-1 text-xs text-para">
-              Add an item or choose a different filter.
+              {canWrite
+                ? "Add an item or choose a different filter."
+                : "Choose a different filter to view other items."}
             </p>
           </div>
         )}
       </div>
 
       {/* Add button */}
-      <Button
-        variant="outline"
-        className="mx-auto w-full max-w-xs gap-2"
-        onClick={() => open("add-items", { categoryId })}
-      >
-        <Icon icon={Add01Icon} size={16} />
-        Add {category.name.toLowerCase()} item
-      </Button>
+      {canWrite ? (
+        <Button
+          variant="outline"
+          className="mx-auto w-full max-w-xs gap-2"
+          onClick={() => open("add-items", { categoryId })}
+        >
+          <Icon icon={Add01Icon} size={16} />
+          Add {category.name.toLowerCase()} item
+        </Button>
+      ) : null}
     </div>
   );
 }

@@ -6,12 +6,12 @@ import type { Doc, Id } from "../_generated/dataModel";
 // Editor: read + write pantry/lists/recipes
 // Viewer: read-only, can tick list items
 
-export type RoleAction = "read" | "write" | "admin";
+export type RoleAction = "read" | "tick" | "write" | "admin";
 
 const PERMISSIONS: Record<Doc<"householdMembers">["role"], RoleAction[]> = {
-  owner: ["read", "write", "admin"],
-  editor: ["read", "write"],
-  viewer: ["read"],
+  owner: ["read", "tick", "write", "admin"],
+  editor: ["read", "tick", "write"],
+  viewer: ["read", "tick"],
 };
 
 export function roleAllows(

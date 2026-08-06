@@ -99,6 +99,7 @@ export function MemberRow({
             value={member.role}
             onValueChange={handleRoleChange}
             options={ROLE_OPTIONS}
+            aria-label={`Role for ${member.name ?? "member"}`}
             className="w-28"
             disabled={isUpdatingRole || isRemoving}
           />

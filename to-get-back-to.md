@@ -93,9 +93,33 @@ Turnstile requires a free Cloudflare account, but the domain does not need to
 use Cloudflare DNS or proxying. It should not be added unless the threat model
 justifies the extra dependency and user interaction.
 
+## Invite Link Hardening
+
+Status: Deferred for the portfolio threat model.
+
+Current invite links are single-use and expire after at most 30 days through
+the normal UI, but the bearer code is stored in plaintext and placed in the
+query string. Invites also cannot be revoked before use, and the current
+10-character code provides about 50 bits of entropy.
+
+Future work:
+
+- Generate at least 128 bits of random token data.
+- Store only a SHA-256 token hash and return plaintext once at creation.
+- Move new links to a URL fragment and scrub legacy query parameters
+  immediately after reading them.
+- Add `Referrer-Policy: no-referrer` as defense in depth.
+- Add active-invite listing and targeted revocation for household owners.
+- Rate-limit invite validation attempts.
+- Reject non-finite or non-integer `expiryDays` and fail closed for malformed
+  `expiresAt` values.
+- Invalidate or migrate existing short plaintext invites before removing
+  compatibility fields.
+
 ## Authentication Maintenance
 
-- [ ] Review and update `@auth/core` and `@convex-dev/auth` together.
+- [x] Update `@auth/core` to the patched `0.41.3` release.
+- [ ] Review `@convex-dev/auth` for a compatible maintenance update.
 - [ ] Re-test OTP request, verification, refresh, sign-out, invite acceptance,
       removed-member access, and session invalidation after upgrading.
 - [ ] Confirm whether a newer Convex Auth release provides an official OTP
@@ -108,22 +132,24 @@ justifies the extra dependency and user interaction.
 - [ ] Audit text and interactive-state contrast in both themes.
 - [ ] Standardize visible keyboard focus tokens across interactive controls.
 - [x] Add or verify bottom-sheet exit transitions.
-- [ ] Complete reduced-motion handling for nonessential transitions and layout
+- [x] Complete reduced-motion handling for nonessential transitions and layout
       animations.
 - [ ] Verify that measured-height category animations do not regress on dynamic
       content, narrow screens, or reduced-motion settings.
 
 ## Authorization UX
 
-- [ ] Audit viewer-facing controls so read-only household members do not see
-      actions they cannot complete.
-- [ ] Keep backend authorization checks authoritative even when controls are
+- [x] Hide viewer write controls while retaining the explicit list-item tick
+      capability.
+- [x] Keep backend authorization checks authoritative even when controls are
       hidden or disabled in the client.
 - [ ] Verify removed members, members who leave, and members of a deleted
       household are signed out and provisioned correctly on their next login.
 
 ## Search And Scaling
 
+- [x] Delay bulk global-search subscriptions until a query is entered.
+- [x] Replace the pantry category-summary N+1 reads with two household reads.
 - [ ] Revisit global search if household datasets become large.
 - [ ] Avoid broad client-side reads when indexed or paginated Convex search is
       warranted.

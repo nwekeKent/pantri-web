@@ -25,12 +25,14 @@ export function RecipesEmpty({ onSaveRecipe }: RecipesEmptyProps) {
       </div>
 
       {/* CTA */}
-      <div className="flex flex-col items-center gap-2">
-        <Button size="lg" onClick={onSaveRecipe}>
-          <Icon icon={Add01Icon} data-icon="inline-start" />
-          Save first recipe
-        </Button>
-      </div>
+      {onSaveRecipe ? (
+        <div className="flex flex-col items-center gap-2">
+          <Button size="lg" onClick={onSaveRecipe}>
+            <Icon icon={Add01Icon} data-icon="inline-start" />
+            Save first recipe
+          </Button>
+        </div>
+      ) : null}
 
       {/* Tips */}
       <div className="flex w-full max-w-xs flex-col gap-3">

@@ -4,7 +4,6 @@ export {
   ListCard,
   ListGroupHeader,
   ListItemRow,
-  ListOptionsSheet,
   ListProgressBar,
   NewListSheet,
 } from "./components";

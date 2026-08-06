@@ -65,8 +65,9 @@ export function InviteCard({ householdId }: { householdId: string }) {
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
-          <RequiredLabel>Invite role</RequiredLabel>
+          <RequiredLabel htmlFor="invite-role">Invite role</RequiredLabel>
           <SelectInput
+            id="invite-role"
             value={role}
             onValueChange={(value) => setRole(value as "editor" | "viewer")}
             options={[
@@ -76,8 +77,9 @@ export function InviteCard({ householdId }: { householdId: string }) {
           />
         </div>
         <div className="flex flex-col gap-1">
-          <RequiredLabel>Expires</RequiredLabel>
+          <RequiredLabel htmlFor="invite-expiry">Expires</RequiredLabel>
           <SelectInput
+            id="invite-expiry"
             value={expiryDays}
             onValueChange={setExpiryDays}
             options={[
