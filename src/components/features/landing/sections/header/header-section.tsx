@@ -13,7 +13,7 @@ export function HeaderSection() {
     <header className="sticky top-0 z-20 border-b border-border bg-background/20 backdrop-blur-xl backdrop-saturate-150">
       <div className="relative flex h-[72px] items-center justify-between px-4 sm:px-8 lg:px-10">
         <Link to="/" aria-label="Pantri home">
-          <img src={logoSrc} alt="Pantri" className="h-8 w-auto" />
+          <img src={logoSrc} alt="Pantri" width={78} height={24} className="h-8 w-auto" />
         </Link>
         <nav className="hidden items-center gap-7 text-sm font-medium text-para md:flex">
           <a href="#why" className="transition-colors hover:text-foreground">

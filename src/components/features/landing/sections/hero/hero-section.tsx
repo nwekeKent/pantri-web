@@ -26,8 +26,8 @@ export function HeroSection() {
             </Button>
           </div>
         </div>
-        <HeroMockup />
-      </div>
-    </section>
+      <HeroMockup />
+    </div>
+  </section>
   );
 }

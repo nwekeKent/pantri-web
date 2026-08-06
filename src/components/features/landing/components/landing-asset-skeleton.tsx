@@ -28,7 +28,7 @@ export function LandingAssetSkeleton({
     return (
       <div
         className={cn(
-          "flex items-center justify-center",
+          "flex items-center justify-center bg-background",
           variant === "hero"
             ? "w-full overflow-hidden"
             : "min-h-[320px] lg:min-h-[420px]",
@@ -39,6 +39,10 @@ export function LandingAssetSkeleton({
         <img
           src={imageSrc}
           alt={label}
+          width={variant === "hero" ? 1920 : 860}
+          height={variant === "hero" ? 1080 : 540}
+          loading={variant === "hero" ? "eager" : "lazy"}
+          {...(variant === "hero" ? { fetchPriority: "high" } : {})}
           className={cn(
             "block object-contain",
             variant === "hero"

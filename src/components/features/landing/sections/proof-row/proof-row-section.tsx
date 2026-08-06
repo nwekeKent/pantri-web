@@ -29,6 +29,6 @@ export function ProofRowSection() {
           </p>
         </article>
       ))}
-    </section>
-  );
+  </section>
+);
 }
