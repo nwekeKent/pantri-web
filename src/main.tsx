@@ -6,6 +6,7 @@ import { registerSW } from "virtual:pwa-register";
 
 import "./index.css";
 import { Toaster } from "@/components/ui/sonner";
+import { OfflineCacheIdentity } from "@/components/providers/offline-cache-identity";
 import { convex } from "./convex";
 
 // Import the generated route tree
@@ -30,8 +31,10 @@ if (!rootElement.innerHTML) {
   root.render(
     <StrictMode>
       <ConvexAuthProvider client={convex}>
-        <RouterProvider router={router} />
-        <Toaster />
+        <OfflineCacheIdentity>
+          <RouterProvider router={router} />
+          <Toaster />
+        </OfflineCacheIdentity>
       </ConvexAuthProvider>
     </StrictMode>,
   );

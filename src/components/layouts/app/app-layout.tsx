@@ -8,23 +8,25 @@ import { AppNav } from "@/components/layouts/app/app-nav";
 import { OfflineBanner } from "@/components/layouts/app/offline-banner";
 import { SheetManager } from "@/components/layouts/sheet-manager";
 import { GlobalSearchDialog } from "@/components/features/search";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 import { clearOfflineCache } from "@/lib/offline-cache";
 import { AppErrorBoundary } from "./app-error-boundary";
 
 export const AppLayout = () => {
   const router = useRouter();
   const { isAuthenticated, isLoading } = useConvexAuth();
+  const { isOnline } = useOnlineStatus();
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
-    if (isLoading || isAuthenticated) return;
+    if (isLoading || isAuthenticated || !isOnline) return;
 
     clearOfflineCache();
     void router.navigate({
       to: "/login",
       replace: true,
     });
-  }, [isAuthenticated, isLoading, router]);
+  }, [isAuthenticated, isLoading, isOnline, router]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

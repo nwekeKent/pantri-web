@@ -17,19 +17,17 @@ export function useHousehold() {
     isAuthenticated ? {} : "skip",
   );
   const cachedHousehold = useCachedQueryValue(
-    isAuthenticated ? createQueryCacheKey("auth.getCurrentHousehold") : null,
+    createQueryCacheKey("auth.getCurrentHousehold"),
     household,
   );
   const cachedMembership = useCachedQueryValue(
-    isAuthenticated ? createQueryCacheKey("auth.getCurrentMembership") : null,
+    createQueryCacheKey("auth.getCurrentMembership"),
     membership,
   );
 
   return {
     household: cachedHousehold,
     role: cachedMembership?.role ?? null,
-    isLoading:
-      authLoading ||
-      (isAuthenticated && cachedHousehold === undefined),
+    isLoading: authLoading || cachedHousehold === undefined,
   };
 }

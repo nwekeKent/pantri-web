@@ -17,13 +17,13 @@ export function useCurrentUser() {
     isAuthenticated ? {} : "skip",
   );
   const cachedUser = useCachedQueryValue(
-    isAuthenticated ? createQueryCacheKey("auth.getCurrentUser") : null,
+    createQueryCacheKey("auth.getCurrentUser"),
     user,
   );
 
   return {
     user: cachedUser,
     isAuthenticated,
-    isLoading: authLoading || (isAuthenticated && cachedUser === undefined),
+    isLoading: authLoading || cachedUser === undefined,
   };
 }
