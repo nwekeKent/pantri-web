@@ -101,7 +101,11 @@ export function HouseholdPage() {
 
       <AccountActionsCard />
 
-      <DangerZone householdId={household._id} isOwner={isOwner} />
+      <DangerZone
+        householdId={household._id}
+        householdName={household.name}
+        isOwner={isOwner}
+      />
     </div>
   );
 }

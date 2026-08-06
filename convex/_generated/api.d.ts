@@ -13,11 +13,13 @@ import type * as auth from "../auth.js";
 import type * as helpers_errors from "../helpers/errors.js";
 import type * as helpers_householdBootstrap from "../helpers/householdBootstrap.js";
 import type * as helpers_requireRole from "../helpers/requireRole.js";
+import type * as householdDeletion from "../householdDeletion.js";
 import type * as households from "../households.js";
 import type * as http from "../http.js";
 import type * as lists from "../lists.js";
 import type * as pantry from "../pantry.js";
 import type * as recipes from "../recipes.js";
+import type * as sessionManagement from "../sessionManagement.js";
 
 import type {
   ApiFromModules,
@@ -31,11 +33,13 @@ declare const fullApi: ApiFromModules<{
   "helpers/errors": typeof helpers_errors;
   "helpers/householdBootstrap": typeof helpers_householdBootstrap;
   "helpers/requireRole": typeof helpers_requireRole;
+  householdDeletion: typeof householdDeletion;
   households: typeof households;
   http: typeof http;
   lists: typeof lists;
   pantry: typeof pantry;
   recipes: typeof recipes;
+  sessionManagement: typeof sessionManagement;
 }>;
 
 /**

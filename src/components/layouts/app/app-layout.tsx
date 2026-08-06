@@ -8,6 +8,7 @@ import { AppNav } from "@/components/layouts/app/app-nav";
 import { OfflineBanner } from "@/components/layouts/app/offline-banner";
 import { SheetManager } from "@/components/layouts/sheet-manager";
 import { GlobalSearchDialog } from "@/components/features/search";
+import { clearOfflineCache } from "@/lib/offline-cache";
 import { AppErrorBoundary } from "./app-error-boundary";
 
 export const AppLayout = () => {
@@ -18,6 +19,7 @@ export const AppLayout = () => {
   useEffect(() => {
     if (isLoading || isAuthenticated) return;
 
+    clearOfflineCache();
     void router.navigate({
       to: "/login",
       replace: true,
