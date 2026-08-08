@@ -12,10 +12,12 @@ import { useAddToList, usePantryItems } from "../api";
 export function AddToListSheet({
   open,
   onClose,
+  onExitComplete,
   itemId,
 }: {
   open: boolean;
   onClose: () => void;
+  onExitComplete?: () => void;
   itemId?: string;
 }) {
   const { household } = useHousehold();
@@ -67,6 +69,7 @@ export function AddToListSheet({
     <BottomSheet
       open={open}
       onOpenChange={handleClose}
+      onExitComplete={onExitComplete}
       title="Add to list"
       description={item ? item.name : undefined}
       snapPoints={["auto", 0.92]}

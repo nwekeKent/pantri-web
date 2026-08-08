@@ -4,6 +4,7 @@ import type { MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import type { Auth } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
+import { DEFAULT_UNITS } from "./helpers/householdBootstrap";
 import { getMember, requireRole } from "./helpers/requireRole";
 
 async function getCurrentUserId(ctx: { auth: Auth }) {
@@ -57,12 +58,26 @@ export const getCategorySummaries = query({
     const userId = await getCurrentUserId(ctx);
     await getMember(ctx, userId, args.householdId);
 
-    const categories = await ctx.db
-      .query("categories")
-      .withIndex("by_household_order", (q) =>
-        q.eq("householdId", args.householdId),
-      )
-      .collect();
+    const [categories, householdItems] = await Promise.all([
+      ctx.db
+        .query("categories")
+        .withIndex("by_household_order", (q) =>
+          q.eq("householdId", args.householdId),
+        )
+        .collect(),
+      ctx.db
+        .query("pantryItems")
+        .withIndex("by_household", (q) =>
+          q.eq("householdId", args.householdId),
+        )
+        .collect(),
+    ]);
+    const itemsByCategory = new Map<Id<"categories">, typeof householdItems>();
+    for (const item of householdItems) {
+      const items = itemsByCategory.get(item.categoryId) ?? [];
+      items.push(item);
+      itemsByCategory.set(item.categoryId, items);
+    }
 
     const summaries = [];
     let totalItems = 0;
@@ -70,12 +85,7 @@ export const getCategorySummaries = query({
     let outOfStock = 0;
 
     for (const category of categories) {
-      const items = await ctx.db
-        .query("pantryItems")
-        .withIndex("by_household_category", (q) =>
-          q.eq("householdId", args.householdId).eq("categoryId", category._id),
-        )
-        .collect();
+      const items = itemsByCategory.get(category._id) ?? [];
 
       let catLowCount = 0;
       let catEmptyCount = 0;
@@ -122,8 +132,14 @@ export const getCategorySummaries = query({
       });
     }
 
+    const sorted = summaries.toSorted((a, b) => {
+      if (a.totalItems === 0 && b.totalItems > 0) return 1;
+      if (a.totalItems > 0 && b.totalItems === 0) return -1;
+      return a.category.order - b.category.order;
+    });
+
     return {
-      categories: summaries,
+      categories: sorted,
       stats: { totalItems, runningLow, outOfStock },
     };
   },
@@ -459,18 +475,6 @@ export const addToList = mutation({
     });
   },
 });
-
-const DEFAULT_UNITS = [
-  "g",
-  "kg",
-  "mL",
-  "L",
-  "pcs",
-  "tbsp",
-  "tsp",
-  "cups",
-  "oz",
-];
 
 // ── Units ──
 

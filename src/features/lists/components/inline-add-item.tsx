@@ -31,7 +31,7 @@ export function InlineAddItem({
       transition={{ duration: 0.25 }}
     >
       <form
-        className="mx-auto flex w-full items-center gap-2 rounded-lg border border-border bg-card p-2 shadow-sm"
+        className="mx-auto flex w-full items-center gap-2 rounded-xl border border-border bg-card p-2 shadow-sm"
         onSubmit={(event) => {
           event.preventDefault();
           handleSubmit();

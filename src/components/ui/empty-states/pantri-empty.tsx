@@ -26,12 +26,14 @@ export function PantriEmpty({ onAddItem }: PantriEmptyProps) {
       </div>
 
       {/* CTA */}
-      <div className="flex flex-col items-center">
-        <Button size="lg" onClick={onAddItem}>
-          <Icon icon={Add01Icon} data-icon="inline-start" />
-          Add first item
-        </Button>
-      </div>
+      {onAddItem ? (
+        <div className="flex flex-col items-center">
+          <Button size="lg" onClick={onAddItem}>
+            <Icon icon={Add01Icon} data-icon="inline-start" />
+            Add first item
+          </Button>
+        </div>
+      ) : null}
 
       {/* Tips */}
       <div className="flex flex-col gap-3 max-w-xs w-full">

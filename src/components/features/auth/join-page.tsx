@@ -1,8 +1,7 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { useConvexAuth } from "@convex-dev/auth/react";
-import { useMutation, useQuery } from "convex/react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,6 +22,9 @@ export function JoinPage({
   const normalizedCode = rawInviteCode?.trim().toUpperCase() ?? "";
   const { isAuthenticated, isLoading: authLoading } = useConvexAuth();
   const [isAccepting, setIsAccepting] = useState(false);
+  const [acceptAfterAuthentication, setAcceptAfterAuthentication] =
+    useState(false);
+  const acceptanceInFlight = useRef(false);
   const invitePreview = useQuery(
     api.households.validateInvite,
     normalizedCode ? { code: normalizedCode } : "skip",
@@ -32,19 +34,49 @@ export function JoinPage({
   const isLoading = Boolean(normalizedCode) && invitePreview === undefined;
 
   const joinHousehold = async () => {
+    if (acceptanceInFlight.current) return;
+    acceptanceInFlight.current = true;
     setIsAccepting(true);
     try {
       await toast.promise(acceptInvite({ code: normalizedCode }), {
         loading: "Joining household…",
         success: "Joined household",
-        error: (err) => `Could not join: ${getErrorMessage(err)}`,
+        error: (err) =>
+          getErrorMessage(
+            err,
+            "We couldn't join this household. Please try again.",
+          ),
       });
       await router.navigate({ to: "/app", replace: true });
     } catch (err) {
       setIsAccepting(false);
+      acceptanceInFlight.current = false;
       throw err;
     }
   };
+
+  const joinAfterAuthentication = useEffectEvent(() => {
+    void joinHousehold().catch(() => undefined);
+  });
+
+  useEffect(() => {
+    if (
+      !acceptAfterAuthentication ||
+      authLoading ||
+      !isAuthenticated ||
+      !invitePreview?.valid
+    ) {
+      return;
+    }
+
+    const timer = window.setTimeout(joinAfterAuthentication, 0);
+    return () => window.clearTimeout(timer);
+  }, [
+    acceptAfterAuthentication,
+    authLoading,
+    invitePreview?.valid,
+    isAuthenticated,
+  ]);
 
   if (!normalizedCode) {
     return (
@@ -54,7 +86,7 @@ export function JoinPage({
           description="Ask the household owner to send you a new invite link."
         >
           <Button asChild variant="outline" className="w-full">
-            <Link to="/app">Back to Pantri</Link>
+            <Link to="/">Back to Pantri</Link>
           </Button>
         </JoinMessage>
       </AuthLayout>
@@ -80,7 +112,7 @@ export function JoinPage({
       <AuthLayout description="Join your household pantry with a secure invite link.">
         <JoinMessage title="Invite unavailable" description={description}>
           <Button asChild variant="secondary" className="w-full ">
-            <Link to="/app">Back to Pantri</Link>
+            <Link to="/">Back to Pantri</Link>
           </Button>
         </JoinMessage>
       </AuthLayout>
@@ -126,11 +158,11 @@ export function JoinPage({
             <EmailOtpForm
               emailPlaceholder="you@example.com"
               submitLabel="Join household"
-              onVerified={joinHousehold}
+              onVerified={() => setAcceptAfterAuthentication(true)}
             />
           )}
           <Button asChild variant="secondary" className="w-full">
-            <Link to="/app">Cancel</Link>
+            <Link to="/">Cancel</Link>
           </Button>
         </div>
       </section>

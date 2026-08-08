@@ -51,7 +51,7 @@ export function DashboardStats({ stats }: DashboardStatsProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.22, delay: index * 0.04, ease: "easeOut" }}
-          className="rounded-lg border border-border bg-card p-4"
+          className="group rounded-lg border border-border bg-card p-4 transition-[border-color,box-shadow] duration-200"
         >
           <div className="flex items-start justify-between gap-3">
             <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-para">

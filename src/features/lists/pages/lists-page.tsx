@@ -11,7 +11,7 @@ import { ListCard } from "../components/list-card";
 import { ListsEmpty } from "@/components/ui/empty-states/lists-empty";
 
 export function ListsPage() {
-  const { household } = useHousehold();
+  const { household, canWrite } = useHousehold();
   const householdId = household?._id;
   const { restockList, active, archived, getOriginBreakdown, isLoading } =
     useLists(householdId);
@@ -46,14 +46,16 @@ export function ListsPage() {
         className="flex items-center justify-between"
       >
         <h1 className="text-lg font-semibold text-foreground">Lists</h1>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => open("new-list", { householdId })}
-        >
-          <Icon icon={Add01Icon} size={16} />
-          New list
-        </Button>
+        {canWrite ? (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => open("new-list", { householdId })}
+          >
+            <Icon icon={Add01Icon} size={16} />
+            New list
+          </Button>
+        ) : null}
       </motion.div>
 
       {restockList && (
@@ -89,13 +91,15 @@ export function ListsPage() {
             type="button"
             variant="ghost"
             onClick={() => setShowArchived(!showArchived)}
+            aria-expanded={showArchived}
+            aria-controls="archived-lists"
             className="h-auto w-fit gap-2 px-0 py-0 text-sm text-para hover:bg-transparent hover:text-foreground"
           >
             <span>Archived ({archived.length})</span>
             <span className="text-xs">{showArchived ? "▲" : "▼"}</span>
           </Button>
           {showArchived && (
-            <div className="flex flex-col gap-3">
+            <div id="archived-lists" className="flex flex-col gap-3">
               {archived.map((list, index) => (
                 <ListCard
                   key={list._id}
@@ -111,8 +115,9 @@ export function ListsPage() {
 
       {!restockList && active.length === 0 && archived.length === 0 && (
         <ListsEmpty
-          onRestockList={() => open("new-list", { householdId })}
-          onCustomList={() => open("new-list", { householdId })}
+          onCustomList={
+            canWrite ? () => open("new-list", { householdId }) : undefined
+          }
         />
       )}
     </div>

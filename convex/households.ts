@@ -2,13 +2,16 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import type { Auth } from "convex/server";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { internal } from "./_generated/api";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
+import { appError } from "./helpers/errors";
+import { deletePristineDefaultHousehold } from "./helpers/householdBootstrap";
 import { getMember, requireRole } from "./helpers/requireRole";
 
 async function getCurrentUserId(ctx: { auth: Auth }) {
   const userId = await getAuthUserId(ctx);
-  if (!userId) throw new Error("Not authenticated");
+  if (!userId) throw appError("NOT_AUTHENTICATED");
   return userId;
 }
 
@@ -171,6 +174,11 @@ export const removeMember = mutation({
     }
 
     await ctx.db.delete(args.memberId);
+    await ctx.scheduler.runAfter(
+      0,
+      internal.sessionManagement.invalidateUserSessions,
+      { userId: target.userId },
+    );
 
     const household = await ctx.db.get(args.householdId);
     if (household?.ownerId === target.userId) {
@@ -201,7 +209,7 @@ export const generateInvite = mutation({
       const existing = await ctx.db
         .query("invites")
         .withIndex("by_code", (q) => q.eq("code", candidate))
-        .first();
+        .unique();
       if (!existing) {
         code = candidate;
         break;
@@ -236,7 +244,7 @@ export const validateInvite = query({
     const invite = await ctx.db
       .query("invites")
       .withIndex("by_code", (q) => q.eq("code", code))
-      .first();
+      .unique();
 
     if (!invite) return { valid: false, reason: "not_found" as const };
     if (invite.usedAt || invite.usedBy) {
@@ -247,7 +255,9 @@ export const validateInvite = query({
     }
 
     const household = await ctx.db.get(invite.householdId);
-    if (!household) return { valid: false, reason: "not_found" as const };
+    if (!household || household.deletingAt) {
+      return { valid: false, reason: "not_found" as const };
+    }
 
     return {
       valid: true,
@@ -263,42 +273,63 @@ export const acceptInvite = mutation({
   handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
     const code = args.code.trim().toUpperCase();
-    if (!code) throw new Error("Invite not found");
+    if (!code) throw appError("INVITE_NOT_FOUND");
 
     const invite = await ctx.db
       .query("invites")
       .withIndex("by_code", (q) => q.eq("code", code))
-      .first();
+      .unique();
 
-    if (!invite) throw new Error("Invite not found");
-    if (invite.usedAt || invite.usedBy) throw new Error("Invite has already been used");
-    if (invite.expiresAt <= Date.now()) throw new Error("Invite has expired");
-
-    const household = await ctx.db.get(invite.householdId);
-    if (!household) throw new Error("Household not found");
+    if (!invite) throw appError("INVITE_NOT_FOUND");
 
     const existingMembership = await ctx.db
       .query("householdMembers")
       .withIndex("by_user", (q) => q.eq("userId", userId))
-      .first();
+      .unique();
+
+    if (invite.usedAt || invite.usedBy) {
+      if (
+        invite.usedBy === userId &&
+        existingMembership?.householdId === invite.householdId
+      ) {
+        return { householdId: invite.householdId };
+      }
+      throw appError("INVITE_USED");
+    }
+    if (invite.expiresAt <= Date.now()) throw appError("INVITE_EXPIRED");
+
+    const household = await ctx.db.get(invite.householdId);
+    if (!household || household.deletingAt) {
+      throw appError("HOUSEHOLD_NOT_FOUND");
+    }
 
     if (existingMembership) {
       if (existingMembership.householdId === invite.householdId) {
-        throw new Error("You're already a member of this household");
+        const usedAt = Date.now();
+        await ctx.db.patch(invite._id, { usedBy: userId, usedAt });
+        return { householdId: invite.householdId };
       }
-      throw new Error("This account already belongs to a household");
+
+      const removed = await deletePristineDefaultHousehold(
+        ctx,
+        existingMembership,
+      );
+      if (!removed) {
+        throw appError("ACCOUNT_HAS_HOUSEHOLD");
+      }
     }
 
+    const usedAt = Date.now();
     await ctx.db.insert("householdMembers", {
       householdId: invite.householdId,
       userId,
       role: invite.role,
-      joinedAt: Date.now(),
+      joinedAt: usedAt,
     });
 
     await ctx.db.patch(invite._id, {
       usedBy: userId,
-      usedAt: Date.now(),
+      usedAt,
     });
 
     return { householdId: invite.householdId };
@@ -318,6 +349,11 @@ export const leaveHousehold = mutation({
     }
 
     await ctx.db.delete(member._id);
+    await ctx.scheduler.runAfter(
+      0,
+      internal.sessionManagement.invalidateUserSessions,
+      { userId },
+    );
 
     const household = await ctx.db.get(args.householdId);
     if (household?.ownerId === userId) {
@@ -328,5 +364,44 @@ export const leaveHousehold = mutation({
         await ctx.db.patch(args.householdId, { ownerId: replacement.userId });
       }
     }
+  },
+});
+
+export const deleteHousehold = mutation({
+  args: {
+    householdId: v.id("households"),
+    confirmation: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    await requireRole(ctx, userId, args.householdId, "admin");
+
+    const household = await ctx.db.get(args.householdId);
+    if (!household || household.deletingAt) {
+      throw new Error("Household not found");
+    }
+    if (args.confirmation.trim() !== household.name) {
+      throw new Error("Household name does not match");
+    }
+
+    const members = await getHouseholdMembers(ctx, args.householdId);
+    await ctx.db.patch(args.householdId, { deletingAt: Date.now() });
+
+    for (const member of members) {
+      await ctx.db.delete(member._id);
+      await ctx.scheduler.runAfter(
+        0,
+        internal.sessionManagement.invalidateUserSessions,
+        { userId: member.userId },
+      );
+    }
+
+    await ctx.scheduler.runAfter(
+      0,
+      internal.householdDeletion.deleteHouseholdBatch,
+      { householdId: args.householdId, phase: "lists" },
+    );
+
+    return null;
   },
 });

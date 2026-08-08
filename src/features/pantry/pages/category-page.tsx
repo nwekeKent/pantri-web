@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "motion/react";
 import { Button } from "@/components/ui/button";
@@ -11,8 +12,48 @@ import { PantryItemExpanded } from "../forms/pantry-item-expanded";
 import { usePantry, TABS } from "../hooks/use-pantry";
 import type { PantryItem as PantryItemType } from "../types";
 
+const SECTION_HEIGHT_TRANSITION = {
+  type: "spring" as const,
+  stiffness: 400,
+  damping: 40,
+};
+
+function AnimatedSectionHeight({ children }: { children: ReactNode }) {
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number>();
+
+  useLayoutEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
+
+    const updateHeight = () => {
+      const nextHeight = Math.ceil(content.getBoundingClientRect().height);
+      setHeight((currentHeight) =>
+        currentHeight === nextHeight ? currentHeight : nextHeight,
+      );
+    };
+
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(content);
+
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <motion.div
+      initial={false}
+      animate={{ height: height ?? "auto" }}
+      transition={SECTION_HEIGHT_TRANSITION}
+      className="overflow-hidden"
+    >
+      <div ref={contentRef}>{children}</div>
+    </motion.div>
+  );
+}
+
 export function CategoryPage({ categoryId }: { categoryId: string }) {
-  const { household } = useHousehold();
+  const { household, canWrite } = useHousehold();
   const householdId = household?._id;
   const { open } = useSheetStore();
 
@@ -94,7 +135,7 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
   }
 
   const renderItem = (pantryItem: PantryItemType) => {
-    if (editingItemId === pantryItem._id) {
+    if (canWrite && editingItemId === pantryItem._id) {
       return (
         <PantryItemExpanded
           item={pantryItem}
@@ -109,10 +150,12 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
     return (
       <PantryItem
         item={pantryItem}
-        onUpdateStock={updateStock}
-        onEdit={setEditingItemId}
-        onAddToList={(itemId) => open("add-to-list", { itemId })}
-        onDelete={deleteItem}
+        onUpdateStock={canWrite ? updateStock : undefined}
+        onEdit={canWrite ? setEditingItemId : undefined}
+        onAddToList={
+          canWrite ? (itemId) => open("add-to-list", { itemId }) : undefined
+        }
+        onDelete={canWrite ? deleteItem : undefined}
       />
     );
   };
@@ -182,6 +225,7 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
             key={tab.id}
             type="button"
             variant={activeTab === tab.id ? "default" : "outline"}
+            aria-pressed={activeTab === tab.id}
             onClick={() => setActiveTab(tab.id)}
             className="shrink-0 px-4"
           >
@@ -196,63 +240,72 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
           {emptyItems.length > 0 && (
             <motion.div
               key="out-of-stock-section"
-              layout
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ type: "spring", stiffness: 500, damping: 30 }}
-              className="flex flex-col gap-2"
+              className="w-full"
             >
-              <h3 className="text-xs font-medium uppercase tracking-wider text-destructive">
-                Out of stock
-              </h3>
-              <div className="flex flex-col gap-2">
-                {emptyItems.map((item) => (
-                  <div key={item._id}>{renderItem(item)}</div>
-                ))}
-              </div>
+              <AnimatedSectionHeight>
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-xs font-medium uppercase tracking-wider text-destructive">
+                    Out of stock
+                  </h3>
+                  <div className="flex flex-col gap-2">
+                    {emptyItems.map((item) => (
+                      <div key={item._id}>{renderItem(item)}</div>
+                    ))}
+                  </div>
+                </div>
+              </AnimatedSectionHeight>
             </motion.div>
           )}
 
           {lowItems.length > 0 && (
             <motion.div
               key="low-section"
-              layout
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ type: "spring", stiffness: 500, damping: 30 }}
-              className="flex flex-col gap-2"
+              className="w-full"
             >
-              <h3 className="text-xs font-medium uppercase tracking-wider text-amber-500">
-                Running low
-              </h3>
-              <div className="flex flex-col gap-2">
-                {lowItems.map((item) => (
-                  <div key={item._id}>{renderItem(item)}</div>
-                ))}
-              </div>
+              <AnimatedSectionHeight>
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-xs font-medium uppercase tracking-wider text-amber-500">
+                    Running low
+                  </h3>
+                  <div className="flex flex-col gap-2">
+                    {lowItems.map((item) => (
+                      <div key={item._id}>{renderItem(item)}</div>
+                    ))}
+                  </div>
+                </div>
+              </AnimatedSectionHeight>
             </motion.div>
           )}
 
           {stockItems.length > 0 && (
             <motion.div
               key="stock-section"
-              layout
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
-              transition={{ type: "spring", stiffness: 500, damping: 30 }}
-              className="flex flex-col gap-2"
+              transition={{ type: "spring", stiffness: 400, damping: 40 }}
+              className="w-full"
             >
-              <h3 className="text-xs font-medium uppercase tracking-wider text-para">
-                In stock
-              </h3>
-              <div className="flex flex-col gap-2">
-                {stockItems.map((item) => (
-                  <div key={item._id}>{renderItem(item)}</div>
-                ))}
-              </div>
+              <AnimatedSectionHeight>
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-xs font-medium uppercase tracking-wider text-para">
+                    In stock
+                  </h3>
+                  <div className="flex flex-col gap-2">
+                    {stockItems.map((item) => (
+                      <div key={item._id}>{renderItem(item)}</div>
+                    ))}
+                  </div>
+                </div>
+              </AnimatedSectionHeight>
             </motion.div>
           )}
         </AnimatePresence>
@@ -261,21 +314,25 @@ export function CategoryPage({ categoryId }: { categoryId: string }) {
           <div className="rounded-2xl border border-dashed border-border bg-card/60 px-4 py-8 text-center">
             <p className="text-sm font-medium text-foreground">{emptyMessage}</p>
             <p className="mt-1 text-xs text-para">
-              Add an item or choose a different filter.
+              {canWrite
+                ? "Add an item or choose a different filter."
+                : "Choose a different filter to view other items."}
             </p>
           </div>
         )}
       </div>
 
       {/* Add button */}
-      <Button
-        variant="outline"
-        className="mx-auto w-full max-w-xs gap-2"
-        onClick={() => open("add-items", { categoryId })}
-      >
-        <Icon icon={Add01Icon} size={16} />
-        Add {category.name.toLowerCase()} item
-      </Button>
+      {canWrite ? (
+        <Button
+          variant="outline"
+          className="mx-auto w-full max-w-xs gap-2"
+          onClick={() => open("add-items", { categoryId })}
+        >
+          <Icon icon={Add01Icon} size={16} />
+          Add {category.name.toLowerCase()} item
+        </Button>
+      ) : null}
     </div>
   );
 }

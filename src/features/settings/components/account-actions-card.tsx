@@ -2,7 +2,9 @@ import { useState } from "react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useRouter } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { Logout01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { getErrorMessage } from "@/lib/utils";
 import { clearOfflineCache } from "@/lib/offline-cache";
 
@@ -38,6 +40,7 @@ export function AccountActionsCard() {
         disabled={isSigningOut}
         onClick={handleSignOut}
       >
+        <Icon icon={Logout01Icon} size={16} data-icon="inline-start" />
         {isSigningOut ? "Signing out…" : "Sign out"}
       </Button>
     </section>

@@ -1,6 +1,6 @@
 import { Outlet } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useConvexAuth } from "@convex-dev/auth/react";
+import { useConvexAuth } from "convex/react";
 import { useRouter } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import { AppHeader } from "@/components/layouts/app/app-header";
@@ -8,21 +8,25 @@ import { AppNav } from "@/components/layouts/app/app-nav";
 import { OfflineBanner } from "@/components/layouts/app/offline-banner";
 import { SheetManager } from "@/components/layouts/sheet-manager";
 import { GlobalSearchDialog } from "@/components/features/search";
+import { useOnlineStatus } from "@/hooks/use-online-status";
+import { clearOfflineCache } from "@/lib/offline-cache";
 import { AppErrorBoundary } from "./app-error-boundary";
 
 export const AppLayout = () => {
   const router = useRouter();
   const { isAuthenticated, isLoading } = useConvexAuth();
+  const { isOnline } = useOnlineStatus();
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
-    if (isLoading || isAuthenticated) return;
+    if (isLoading || isAuthenticated || !isOnline) return;
 
+    clearOfflineCache();
     void router.navigate({
       to: "/login",
       replace: true,
     });
-  }, [isAuthenticated, isLoading, router]);
+  }, [isAuthenticated, isLoading, isOnline, router]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -35,14 +39,6 @@ export const AppLayout = () => {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
-
-  if (isLoading || !isAuthenticated) {
-    return (
-      <div className="flex min-h-[var(--app-viewport-height)] items-center justify-center bg-background px-4 text-center text-sm text-para">
-        Checking sign in…
-      </div>
-    );
-  }
 
   return (
     <div className="flex min-h-[var(--app-viewport-height)] flex-col">

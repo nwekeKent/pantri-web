@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { Copy01Icon, Link01Icon } from "@hugeicons/core-free-icons";
+import { Copy01Icon, Tick02Icon, Link01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { RequiredLabel } from "@/components/ui/required-label";
 import { SelectInput } from "@/components/ui/select-input";
 import { getErrorMessage } from "@/lib/utils";
+import {
+  ActionSwapBlurButton,
+  type ActionSwapItem,
+} from "@/components/motion/action-swap-blur";
 import type { Id } from "@/convex/_generated/dataModel";
 import { useGenerateInvite } from "../api";
 import type { GeneratedInvite } from "../types";
@@ -44,13 +48,27 @@ export function InviteCard({ householdId }: { householdId: string }) {
   const handleCopy = async () => {
     if (!inviteUrl) return;
     await navigator.clipboard.writeText(inviteUrl);
-    toast.success("Invite link copied");
   };
+
+  const copyItems: ActionSwapItem[] = [
+    {
+      id: "copy",
+      label: "Copy link",
+      icon: <Icon icon={Copy01Icon} size={14} />,
+      ariaLabel: "Copy invite link",
+    },
+    {
+      id: "copied",
+      label: "Copied!",
+      icon: <Icon icon={Tick02Icon} size={14} />,
+      ariaLabel: "Invite link copied",
+    },
+  ];
 
   return (
     <section className="rounded-lg border border-primary/20 bg-card p-4 shadow-sm">
       <div className="flex items-start gap-3">
-        <div className="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary">
+        <div className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary">
           <Icon icon={Link01Icon} size={16} />
         </div>
         <div>
@@ -65,8 +83,9 @@ export function InviteCard({ householdId }: { householdId: string }) {
 
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1">
-          <RequiredLabel>Invite role</RequiredLabel>
+          <RequiredLabel htmlFor="invite-role">Invite role</RequiredLabel>
           <SelectInput
+            id="invite-role"
             value={role}
             onValueChange={(value) => setRole(value as "editor" | "viewer")}
             options={[
@@ -76,8 +95,9 @@ export function InviteCard({ householdId }: { householdId: string }) {
           />
         </div>
         <div className="flex flex-col gap-1">
-          <RequiredLabel>Expires</RequiredLabel>
+          <RequiredLabel htmlFor="invite-expiry">Expires</RequiredLabel>
           <SelectInput
+            id="invite-expiry"
             value={expiryDays}
             onValueChange={setExpiryDays}
             options={[
@@ -98,15 +118,13 @@ export function InviteCard({ householdId }: { householdId: string }) {
           <p className="min-w-0 flex-1 truncate text-xs text-para">
             {inviteUrl}
           </p>
-          <Button
+          <ActionSwapBlurButton
+            items={copyItems}
             variant="outline"
             size="sm"
-            className="shrink-0"
+            className="shrink-0 rounded-lg"
             onClick={handleCopy}
-          >
-            <Icon icon={Copy01Icon} size={14} />
-            Copy
-          </Button>
+          />
         </div>
       ) : null}
     </section>

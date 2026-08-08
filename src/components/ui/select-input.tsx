@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import {
   Select,
   SelectContent,
@@ -10,18 +10,15 @@ import { cn } from "@/lib/utils";
 
 type SelectOption = { value: string; label: ReactNode };
 
-interface SelectInputProps {
+type SelectInputProps = Omit<
+  ComponentProps<typeof SelectTrigger>,
+  "children"
+> & {
   value: string;
   onValueChange: (value: string) => void;
   options: SelectOption[];
   placeholder?: string;
-  className?: string;
-  disabled?: boolean;
-  id?: string;
-  "aria-describedby"?: string;
-  "aria-required"?: boolean;
-  "aria-invalid"?: boolean;
-}
+};
 
 export function SelectInput({
   value,
@@ -30,10 +27,7 @@ export function SelectInput({
   placeholder,
   className,
   disabled,
-  id,
-  "aria-describedby": ariaDescribedBy,
-  "aria-required": ariaRequired,
-  "aria-invalid": ariaInvalid,
+  ...triggerProps
 }: SelectInputProps) {
   return (
     <Select
@@ -42,10 +36,7 @@ export function SelectInput({
       disabled={disabled}
     >
       <SelectTrigger
-        id={id}
-        aria-describedby={ariaDescribedBy}
-        aria-required={ariaRequired}
-        aria-invalid={ariaInvalid}
+        {...triggerProps}
         className={cn(
           "h-10 w-full rounded-lg border-border bg-card data-[size=default]:h-10",
           className,

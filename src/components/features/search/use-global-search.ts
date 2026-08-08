@@ -26,7 +26,9 @@ export function useGlobalSearch(enabled = true) {
   const deferredQuery = useDeferredValue(query);
   const normalizedQuery = deferredQuery.trim().toLowerCase();
   const { household, isLoading: householdLoading } = useHousehold();
-  const householdId = enabled ? household?._id : undefined;
+  const hasQuery = normalizedQuery.length > 0;
+  const shouldSearch = enabled && hasQuery;
+  const householdId = shouldSearch ? household?._id : undefined;
   const { items: pantryItems, isLoading: pantryLoading } = usePantryItems(householdId);
   const { recipes, isLoading: recipesLoading } = useRecipes(householdId);
   const { items: listItems, isLoading: listItemsLoading } = useAllListItems(householdId);
@@ -100,8 +102,10 @@ export function useGlobalSearch(enabled = true) {
     query,
     setQuery,
     groups,
-    hasQuery: normalizedQuery.length > 0,
-    isLoading: householdLoading || pantryLoading || recipesLoading || listItemsLoading,
+    hasQuery,
+    isLoading:
+      shouldSearch &&
+      (householdLoading || pantryLoading || recipesLoading || listItemsLoading),
   };
 }
 

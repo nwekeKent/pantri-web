@@ -62,6 +62,7 @@ export function PantryItem({
   const amount = stock.sourceAmount === item.amount ? stock.amount : item.amount;
   const status = getItemStatus({ ...item, amount });
   const isLow = amount <= item.threshold;
+  const hasActions = onEdit || onAddToList || onDelete;
 
   const handleDecrement = () => {
     if (amount > 0) {
@@ -80,7 +81,7 @@ export function PantryItem({
   return (
     <div
       className={cn(
-        "rounded-2xl border border-border bg-card px-4 py-3 shadow-sm",
+        "rounded-xl border border-border bg-card px-4 py-3 shadow-sm",
         status.variant === "low" && "border-amber-500",
         status.variant === "empty" && "border-destructive",
       )}
@@ -118,62 +119,66 @@ export function PantryItem({
         </div>
 
         {/* Controls */}
-        <div className="flex items-center p-1 rounded-lg gap-1 bg-background">
-          <Button
-            aria-label={`Decrease ${item.name} stock`}
-            variant="outline"
-            size="icon"
-            className="h-8 w-8 bg-card"
-            onClick={handleDecrement}
-          >
-            −
-          </Button>
-          <NumberFlow
-            value={amount}
-            className="w-6 text-center text-sm font-medium tabular-nums"
-            format={{ notation: "standard" }}
-          />
-          <Button
-            aria-label={`Increase ${item.name} stock`}
-            variant="outline"
-            size="icon"
-            className="h-8 w-8 bg-card"
-            onClick={handleIncrement}
-          >
-            +
-          </Button>
-        </div>
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
+        {onUpdateStock ? (
+          <div className="flex items-center p-1 rounded-lg gap-1 bg-background">
             <Button
-              aria-label={`Open actions for ${item.name}`}
+              aria-label={`Decrease ${item.name} stock`}
               variant="outline"
               size="icon"
-              className="h-8 w-8 shrink-0 bg-card"
+              className="h-8 w-8 bg-card"
+              onClick={handleDecrement}
             >
-              <Icon icon={MoreVerticalIcon} size={16} />
+              −
             </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-40">
-            <DropdownMenuItem onClick={() => onEdit?.(item._id)}>
-              <Icon icon={PencilEdit01Icon} size={16} />
-              Edit
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onAddToList?.(item._id)}>
-              <Icon icon={ShoppingCartCheck01Icon} size={16} />
-              Add to list
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              variant="destructive"
-              onClick={() => setDeleteConfirmOpen(true)}
+            <NumberFlow
+              value={amount}
+              className="w-6 text-center text-sm font-medium tabular-nums"
+              format={{ notation: "standard" }}
+            />
+            <Button
+              aria-label={`Increase ${item.name} stock`}
+              variant="outline"
+              size="icon"
+              className="h-8 w-8 bg-card"
+              onClick={handleIncrement}
             >
-              <Icon icon={Delete01Icon} size={16} />
-              Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+              +
+            </Button>
+          </div>
+        ) : null}
+
+        {hasActions ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                aria-label={`Open actions for ${item.name}`}
+                variant="outline"
+                size="icon"
+                className="h-8 w-8 shrink-0 bg-card"
+              >
+                <Icon icon={MoreVerticalIcon} size={16} />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-40">
+              <DropdownMenuItem onClick={() => onEdit?.(item._id)}>
+                <Icon icon={PencilEdit01Icon} size={16} />
+                Edit
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onAddToList?.(item._id)}>
+                <Icon icon={ShoppingCartCheck01Icon} size={16} />
+                Add to list
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={() => setDeleteConfirmOpen(true)}
+              >
+                <Icon icon={Delete01Icon} size={16} />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
       </div>
 
       <ConfirmDialog

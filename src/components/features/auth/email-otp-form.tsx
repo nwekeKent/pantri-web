@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -7,6 +7,7 @@ import { OTPInput } from "@/components/motion/otp-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RequiredLabel } from "@/components/ui/required-label";
+import { getErrorMessage } from "@/lib/utils";
 import {
   emailAuthSchema,
   type EmailAuthFormValues,
@@ -28,6 +29,7 @@ export function EmailOtpForm({
   const [code, setCode] = useState("");
   const [resendSeconds, setResendSeconds] = useState(0);
   const [isVerifying, setIsVerifying] = useState(false);
+  const isVerifyingRef = useRef(false);
   const [verificationError, setVerificationError] = useState<string | null>(
     null,
   );
@@ -60,21 +62,24 @@ export function EmailOtpForm({
       setVerificationError(null);
       setResendSeconds(30);
     } catch (err) {
-      if (import.meta.env.DEV) {
-        console.error("Could not send verification code", err);
-      }
-      toast.error("We couldn't send a code right now. Please try again.");
+      toast.error(
+        getErrorMessage(
+          err,
+          "We couldn't send a verification code. Please try again.",
+        ),
+      );
     }
   });
 
   const verifyCode = async (value = code) => {
-    if (!sentTo || isVerifying) return;
+    if (!sentTo || isVerifyingRef.current) return;
     const normalizedCode = value.replace(/\D/g, "").slice(0, 6);
     if (normalizedCode.length !== 6) {
       setVerificationError("Enter the 6-digit code from your email.");
       return;
     }
 
+    isVerifyingRef.current = true;
     setIsVerifying(true);
     setVerificationError(null);
 
@@ -86,13 +91,14 @@ export function EmailOtpForm({
       await signIn("resend-otp", formData);
       await onVerified(sentTo);
     } catch (err) {
-      if (import.meta.env.DEV) {
-        console.error("Could not verify code", err);
-      }
       setVerificationError(
-        "That code is incorrect or has expired. Check it and try again.",
+        getErrorMessage(
+          err,
+          "That code could not be verified. Request a new code and try again.",
+        ),
       );
     } finally {
+      isVerifyingRef.current = false;
       setIsVerifying(false);
     }
   };
@@ -100,9 +106,11 @@ export function EmailOtpForm({
   if (sentTo) {
     return (
       <div className="flex flex-col gap-3">
-          <p className="mt-1 text-sm text-center leading-6 text-para">
-            We sent a 6-digit code to <span className="text-primary"> {sentTo}.</span> Enter it here to continue.
-          </p>
+        <p className="mt-1 text-center text-sm leading-6 text-para">
+          We sent a 6-digit code to
+          <span className="text-primary"> {sentTo}.</span> Enter it here to
+          continue.
+        </p>
 
         <form
           noValidate
@@ -120,9 +128,13 @@ export function EmailOtpForm({
             errorMessage={verificationError ?? undefined}
             autoFocus
             disabled={isVerifying}
-            className="w-full items-center mt-4"
+            className="mt-4 w-full items-center"
           />
-          <Button type="submit" className="h-11 w-full mt-4" disabled={isVerifying}>
+          <Button
+            type="submit"
+            className="mt-4 h-11 w-full"
+            disabled={isVerifying}
+          >
             {isVerifying ? "Verifying…" : submitLabel}
           </Button>
 
@@ -138,8 +150,7 @@ export function EmailOtpForm({
               : "Resend code"}
           </Button>
         </form>
-        </div>
-
+      </div>
     );
   }
 

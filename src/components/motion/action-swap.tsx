@@ -1,4 +1,5 @@
 "use client";
+// beui.dev/components/motion/action-swap
 
 import {
   AnimatePresence,
@@ -7,7 +8,12 @@ import {
   type HTMLMotionProps,
   type Variants,
 } from "motion/react";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { EASE_OUT, EASE_OUT_CSS, SPRING_PRESS, SPRING_SWAP } from "@/lib/ease";
 import { cn } from "@/lib/utils";
 
@@ -18,12 +24,10 @@ export type ActionSwapItem = {
   ariaLabel?: string;
 };
 
-export type ActionSwapButtonVariant =
-  "primary" | "secondary" | "outline" | "ghost";
+export type ActionSwapButtonVariant = "primary" | "secondary" | "outline" | "ghost";
 export type ActionSwapButtonSize = "sm" | "md" | "lg" | "icon";
 export type ActionSwapAnimation = "blur" | "roll" | "cascade";
 
-/** Animations with a single-element variant set (cascade animates per letter). */
 type CoreAnimation = "blur" | "roll";
 
 export interface ActionSwapButtonProps extends Omit<
@@ -56,14 +60,11 @@ export interface ActionSwapIconProps {
 }
 
 const BLUR_TRANSITION = { duration: 0.2, ease: "easeInOut" } as const;
-const ROLL_TRANSITION = { duration: 0.24, ease: EASE_OUT } as const;
+const ROLL_TRANSITION = SPRING_SWAP;
+const ROLL_EXIT_TRANSITION = { duration: 0.14, ease: EASE_OUT } as const;
 const SWAP_BLUR = "blur(8px)";
-const ROLL_BLUR = "blur(6px)";
+const ROLL_BLUR = "blur(3px)";
 
-// Cascade rolls the label one letter at a time, left to right. The leaving
-// and landing strings overlap as independent layers (no shared cells), so
-// proportional glyph widths never jitter. Exits cascade at half the enter
-// stagger so the tail of the old label lingers briefly.
 const CASCADE_STAGGER = 0.025;
 
 const CASCADE_LETTER_VARIANTS: Variants = {
@@ -99,7 +100,7 @@ const TEXT_VARIANTS: Record<CoreAnimation, Variants> = {
     },
   },
   roll: {
-    initial: { opacity: 0, y: "115%", filter: ROLL_BLUR },
+    initial: { opacity: 0, y: "90%", filter: ROLL_BLUR },
     animate: {
       opacity: 1,
       y: "0%",
@@ -108,9 +109,9 @@ const TEXT_VARIANTS: Record<CoreAnimation, Variants> = {
     },
     exit: {
       opacity: 0,
-      y: "-115%",
+      y: "-90%",
       filter: ROLL_BLUR,
-      transition: { duration: 0.18, ease: "easeInOut" },
+      transition: ROLL_EXIT_TRANSITION,
     },
   },
 };
@@ -132,7 +133,7 @@ const ICON_VARIANTS: Record<CoreAnimation, Variants> = {
     },
   },
   roll: {
-    initial: { opacity: 0, y: 16, filter: ROLL_BLUR },
+    initial: { opacity: 0, y: 12, filter: ROLL_BLUR },
     animate: {
       opacity: 1,
       y: 0,
@@ -141,9 +142,9 @@ const ICON_VARIANTS: Record<CoreAnimation, Variants> = {
     },
     exit: {
       opacity: 0,
-      y: -16,
+      y: -12,
       filter: ROLL_BLUR,
-      transition: { duration: 0.18, ease: "easeInOut" },
+      transition: ROLL_EXIT_TRANSITION,
     },
   },
 };
@@ -151,8 +152,7 @@ const ICON_VARIANTS: Record<CoreAnimation, Variants> = {
 const VARIANT_CLASS: Record<ActionSwapButtonVariant, string> = {
   primary: "bg-primary text-primary-foreground hover:bg-primary/90",
   secondary: "border border-border bg-card text-foreground hover:border-border",
-  outline:
-    "border border-border bg-transparent text-foreground hover:bg-primary/5",
+  outline: "border border-border bg-transparent text-foreground hover:bg-primary/5",
   ghost: "text-muted-foreground hover:bg-primary/5 hover:text-foreground",
 };
 
@@ -179,10 +179,8 @@ export function ActionSwapText({
     setWidth((currentWidth) =>
       currentWidth === nextWidth ? currentWidth : nextWidth,
     );
-  }, []);
+  });
 
-  // Cascade needs a plain string to split into letters; non-string content
-  // and reduced motion fall back to the closest single-element animation.
   const label = typeof children === "string" ? children : null;
   const cascade = animation === "cascade" && label !== null && !reduce;
   const coreAnimation: CoreAnimation =
@@ -208,7 +206,6 @@ export function ActionSwapText({
       </span>
       {cascade ? (
         <>
-          {/* Letters are decorative fragments; readers get the whole label. */}
           <span className="sr-only">{label}</span>
           <AnimatePresence initial={false}>
             <motion.span
@@ -221,7 +218,6 @@ export function ActionSwapText({
             >
               {label.split("").map((char, i) => (
                 <motion.span
-                  // biome-ignore lint/suspicious/noArrayIndexKey: position is the slot identity — the letter at a position is exactly what rolls.
                   key={i}
                   custom={i * CASCADE_STAGGER}
                   variants={CASCADE_LETTER_VARIANTS}
@@ -262,7 +258,6 @@ export function ActionSwapIcon({
   className,
 }: ActionSwapIconProps) {
   const reduce = useReducedMotion();
-  // Icons are single elements — cascade maps to its closest motion, roll.
   const coreAnimation: CoreAnimation =
     animation === "cascade" ? "roll" : animation;
 

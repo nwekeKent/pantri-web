@@ -1,0 +1,36 @@
+.landing-page {
+  --background: var(--light-background);
+  --foreground: var(--light-foreground);
+  --paragraph: var(--light-paragraph);
+  --card: var(--light-card);
+  --card-foreground: var(--light-card-foreground);
+  --muted: var(--light-muted);
+  --muted-foreground: var(--light-muted-foreground);
+  --border: var(--light-border);
+  --input: var(--light-input);
+  --primary: var(--light-primary);
+  --primary-foreground: var(--light-primary-foreground);
+  color-scheme: light;
+}
+
+.landing-page .landing-pressable {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.landing-page .landing-pressable:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.landing-asset-skeleton {
+  background: var(--card);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-page .landing-pressable {
+    transition: none;
+  }
+
+}

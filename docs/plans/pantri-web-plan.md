@@ -1,6 +1,6 @@
 # Pantri — Web App Implementation Plan
 
-A household pantry inventory and shopping list web app. Real-time sync across devices, household collaboration, recipe-to-list conversion. Built with React + Convex + Bricolage Grotesk wordmark.
+A household pantry inventory and shopping list web app. Real-time sync across devices, household collaboration, recipe-to-list conversion. Built with React + Convex and Cera Round typography.
 
 ## Problem
 
@@ -15,7 +15,7 @@ Households lose pantry visibility. Shopping lists scatter across texts, notes, a
 - React Router v6 (routing)
 - Framer Motion (animations, transitions)
 - @hugeicons/react (icon system)
-- Bricolage Grotesk + Plus Jakarta Sans (via Google Fonts)
+- Cera Round across the app, loaded locally.
 
 **Backend**
 - Convex (database, auth, server functions, real-time subscriptions)

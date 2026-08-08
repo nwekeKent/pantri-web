@@ -262,14 +262,16 @@ export const toggleListItem = mutation({
     const userId = await getCurrentUserId(ctx);
     if (!userId) throw new Error("Not authenticated");
     const item = await ctx.db.get(args.itemId);
-    if (!item) throw new Error("Item not found");
+    if (!item) return null;
     const list = await ctx.db.get(item.listId);
     if (!list) throw new Error("List not found");
-    await requireWritableList(ctx, userId, list._id);
+    await requireRole(ctx, userId, list.householdId, "tick");
+    if (list.archivedAt) throw new Error("Archived lists are read-only");
     await ctx.db.patch(args.itemId, {
       ticked: args.ticked,
       tickedAt: args.ticked ? Date.now() : undefined,
     });
+    return null;
   },
 });
 

@@ -1,10 +1,80 @@
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap');
-
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+
+@font-face {
+    font-family: "Cera Round";
+    src: url("./assets/fonts/cera-round/CeraRoundProThin.otf") format("opentype");
+    font-style: normal;
+    font-weight: 100;
+    font-display: swap;
+    size-adjust: 102%;
+    ascent-override: 92%;
+    descent-override: 24%;
+    unicode-range: U+0041-005A, U+0061-007A, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF, U+0100-024F, U+1E00-1EFF;
+}
+
+@font-face {
+    font-family: "Cera Round";
+    src: url("./assets/fonts/cera-round/CeraRoundProLight.otf") format("opentype");
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+    size-adjust: 102%;
+    ascent-override: 92%;
+    descent-override: 24%;
+    unicode-range: U+0041-005A, U+0061-007A, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF, U+0100-024F, U+1E00-1EFF;
+}
+
+@font-face {
+    font-family: "Cera Round";
+    src: url("./assets/fonts/cera-round/CeraRoundProRegular.otf") format("opentype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    size-adjust: 102%;
+    ascent-override: 92%;
+    descent-override: 24%;
+    unicode-range: U+0041-005A, U+0061-007A, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF, U+0100-024F, U+1E00-1EFF;
+}
+
+@font-face {
+    font-family: "Cera Round";
+    src: url("./assets/fonts/cera-round/CeraRoundProMedium.otf") format("opentype");
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    size-adjust: 102%;
+    ascent-override: 92%;
+    descent-override: 24%;
+    unicode-range: U+0041-005A, U+0061-007A, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF, U+0100-024F, U+1E00-1EFF;
+}
+
+@font-face {
+    font-family: "Cera Round";
+    src: url("./assets/fonts/cera-round/CeraRoundProBold.otf") format("opentype");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    size-adjust: 102%;
+    ascent-override: 92%;
+    descent-override: 24%;
+    unicode-range: U+0041-005A, U+0061-007A, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF, U+0100-024F, U+1E00-1EFF;
+}
+
+@font-face {
+    font-family: "Cera Round";
+    src: url("./assets/fonts/cera-round/CeraRoundProBlack.otf") format("opentype");
+    font-style: normal;
+    font-weight: 900;
+    font-display: swap;
+    size-adjust: 102%;
+    ascent-override: 92%;
+    descent-override: 24%;
+    unicode-range: U+0041-005A, U+0061-007A, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF, U+0100-024F, U+1E00-1EFF;
+}
 
 
 :root {
@@ -36,7 +106,20 @@
 
     --apple-dark: #292929;
 
-    --font-body: "Work Sans", sans-serif;
+    --font-body: "Cera Round", sans-serif;
+
+    /* Preserve the light palette for routes that intentionally ignore app theme. */
+    --light-background: var(--background);
+    --light-foreground: var(--foreground);
+    --light-paragraph: var(--paragraph);
+    --light-card: var(--card);
+    --light-card-foreground: var(--card-foreground);
+    --light-muted: var(--muted);
+    --light-muted-foreground: var(--muted-foreground);
+    --light-border: var(--border);
+    --light-input: var(--input);
+    --light-primary: var(--primary);
+    --light-primary-foreground: var(--primary-foreground);
 }
 
 @supports (height: 100dvh) {
@@ -76,7 +159,7 @@
 }
 
 @theme inline {
-    --font-heading: "Bricolage Grotesque", sans-serif;
+    --font-heading: "Cera Round", sans-serif;
     --font-body: var(--font-body);
 
     --color-chart-5: var(--chart-5);
@@ -115,16 +198,25 @@
     * {
         @apply border-border outline-ring/50;
     }
+
+    ::selection {
+        background-color: var(--primary);
+        color: var(--primary-foreground);
+    }
+
     body {
-        @apply tracking-wide bg-background text-foreground;
+        @apply antialiased bg-background text-foreground;
         font-family: var(--font-body);
         font-optical-sizing: auto;
         font-style: normal;
+        font-synthesis: none;
     }
 
     html {
         min-height: 100%;
         scrollbar-width: none;
+        scroll-behavior: smooth;
+        scroll-padding-top: 72px;
     }
 
     body,
@@ -164,13 +256,12 @@ input[type="number"]::-webkit-outer-spin-button {
 }
 
 /* Firefox */
-input[type="number"] {
+    input[type="number"] {
     -moz-appearance: textfield;
 }
 
-/*
-#FAFAF9
-#F0EFED
-#0d0d0c
-rgba(13,13,12,.62)
-#e5e7eb*/
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}

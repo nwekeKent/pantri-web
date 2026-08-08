@@ -35,11 +35,16 @@ export function GlobalSearchDialog({
     await router.navigate({ href: result.href });
   };
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) setQuery("");
+    onOpenChange(nextOpen);
+  };
+
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
+    <DialogPrimitive.Root open={open} onOpenChange={handleOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
-        <DialogPrimitive.Content className="fixed left-1/2 top-[calc(4.5rem+env(safe-area-inset-top))] z-50 w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 rounded-lg border border-border bg-card shadow-2xl outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 md:top-[calc(6rem+env(safe-area-inset-top))]">
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm motion-reduce:animate-none motion-reduce:transition-none data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
+        <DialogPrimitive.Content className="fixed left-1/2 top-[calc(4.5rem+env(safe-area-inset-top))] z-50 w-[calc(100vw-2rem)] max-w-xl -translate-x-1/2 rounded-lg border border-border bg-card shadow-2xl outline-none motion-reduce:animate-none motion-reduce:transition-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 md:top-[calc(6rem+env(safe-area-inset-top))]">
           <DialogPrimitive.Title className="sr-only">Global search</DialogPrimitive.Title>
           <DialogPrimitive.Description className="sr-only">
             Search pantry items, recipes, and shopping list items.
@@ -60,10 +65,10 @@ export function GlobalSearchDialog({
           </div>
 
           <div className="max-h-[min(32rem,calc(var(--app-viewport-height)-10rem))] overflow-y-auto p-2">
-            {isLoading && !hasQuery ? (
-              <SearchState title="Loading your pantry..." />
-            ) : !hasQuery ? (
+            {!hasQuery ? (
               <SearchState title="Search your household pantry" description="Find pantry items, recipes, and shopping list items." />
+            ) : isLoading ? (
+              <SearchState title="Searching your household..." />
             ) : resultCount === 0 ? (
               <SearchState title="No results found" description="Try searching for an item, recipe, or list item." />
             ) : (

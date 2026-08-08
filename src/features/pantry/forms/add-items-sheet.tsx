@@ -11,10 +11,12 @@ import { useHousehold } from "@/hooks/use-household";
 export function AddItemsSheet({
   open,
   onClose,
+  onExitComplete,
   defaultCategoryId,
 }: {
   open: boolean;
   onClose: () => void;
+  onExitComplete?: () => void;
   defaultCategoryId?: string;
 }) {
   const { household } = useHousehold();
@@ -42,6 +44,7 @@ export function AddItemsSheet({
     <BottomSheet
       open={open}
       onOpenChange={handleClose}
+      onExitComplete={onExitComplete}
       title="Add pantry item"
       snapPoints={["auto", 0.92]}
     >
@@ -68,7 +71,7 @@ export function AddItemsSheet({
 
           <div className="grid grid-cols-[minmax(0,1fr)_6.5rem] gap-3">
             <div className="flex flex-col gap-1">
-              <RequiredLabel>Category</RequiredLabel>
+              <RequiredLabel htmlFor="pantry-item-category">Category</RequiredLabel>
               <Controller
                 control={control}
                 name="categoryId"
@@ -115,13 +118,16 @@ export function AddItemsSheet({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1">
-              <label className="text-xs text-para">Unit</label>
+              <label htmlFor="pantry-item-unit" className="text-xs text-para">
+                Unit
+              </label>
               <Controller
                 control={control}
                 name="unit"
                 render={({ field: fp }) => (
                   <>
                     <SelectInput
+                      id="pantry-item-unit"
                       value={showCustomUnit ? "_other" : (fp.value ?? "")}
                       onValueChange={(val) => {
                         if (val === "_other") {
@@ -172,7 +178,7 @@ export function AddItemsSheet({
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-xs text-para">
+            <span id="pantry-auto-restock-label" className="text-xs text-para">
               Auto-add to restock list when low
             </span>
             <Controller
@@ -183,11 +189,12 @@ export function AddItemsSheet({
                   type="button"
                   role="switch"
                   aria-checked={fp.value}
+                  aria-labelledby="pantry-auto-restock-label"
                   onClick={() => fp.onChange(!fp.value)}
-                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${fp.value ? "bg-primary" : "bg-muted-foreground/30"}`}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${fp.value ? "bg-primary" : "bg-muted-foreground/30"}`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 rounded-full bg-background shadow-sm transition-transform ${fp.value ? "translate-x-5" : "translate-x-0.5"}`}
+                    className={`inline-block h-5 w-5 rounded-full bg-background shadow-sm transition-transform motion-reduce:transition-none ${fp.value ? "translate-x-5" : "translate-x-0.5"}`}
                   />
                 </button>
               )}

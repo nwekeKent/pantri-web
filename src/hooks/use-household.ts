@@ -1,5 +1,4 @@
-import { useQuery } from "convex/react";
-import { useConvexAuth } from "@convex-dev/auth/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { createQueryCacheKey } from "@/lib/offline-cache";
 import { useCachedQueryValue } from "./use-cached-query-value";
@@ -18,19 +17,24 @@ export function useHousehold() {
     isAuthenticated ? {} : "skip",
   );
   const cachedHousehold = useCachedQueryValue(
-    isAuthenticated ? createQueryCacheKey("auth.getCurrentHousehold") : null,
+    createQueryCacheKey("auth.getCurrentHousehold"),
     household,
   );
   const cachedMembership = useCachedQueryValue(
-    isAuthenticated ? createQueryCacheKey("auth.getCurrentMembership") : null,
+    createQueryCacheKey("auth.getCurrentMembership"),
     membership,
   );
+  const role = cachedMembership?.role ?? null;
+  const canWrite = role === "owner" || role === "editor";
 
   return {
     household: cachedHousehold,
-    role: cachedMembership?.role ?? null,
+    role,
+    canWrite,
+    canTick: canWrite || role === "viewer",
     isLoading:
       authLoading ||
-      (isAuthenticated && cachedHousehold === undefined),
+      cachedHousehold === undefined ||
+      cachedMembership === undefined,
   };
 }

@@ -11,7 +11,7 @@ import { CategoryCard } from "../components/category-card";
 import { PantriEmpty } from "@/components/ui/empty-states/pantri-empty";
 
 export function PantryPage() {
-  const { household, isLoading: householdLoading } = useHousehold();
+  const { household, canWrite, isLoading: householdLoading } = useHousehold();
   const householdId = household?._id;
   const { data, isLoading: dashboardLoading } = usePantryDashboard(householdId);
   const { open } = useSheetStore();
@@ -38,7 +38,11 @@ export function PantryPage() {
   }
 
   if (!data || data.stats.totalItems === 0) {
-    return <PantriEmpty onAddItem={() => open("add-items")} />;
+    return (
+      <PantriEmpty
+        onAddItem={canWrite ? () => open("add-items") : undefined}
+      />
+    );
   }
 
   return (
@@ -54,10 +58,12 @@ export function PantryPage() {
         className="flex items-center justify-between"
       >
         <h2 className="text-sm font-medium text-foreground">All categories</h2>
-        <Button variant="outline" size="sm" onClick={() => open("add-items")}>
-          <Icon icon={Add01Icon} size={16} />
-          Add Items
-        </Button>
+        {canWrite ? (
+          <Button variant="outline" size="sm" onClick={() => open("add-items")}>
+            <Icon icon={Add01Icon} size={16} />
+            Add Items
+          </Button>
+        ) : null}
       </motion.div>
 
       {/* Category grid */}

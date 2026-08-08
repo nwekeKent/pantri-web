@@ -43,6 +43,7 @@ export const AppNav = () => {
             key={item.to}
             to={item.to}
             aria-label={item.title}
+            aria-current={isActive ? "page" : undefined}
             className={cn(
               "relative flex items-center h-full gap-1.5 px-3 py-2  text-para transition-colors duration-200",
               isActive ? "text-primary" : "hover:text-foreground",

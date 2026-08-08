@@ -2,24 +2,22 @@ import { useEffect } from "react";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { createRootRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { ThemeProvider } from "next-themes";
-import { useMutation } from "convex/react";
-import { useConvexAuth } from "@convex-dev/auth/react";
+import { useConvexAuth, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
 
-// Runs the idempotent user bootstrap once a real authenticated session exists.
-// Skip /join so first-time invitees can accept an invite before getting an
-// automatically-created household.
+// Provision a household only after an authenticated user enters the app.
 function AuthBootstrapGate() {
-  const { isAuthenticated } = useConvexAuth();
+  const { isAuthenticated, isLoading } = useConvexAuth();
   const getOrCreateUser = useMutation(api.auth.getOrCreateUser);
   const location = useLocation();
-  const isJoinRoute = location.pathname === "/join";
+  const isAppRoute =
+    location.pathname === "/app" || location.pathname.startsWith("/app/");
 
   useEffect(() => {
-    if (isAuthenticated && !isJoinRoute) {
+    if (!isLoading && isAuthenticated && isAppRoute) {
       void getOrCreateUser({});
     }
-  }, [isAuthenticated, isJoinRoute, getOrCreateUser]);
+  }, [getOrCreateUser, isAppRoute, isAuthenticated, isLoading]);
 
   return null;
 }

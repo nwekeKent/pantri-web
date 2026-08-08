@@ -4,7 +4,6 @@ export type SheetName =
   | "add-items"
   | "confirm-delete-item"
   | "new-list"
-  | "list-options"
   | "add-to-list"
   | "category-filter"
   | "confirm-archive-list"

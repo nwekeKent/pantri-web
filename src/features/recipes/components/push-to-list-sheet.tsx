@@ -14,10 +14,12 @@ import type { Id } from "@/convex/_generated/dataModel";
 export function PushToListSheet({
   open,
   onClose,
+  onExitComplete,
   recipeId,
 }: {
   open: boolean;
   onClose: () => void;
+  onExitComplete?: () => void;
   recipeId?: string;
 }) {
   const { household } = useHousehold();
@@ -80,6 +82,7 @@ export function PushToListSheet({
     <BottomSheet
       open={open}
       onOpenChange={handleClose}
+      onExitComplete={onExitComplete}
       title="Push to list"
       snapPoints={["auto", 0.92]}
     >

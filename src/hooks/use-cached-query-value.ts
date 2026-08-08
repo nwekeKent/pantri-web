@@ -1,38 +1,27 @@
-import { useEffect, useState } from "react";
-import { getCachedQuery, setCachedQuery } from "@/lib/offline-cache";
+import { useEffect, useSyncExternalStore } from "react";
+import {
+  getCachedQuery,
+  getOfflineCacheIdentity,
+  setCachedQuery,
+  subscribeOfflineCacheIdentity,
+} from "@/lib/offline-cache";
 
 export function useCachedQueryValue<T>(
   cacheKey: string | null,
   liveValue: T | undefined,
 ) {
-  const cachedSnapshot = cacheKey ? getCachedQuery<T>(cacheKey) : undefined;
-  const [cachedValue, setCachedValue] = useState<T | undefined>(() =>
-    cachedSnapshot,
+  useSyncExternalStore(
+    subscribeOfflineCacheIdentity,
+    getOfflineCacheIdentity,
+    () => null,
   );
+  const cachedSnapshot = cacheKey ? getCachedQuery<T>(cacheKey) : undefined;
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setCachedValue(cacheKey ? getCachedQuery<T>(cacheKey) : undefined);
-    }, 0);
-
-    return () => window.clearTimeout(timer);
-  }, [cacheKey]);
-
-  useEffect(() => {
-    if (!cacheKey) {
-      return;
-    }
-    if (liveValue === undefined) return;
+    if (!cacheKey || liveValue === undefined) return;
 
     setCachedQuery(cacheKey, liveValue);
-    const timer = window.setTimeout(() => {
-      setCachedValue(liveValue);
-    }, 0);
-
-    return () => window.clearTimeout(timer);
   }, [cacheKey, liveValue]);
 
-  return liveValue !== undefined
-    ? liveValue
-    : cachedValue ?? cachedSnapshot;
+  return liveValue !== undefined ? liveValue : cachedSnapshot;
 }
