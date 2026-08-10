@@ -2,24 +2,48 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="icon" type="image/x-icon" sizes="any" href="/favicon.ico" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
         <meta name="theme-color" content="#151515" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="Pantri" />
+        <title>Pantri — Shared pantry, lists &amp; recipes for your household</title>
         <meta
             name="description"
-            content="Shared pantry inventory, shopping lists, and recipes for your household."
+            content="Pantri connects your pantry inventory, shopping lists, and recipes so everyone in your household knows what's running low, what's on the list, and what dinner needs."
         />
-        <title>Pantri</title>
+        <link rel="canonical" href="https://pantri.tochinweke.xyz" />
+        <meta property="og:title" content="Pantri — Shared pantry, lists &amp; recipes" />
+        <meta property="og:description" content="One kitchen. Everyone in the loop. Track your pantry, sync shopping lists with your household, and save recipes." />
+        <meta property="og:url" content="https://pantri.tochinweke.xyz" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Pantri" />
+        <meta property="og:image" content="https://pantri.tochinweke.xyz/og-image.png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Pantri — Shared pantry, lists &amp; recipes" />
+        <meta name="twitter:description" content="One kitchen. Everyone in the loop. Track your pantry, sync shopping lists with your household, and save recipes." />
+        <meta name="twitter:image" content="https://pantri.tochinweke.xyz/og-image.png" />
         <link
           rel="preload"
           href="/src/assets/fonts/cera-round/CeraRoundProRegular.otf"
           as="font"
           type="font/otf"
           crossorigin
+          fetchpriority="high"
+        />
+        <link
+          rel="preload"
+          href="/src/assets/fonts/cera-round/CeraRoundProMedium.otf"
+          as="font"
+          type="font/otf"
+          crossorigin
+          fetchpriority="high"
         />
         <link
           rel="preload"
@@ -27,6 +51,7 @@
           as="font"
           type="font/otf"
           crossorigin
+          fetchpriority="high"
         />
         <script>
             (function () {
