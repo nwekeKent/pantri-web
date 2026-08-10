@@ -9,6 +9,7 @@ import {
   AccountActionsCard,
   DangerZone,
   HouseholdSummaryCard,
+  InstallAppCard,
   InviteCard,
   MemberRow,
   ProfileCard,
@@ -98,6 +99,8 @@ export function HouseholdPage() {
       </section>
 
       {isOwner ? <InviteCard householdId={household._id} /> : null}
+
+      <InstallAppCard />
 
       <AccountActionsCard />
 

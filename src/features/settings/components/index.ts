@@ -6,3 +6,4 @@ export { RoleBadge } from "./role-badge";
 export { AvatarInitials } from "./avatar-initials";
 export { ProfileCard } from "./profile-card";
 export { AccountActionsCard } from "./account-actions-card";
+export { InstallAppCard } from "./install-app-card";
