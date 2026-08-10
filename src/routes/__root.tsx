@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
-import { createRootRoute, Outlet, ScrollRestoration, useLocation } from "@tanstack/react-router";
+import { createRootRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { ThemeProvider } from "next-themes";
 import { useConvexAuth, useMutation } from "convex/react";
 import { api } from "@/convex/_generated/api";
@@ -27,7 +27,6 @@ export const Route = createRootRoute({
     <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
       <AuthBootstrapGate />
       <Outlet />
-      <ScrollRestoration />
       {import.meta.env.DEV && <TanStackRouterDevtools />}
     </ThemeProvider>
   ),
