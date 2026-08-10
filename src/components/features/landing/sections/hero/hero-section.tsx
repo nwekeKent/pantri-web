@@ -9,8 +9,8 @@ export function HeroSection() {
       <div className="flex flex-col items-center gap-14 text-center">
         <div className="flex max-w-4xl flex-col items-center gap-7">
           <SectionLabel>For the people who share a kitchen</SectionLabel>
-          <h1 className="max-w-5xl text-balance font-heading text-5xl font-medium leading-none tracking-[-0.04em] text-foreground sm:text-[3.5rem] lg:text-[4rem]">
-            One kitchen, Everyone in the loop.
+          <h1 className="max-w-3xl text-balance font-heading text-5xl font-medium leading-none tracking-[-0.04em] text-foreground sm:text-[3.5rem] lg:text-[4rem]">
+            One kitchen. Everyone in the loop.
           </h1>
           <p className="max-w-xl text-pretty text-base leading-relaxed text-para sm:text-lg">
             Pantri connects your pantry, shopping lists, and recipes so everyone

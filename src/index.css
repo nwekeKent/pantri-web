@@ -9,7 +9,7 @@
     src: url("./assets/fonts/cera-round/CeraRoundProThin.otf") format("opentype");
     font-style: normal;
     font-weight: 100;
-    font-display: swap;
+    font-display: fallback;
     size-adjust: 102%;
     ascent-override: 92%;
     descent-override: 24%;
@@ -21,7 +21,7 @@
     src: url("./assets/fonts/cera-round/CeraRoundProLight.otf") format("opentype");
     font-style: normal;
     font-weight: 300;
-    font-display: swap;
+    font-display: fallback;
     size-adjust: 102%;
     ascent-override: 92%;
     descent-override: 24%;
@@ -33,7 +33,7 @@
     src: url("./assets/fonts/cera-round/CeraRoundProRegular.otf") format("opentype");
     font-style: normal;
     font-weight: 400;
-    font-display: swap;
+    font-display: fallback;
     size-adjust: 102%;
     ascent-override: 92%;
     descent-override: 24%;
@@ -45,7 +45,7 @@
     src: url("./assets/fonts/cera-round/CeraRoundProMedium.otf") format("opentype");
     font-style: normal;
     font-weight: 500;
-    font-display: swap;
+    font-display: fallback;
     size-adjust: 102%;
     ascent-override: 92%;
     descent-override: 24%;
@@ -57,7 +57,7 @@
     src: url("./assets/fonts/cera-round/CeraRoundProBold.otf") format("opentype");
     font-style: normal;
     font-weight: 700;
-    font-display: swap;
+    font-display: fallback;
     size-adjust: 102%;
     ascent-override: 92%;
     descent-override: 24%;
@@ -69,7 +69,7 @@
     src: url("./assets/fonts/cera-round/CeraRoundProBlack.otf") format("opentype");
     font-style: normal;
     font-weight: 900;
-    font-display: swap;
+    font-display: fallback;
     size-adjust: 102%;
     ascent-override: 92%;
     descent-override: 24%;
