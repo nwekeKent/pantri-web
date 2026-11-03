@@ -18,9 +18,11 @@ import {
   type QueuedListOp,
 } from "@/lib/offline-queue";
 import { sendQueuedOp } from "@/lib/offline-sync";
+import { deleteWithUndo, useHiddenByUndo } from "@/lib/undoable-delete";
 import type { ListItem, ShoppingList } from "../types";
 
 const EMPTY_OPS: QueuedListOp[] = [];
+const undoKey = (itemId: string) => `listItem:${itemId}`;
 
 function isPendingItemId(itemId: string) {
   return itemId.startsWith("pending:");
@@ -97,6 +99,7 @@ export function useListDetail(listId: string, categories?: PantryCategory[]) {
   );
 
   const clearTickedMutation = useMutation(api.lists.clearTickedItems);
+  const editMutation = useMutation(api.lists.editListItem);
   const completeShoppingMutation = useMutation(api.lists.completeShopping);
   const { guardOnline } = useOfflineGuard();
 
@@ -111,9 +114,15 @@ export function useListDetail(listId: string, categories?: PantryCategory[]) {
     () => queuedOps.filter((op) => op.listId === listId),
     [queuedOps, listId],
   );
+  const hiddenByUndo = useHiddenByUndo();
   const displayItems = useMemo(
-    () => (cachedItems ? applyQueuedOps(cachedItems, listOps) : undefined),
-    [cachedItems, listOps],
+    () =>
+      cachedItems
+        ? applyQueuedOps(cachedItems, listOps).filter(
+            (item) => !hiddenByUndo.has(undoKey(item._id)),
+          )
+        : undefined,
+    [cachedItems, listOps, hiddenByUndo],
   );
 
   const sortedItems = useMemo(() => {
@@ -156,8 +165,58 @@ export function useListDetail(listId: string, categories?: PantryCategory[]) {
 
   const deleteItem = (itemId: string) => {
     if (isPendingItemId(itemId)) return;
-    runQueued({ kind: "delete", listId, itemId }, "Could not remove");
+    const name = displayItems?.find((item) => item._id === itemId)?.name;
+    deleteWithUndo({
+      id: undoKey(itemId),
+      message: name ? `Removed ${name}` : "Item removed",
+      commit: () =>
+        runQueued({ kind: "delete", listId, itemId }, "Could not remove"),
+    });
   };
+
+  const editItem = async (
+    itemId: string,
+    updates: {
+      name?: string;
+      amount?: number | null;
+      unit?: string | null;
+      categoryId?: string | null;
+    },
+  ) => {
+    if (isPendingItemId(itemId)) return;
+    if (!guardOnline()) throw new Error("Offline");
+    try {
+      await editMutation({
+        itemId: itemId as Id<"listItems">,
+        updates: {
+          ...updates,
+          categoryId: updates.categoryId as Id<"categories"> | null | undefined,
+        },
+      });
+    } catch (err) {
+      toast.error(`Could not save: ${getErrorMessage(err)}`);
+      throw err;
+    }
+  };
+
+  // An unticked row with the same name, so adding can suggest bumping it.
+  const findDuplicate = (name: string) => {
+    const key = name.trim().toLowerCase();
+    if (!key) return null;
+    return (
+      displayItems?.find(
+        (item) =>
+          !item.ticked &&
+          !isPendingItemId(item._id) &&
+          item.name.trim().toLowerCase() === key,
+      ) ?? null
+    );
+  };
+
+  const increaseAmount = (item: ListItem) =>
+    editItem(item._id, { amount: (item.amount ?? 1) + 1 })
+      .then(() => toast.success(`${item.name}: now ${(item.amount ?? 1) + 1}`))
+      .catch(() => {});
 
   const clearTicked = async () => {
     if (!guardOnline()) throw new Error("Offline");
@@ -200,5 +259,8 @@ export function useListDetail(listId: string, categories?: PantryCategory[]) {
     deleteItem,
     clearTicked,
     completeShopping,
+    editItem,
+    findDuplicate,
+    increaseAmount,
   };
 }

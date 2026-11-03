@@ -1,9 +1,6 @@
-import { useState } from "react";
 import { motion } from "motion/react";
 import { Link } from "@tanstack/react-router";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Icon } from "@/components/ui/icon";
 import {
   DropdownMenu,
@@ -21,7 +18,8 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useSheetStore } from "@/store/index";
 import { useDeleteRecipe } from "../api/use-delete-recipe";
-import { getErrorMessage } from "@/lib/utils";
+import { deleteWithUndo } from "@/lib/undoable-delete";
+import { useOfflineGuard } from "@/hooks/use-offline-guard";
 import type { Id } from "@/convex/_generated/dataModel";
 import type { RecipeSummary } from "../types";
 
@@ -38,15 +36,16 @@ export function RecipeCard({
 }: RecipeCardProps) {
   const { open } = useSheetStore();
   const deleteRecipe = useDeleteRecipe();
-  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const previewCount = Math.min(recipe.previewIngredients.length, 3);
   const remaining = recipe.ingredientCount - previewCount;
 
-  const handleDelete = async () => {
-    await toast.promise(deleteRecipe(recipe._id as Id<"recipes">), {
-      loading: "Deleting…",
-      success: "Recipe deleted",
-      error: (err) => `Could not delete: ${getErrorMessage(err)}`,
+  const { guardOnline } = useOfflineGuard();
+  const handleDelete = () => {
+    if (!guardOnline()) return;
+    deleteWithUndo({
+      id: `recipe:${recipe._id}`,
+      message: `Deleted ${recipe.name}`,
+      commit: () => deleteRecipe(recipe._id as Id<"recipes">),
     });
   };
 
@@ -121,7 +120,7 @@ export function RecipeCard({
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 variant="destructive"
-                onClick={() => setDeleteConfirmOpen(true)}
+                onClick={handleDelete}
               >
                 <Icon icon={Delete01Icon} size={16} />
                 Delete
@@ -148,14 +147,6 @@ export function RecipeCard({
           )}
         </div>
       )}
-      <ConfirmDialog
-        open={deleteConfirmOpen}
-        onOpenChange={setDeleteConfirmOpen}
-        title={`Delete ${recipe.name}?`}
-        description="This recipe and its ingredients will be permanently deleted. Items already pushed to shopping lists will remain."
-        confirmLabel="Delete recipe"
-        onConfirm={handleDelete}
-      />
     </motion.div>
   );
 }

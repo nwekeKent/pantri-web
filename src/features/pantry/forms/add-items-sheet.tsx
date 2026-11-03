@@ -1,10 +1,11 @@
-import { Controller } from "react-hook-form";
+import { Controller, useWatch } from "react-hook-form";
 import { BottomSheet } from "@/components/motion/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RequiredLabel } from "@/components/ui/required-label";
 import { SelectInput } from "@/components/ui/select-input";
 import { usePantryCategories } from "../api/use-pantry-categories";
+import { usePantryItems } from "../api/use-pantry-items";
 import { useAddItemsForm } from "../hooks/use-add-items-form";
 import { useHousehold } from "@/hooks/use-household";
 
@@ -40,6 +41,16 @@ export function AddItemsSheet({
     handleClose,
   } = useAddItemsForm({ defaultCategoryId, householdId, onClose });
 
+  const { items: pantryItems } = usePantryItems(householdId);
+  const typedName = useWatch({ control, name: "name" }) ?? "";
+  const typedKey = typedName.trim().toLowerCase();
+  const existing = typedKey
+    ? pantryItems.find((item) => item.name.trim().toLowerCase() === typedKey)
+    : undefined;
+  const existingCategory = existing
+    ? categories.find((cat) => cat._id === existing.categoryId)
+    : undefined;
+
   return (
     <BottomSheet
       open={open}
@@ -65,6 +76,14 @@ export function AddItemsSheet({
               {errors.name && (
                 <p id="pantry-item-name-error" className="text-xs text-destructive">
                   {errors.name.message}
+                </p>
+              )}
+              {existing && !errors.name && (
+                <p role="status" className="text-xs text-amber-600 dark:text-amber-400">
+                  You already have {existing.name} ({existing.amount}
+                  {existing.unit ? ` ${existing.unit}` : ""})
+                  {existingCategory ? ` in ${existingCategory.name}` : ""}. Saving
+                  adds a separate item; to top it up, use its + button instead.
                 </p>
               )}
           </div>

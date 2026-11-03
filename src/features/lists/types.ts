@@ -19,6 +19,7 @@ export interface ListItem {
   addedBy?: string | undefined;
   /** Client-only: change queued locally and not yet confirmed by the server. */
   pending?: boolean;
+  addedByName?: string | undefined;
 }
 
 export interface ShoppingList {

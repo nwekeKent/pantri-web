@@ -1,6 +1,8 @@
 import { useState, useMemo, useCallback } from "react";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
+import { deleteWithUndo } from "@/lib/undoable-delete";
+import { useOfflineGuard } from "@/hooks/use-offline-guard";
 import type { Id } from "@/convex/_generated/dataModel";
 import {
   usePantryCategories,
@@ -126,15 +128,18 @@ export function usePantry(categoryId: string, householdId: string | undefined) {
     [editItemMutation],
   );
 
+  const { guardOnline } = useOfflineGuard();
   const deleteItem = useCallback(
-    async (itemId: string) => {
-      await toast.promise(deleteItemMutation(itemId as Id<"pantryItems">), {
-        loading: "Deleting item…",
-        success: "Item deleted",
-        error: (err) => `Could not delete: ${getErrorMessage(err)}`,
+    (itemId: string) => {
+      if (!guardOnline()) return;
+      const name = items.find((item) => item._id === itemId)?.name;
+      deleteWithUndo({
+        id: `pantryItem:${itemId}`,
+        message: name ? `Deleted ${name}` : "Item deleted",
+        commit: () => deleteItemMutation(itemId as Id<"pantryItems">),
       });
     },
-    [deleteItemMutation],
+    [deleteItemMutation, guardOnline, items],
   );
 
   return {

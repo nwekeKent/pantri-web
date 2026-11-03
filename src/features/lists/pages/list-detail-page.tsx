@@ -33,6 +33,9 @@ import { ListProgressBar } from "../components/list-progress-bar";
 import { ListGroupHeader } from "../components/list-group-header";
 import { ListItemRow } from "../components/list-item-row";
 import { DoneShoppingSheet } from "../components/done-shopping-sheet";
+import { EditListItemSheet } from "../components/edit-list-item-sheet";
+import { useUnits } from "@/features/pantry/api/use-units";
+import { useCurrentUser } from "@/hooks/use-current-user";
 
 export function ListDetailPage({ listId }: { listId: string }) {
   const router = useRouter();
@@ -50,7 +53,17 @@ export function ListDetailPage({ listId }: { listId: string }) {
     deleteItem,
     completeShopping,
     clearTicked,
+    editItem,
+    findDuplicate,
+    increaseAmount,
   } = useListDetail(listId, categories);
+  const { unitNames } = useUnits(householdId);
+  const { user } = useCurrentUser();
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const editingItem = editingItemId
+    ? (items.find((i) => i._id === editingItemId) ?? null)
+    : null;
+  const handleEditItem = useCallback((id: string) => setEditingItemId(id), []);
 
   const archiveListMutation = useMutation(api.lists.archiveList);
   const unarchiveListMutation = useMutation(api.lists.unarchiveList);
@@ -276,6 +289,8 @@ export function ListDetailPage({ listId }: { listId: string }) {
                   onDelete={
                     !isArchived && canWrite ? handleDeleteItem : undefined
                   }
+                  onEdit={!isArchived && canWrite ? handleEditItem : undefined}
+                  currentUserId={user?._id}
                 />
               ))}
             </motion.div>
@@ -285,9 +300,28 @@ export function ListDetailPage({ listId }: { listId: string }) {
 
       {!isArchived && canWrite ? (
         <div className="mt-3">
-          <InlineAddItem onAdd={addItem} placeholder="Add item..." />
+          <InlineAddItem
+            onAdd={addItem}
+            placeholder="Add item..."
+            findDuplicate={(name) => {
+              const existing = findDuplicate(name);
+              if (!existing) return null;
+              return {
+                name: existing.name,
+                onIncrease: () => void increaseAmount(existing),
+              };
+            }}
+          />
         </div>
       ) : null}
+
+      <EditListItemSheet
+        item={editingItem}
+        categories={categories}
+        unitNames={unitNames}
+        onClose={() => setEditingItemId(null)}
+        onSave={editItem}
+      />
 
       <DoneShoppingSheet
         open={doneShoppingOpen}

@@ -54,6 +54,13 @@ function requireNonNegativeFinite(value: number, label: string) {
   }
 }
 
+function displayName(user: Doc<"users"> | null) {
+  if (!user) return undefined;
+  const name = user.name?.trim();
+  if (name) return name;
+  return user.email?.split("@")[0];
+}
+
 // ── Queries ──
 
 export const getLists = query({
@@ -96,10 +103,22 @@ export const getListItems = query({
     const list = await ctx.db.get(args.listId);
     if (!list) return [];
     await getMember(ctx, userId, list.householdId);
-    return await ctx.db
+    const items = await ctx.db
       .query("listItems")
       .withIndex("by_list", (q) => q.eq("listId", args.listId))
       .collect();
+
+    // Resolve who added each row so shared households can see it.
+    const names = new Map<Id<"users">, string | undefined>();
+    for (const item of items) {
+      if (!item.addedBy || names.has(item.addedBy)) continue;
+      const user = await ctx.db.get(item.addedBy);
+      names.set(item.addedBy, displayName(user));
+    }
+    return items.map((item) => ({
+      ...item,
+      addedByName: item.addedBy ? names.get(item.addedBy) : undefined,
+    }));
   },
 });
 
@@ -401,6 +420,50 @@ export const completeShopping = mutation({
     }
 
     return { cleared: ticked.length, restocked: additions.size };
+  },
+});
+
+export const editListItem = mutation({
+  args: {
+    itemId: v.id("listItems"),
+    updates: v.object({
+      name: v.optional(v.string()),
+      // null clears the field.
+      amount: v.optional(v.union(v.number(), v.null())),
+      unit: v.optional(v.union(v.string(), v.null())),
+      categoryId: v.optional(v.union(v.id("categories"), v.null())),
+    }),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    const item = await ctx.db.get(args.itemId);
+    if (!item) throw new Error("Item not found");
+    const list = await requireWritableList(ctx, userId, item.listId);
+    const { updates } = args;
+
+    const patch: Partial<Doc<"listItems">> = {};
+    if (updates.name !== undefined) {
+      patch.name = requireNonEmpty(updates.name, "List item name");
+    }
+    if (updates.amount !== undefined) {
+      if (updates.amount !== null) {
+        requireNonNegativeFinite(updates.amount, "Amount");
+      }
+      patch.amount = updates.amount ?? undefined;
+    }
+    if (updates.unit !== undefined) {
+      patch.unit = updates.unit?.trim() || undefined;
+    }
+    if (updates.categoryId !== undefined) {
+      await requireCategoryInHousehold(
+        ctx,
+        updates.categoryId ?? undefined,
+        list.householdId,
+      );
+      patch.categoryId = updates.categoryId ?? undefined;
+    }
+    await ctx.db.patch(args.itemId, patch);
+    return null;
   },
 });
 

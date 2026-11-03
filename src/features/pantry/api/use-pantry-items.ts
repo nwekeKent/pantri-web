@@ -4,6 +4,7 @@ import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { createQueryCacheKey } from "@/lib/offline-cache";
 import { useCachedQueryValue } from "@/hooks/use-cached-query-value";
+import { useHiddenByUndo } from "@/lib/undoable-delete";
 import type { PantryStats } from "../types";
 
 function computeStats(
@@ -37,10 +38,17 @@ export function usePantryItems(householdId: string | undefined) {
     items,
   );
 
-  const stats = useMemo(() => computeStats(cachedItems ?? []), [cachedItems]);
+  // Hide items whose delete is waiting out its undo window.
+  const hidden = useHiddenByUndo();
+  const visibleItems = useMemo(
+    () =>
+      (cachedItems ?? []).filter((item) => !hidden.has(`pantryItem:${item._id}`)),
+    [cachedItems, hidden],
+  );
+  const stats = useMemo(() => computeStats(visibleItems), [visibleItems]);
 
   return {
-    items: cachedItems ?? [],
+    items: visibleItems,
     stats,
     isLoading: cachedItems === undefined,
   };

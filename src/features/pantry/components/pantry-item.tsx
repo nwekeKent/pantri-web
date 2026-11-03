@@ -2,7 +2,6 @@ import { useState } from "react";
 import NumberFlow from "@number-flow/react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Icon } from "@/components/ui/icon";
 import {
   DropdownMenu,
@@ -54,7 +53,6 @@ export function PantryItem({
   onAddToList,
   onDelete,
 }: PantryItemProps) {
-  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [stock, setStock] = useState({
     sourceAmount: item.amount,
     amount: item.amount,
@@ -171,7 +169,7 @@ export function PantryItem({
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 variant="destructive"
-                onClick={() => setDeleteConfirmOpen(true)}
+                onClick={() => void onDelete?.(item._id)}
               >
                 <Icon icon={Delete01Icon} size={16} />
                 Delete
@@ -180,17 +178,6 @@ export function PantryItem({
           </DropdownMenu>
         ) : null}
       </div>
-
-      <ConfirmDialog
-        open={deleteConfirmOpen}
-        onOpenChange={setDeleteConfirmOpen}
-        title={`Delete ${item.name}?`}
-        description="This pantry item and its linked shopping-list entries will be permanently deleted."
-        confirmLabel="Delete item"
-        onConfirm={async () => {
-          await onDelete?.(item._id);
-        }}
-      />
 
       {/* Stock bar */}
       <StockBar amount={amount} threshold={item.threshold} className="mt-3" />
