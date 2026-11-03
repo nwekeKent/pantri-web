@@ -49,6 +49,7 @@ export function ListDetailPage({ listId }: { listId: string }) {
     addItem,
     deleteItem,
     completeShopping,
+    clearTicked,
   } = useListDetail(listId, categories);
 
   const archiveListMutation = useMutation(api.lists.archiveList);
@@ -293,6 +294,7 @@ export function ListDetailPage({ listId }: { listId: string }) {
         onClose={() => setDoneShoppingOpen(false)}
         listId={list._id}
         onConfirm={completeShopping}
+        onClearOnly={clearTicked}
       />
 
       <ConfirmDialog

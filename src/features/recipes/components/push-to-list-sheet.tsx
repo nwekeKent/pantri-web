@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useQuery } from "convex/react";
 import { toast } from "sonner";
 import { BottomSheet } from "@/components/motion/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { RequiredLabel } from "@/components/ui/required-label";
+import { QueryErrorBoundary } from "@/components/ui/query-error-boundary";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { api } from "@/convex/_generated/api";
 import { useHousehold } from "@/hooks/use-household";
@@ -12,6 +13,33 @@ import { useRecipeDetail } from "../api";
 import { usePushToList } from "../api/use-push-to-list";
 import { useLists } from "@/features/lists/hooks";
 import type { Id } from "@/convex/_generated/dataModel";
+import type { FunctionReturnType } from "convex/server";
+
+type PantryCoverage = FunctionReturnType<
+  typeof api.recipes.getRecipePantryCoverage
+>;
+
+// Loads pantry coverage in its own component so a failing query (e.g. the
+// backend lacks this function) is caught by a boundary and the sheet falls
+// back to "push everything" instead of crashing the page.
+function PantryCoverageLoader({
+  recipeId,
+  servingMultiplier,
+  onChange,
+}: {
+  recipeId: Id<"recipes">;
+  servingMultiplier: number;
+  onChange: (coverage: PantryCoverage | undefined) => void;
+}) {
+  const coverage = useQuery(api.recipes.getRecipePantryCoverage, {
+    recipeId,
+    servingMultiplier,
+  });
+  useEffect(() => {
+    onChange(coverage);
+  }, [coverage, onChange]);
+  return null;
+}
 
 export function PushToListSheet({
   open,
@@ -43,12 +71,7 @@ export function PushToListSheet({
 
   const scale = recipe ? servings / recipe.baseServings : 1;
 
-  const coverage = useQuery(
-    api.recipes.getRecipePantryCoverage,
-    open && recipeId && recipe
-      ? { recipeId: recipeId as Id<"recipes">, servingMultiplier: scale }
-      : "skip",
-  );
+  const [coverage, setCoverage] = useState<PantryCoverage | undefined>();
   const coverageById = useMemo(
     () => new Map((coverage ?? []).map((c) => [c.ingredientId as string, c])),
     [coverage],
@@ -71,6 +94,7 @@ export function PushToListSheet({
     setServingOverride(null);
     setSelectedListId(null);
     setIncludeOverrides({});
+    setCoverage(undefined);
     onClose();
   };
 
@@ -118,6 +142,15 @@ export function PushToListSheet({
       title="Push to list"
       snapPoints={["auto", 0.92]}
     >
+      {open && recipeId && recipe ? (
+        <QueryErrorBoundary resetKey={open} fallback={null}>
+          <PantryCoverageLoader
+            recipeId={recipeId as Id<"recipes">}
+            servingMultiplier={scale}
+            onChange={setCoverage}
+          />
+        </QueryErrorBoundary>
+      ) : null}
       <div className="flex flex-col gap-6">
         <div className="flex items-center justify-center gap-2">
           {[0, 1].map((i) => (

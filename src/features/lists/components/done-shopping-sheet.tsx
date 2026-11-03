@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "convex/react";
 import { BottomSheet } from "@/components/motion/bottom-sheet";
 import { Button } from "@/components/ui/button";
+import { QueryErrorBoundary } from "@/components/ui/query-error-boundary";
 import { cn } from "@/lib/utils";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -36,19 +37,99 @@ export function DoneShoppingSheet({
   onClose,
   listId,
   onConfirm,
+  onClearOnly,
 }: {
   open: boolean;
   onClose: () => void;
   listId: string;
   onConfirm: (restockItemIds: Id<"listItems">[]) => Promise<void>;
+  /** Fallback when the pantry preview can't load: just clear ticked rows. */
+  onClearOnly: () => Promise<void>;
 }) {
-  const preview = useQuery(
-    api.lists.getShoppingCompletionPreview,
-    open ? { listId: listId as Id<"shoppingLists"> } : "skip",
-  ) as PreviewRow[] | undefined;
+  const [busy, setBusy] = useState(false);
+
+  const handleClose = () => {
+    if (busy) return;
+    onClose();
+  };
+
+  const runAndClose = async (action: () => Promise<void>) => {
+    setBusy(true);
+    try {
+      await action();
+      onClose();
+    } catch {
+      // The error toast is shown by the caller; keep the sheet open to retry.
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <BottomSheet
+      open={open}
+      onOpenChange={handleClose}
+      title="Done shopping"
+      description="Add what you bought to the pantry and clear ticked items."
+      snapPoints={["auto", 0.92]}
+    >
+      {open ? (
+        <QueryErrorBoundary
+          resetKey={open}
+          fallback={
+            <div className="flex flex-col gap-5">
+              <p className="py-4 text-center text-sm text-para">
+                Couldn&apos;t load the pantry preview. You can still clear
+                ticked items.
+              </p>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={handleClose}
+                  disabled={busy}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  className="flex-1"
+                  onClick={() => runAndClose(onClearOnly)}
+                  disabled={busy}
+                >
+                  {busy ? "Clearing…" : "Clear ticked items"}
+                </Button>
+              </div>
+            </div>
+          }
+        >
+          <DoneShoppingContent
+            listId={listId}
+            busy={busy}
+            onCancel={handleClose}
+            onConfirm={(ids) => runAndClose(() => onConfirm(ids))}
+          />
+        </QueryErrorBoundary>
+      ) : null}
+    </BottomSheet>
+  );
+}
+
+function DoneShoppingContent({
+  listId,
+  busy: isSubmitting,
+  onCancel,
+  onConfirm,
+}: {
+  listId: string;
+  busy: boolean;
+  onCancel: () => void;
+  onConfirm: (restockItemIds: Id<"listItems">[]) => Promise<void>;
+}) {
+  const preview = useQuery(api.lists.getShoppingCompletionPreview, {
+    listId: listId as Id<"shoppingLists">,
+  }) as PreviewRow[] | undefined;
   // Rows the user has opted out of restocking; everything matchable is on by default.
   const [excluded, setExcluded] = useState<Set<string>>(() => new Set());
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const restockable = useMemo(
     () =>
@@ -61,12 +142,6 @@ export function DoneShoppingSheet({
     .filter((row) => !excluded.has(row.itemId))
     .map((row) => row.itemId);
 
-  const handleClose = () => {
-    if (isSubmitting) return;
-    setExcluded(new Set());
-    onClose();
-  };
-
   const toggle = (itemId: string) => {
     setExcluded((prev) => {
       const next = new Set(prev);
@@ -76,30 +151,12 @@ export function DoneShoppingSheet({
     });
   };
 
-  const handleConfirm = async () => {
-    setIsSubmitting(true);
-    try {
-      await onConfirm(selectedIds);
-      setExcluded(new Set());
-      onClose();
-    } catch {
-      // The error toast is shown by the caller; keep the sheet open to retry.
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  const handleConfirm = () => onConfirm(selectedIds);
 
   const total = preview?.length ?? 0;
 
   return (
-    <BottomSheet
-      open={open}
-      onOpenChange={handleClose}
-      title="Done shopping"
-      description="Add what you bought to the pantry and clear ticked items."
-      snapPoints={["auto", 0.92]}
-    >
-      <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-5">
         {preview === undefined ? (
           <p className="py-6 text-center text-sm text-para">Loading…</p>
         ) : total === 0 ? (
@@ -170,7 +227,7 @@ export function DoneShoppingSheet({
           <Button
             variant="outline"
             className="flex-1"
-            onClick={handleClose}
+            onClick={onCancel}
             disabled={isSubmitting}
           >
             Cancel
@@ -187,7 +244,6 @@ export function DoneShoppingSheet({
                 : `Clear ${total} ticked`}
           </Button>
         </div>
-      </div>
-    </BottomSheet>
+    </div>
   );
 }

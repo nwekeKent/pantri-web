@@ -102,11 +102,15 @@ export function useListDetail(listId: string, categories?: PantryCategory[]) {
       });
   };
 
-  const clearTicked = () => {
-    if (!guardOnline()) return;
-    clearTickedMutation({ listId: listId as Id<"shoppingLists"> })
-      .then(() => toast.success("Ticked items cleared"))
-      .catch((err) => toast.error(`Could not clear: ${getErrorMessage(err)}`));
+  const clearTicked = async () => {
+    if (!guardOnline()) throw new Error("Offline");
+    try {
+      await clearTickedMutation({ listId: listId as Id<"shoppingLists"> });
+      toast.success("Ticked items cleared");
+    } catch (err) {
+      toast.error(`Could not clear: ${getErrorMessage(err)}`);
+      throw err;
+    }
   };
 
   const completeShopping = async (restockItemIds: Id<"listItems">[]) => {
