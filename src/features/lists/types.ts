@@ -17,6 +17,8 @@ export interface ListItem {
   recipeId?: string | undefined;
   addedAt: number;
   addedBy?: string | undefined;
+  /** Client-only: change queued locally and not yet confirmed by the server. */
+  pending?: boolean;
 }
 
 export interface ShoppingList {

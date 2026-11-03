@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
@@ -8,7 +8,58 @@ import { createQueryCacheKey } from "@/lib/offline-cache";
 import { useCachedQueryValue } from "@/hooks/use-cached-query-value";
 import { useOfflineGuard } from "@/hooks/use-offline-guard";
 import type { PantryCategory } from "@/features/pantry/types";
+import {
+  createOp,
+  enqueueOp,
+  getQueuedOps,
+  pendingItemId,
+  subscribeQueuedOps,
+  type NewListOp,
+  type QueuedListOp,
+} from "@/lib/offline-queue";
+import { sendQueuedOp } from "@/lib/offline-sync";
 import type { ListItem, ShoppingList } from "../types";
+
+const EMPTY_OPS: QueuedListOp[] = [];
+
+function isPendingItemId(itemId: string) {
+  return itemId.startsWith("pending:");
+}
+
+// Overlay not-yet-synced ops on the server rows so the list reflects them
+// right away, including after an offline reload.
+function applyQueuedOps(items: ListItem[], ops: QueuedListOp[]): ListItem[] {
+  if (ops.length === 0) return items;
+  let result = items.map((item) => ({ ...item }));
+  for (const op of ops) {
+    if (op.kind === "toggle") {
+      result = result.map((item) =>
+        item._id === op.itemId
+          ? {
+              ...item,
+              ticked: op.ticked,
+              tickedAt: op.ticked ? op.createdAt : undefined,
+              pending: true,
+            }
+          : item,
+      );
+    } else if (op.kind === "delete") {
+      result = result.filter((item) => item._id !== op.itemId);
+    } else {
+      result.push({
+        _id: pendingItemId(op.id),
+        _creationTime: op.createdAt,
+        listId: op.listId,
+        name: op.name,
+        ticked: false,
+        origin: "manual",
+        addedAt: op.createdAt,
+        pending: true,
+      });
+    }
+  }
+  return result;
+}
 
 function groupItemsByCategory(
   items: ListItem[],
@@ -45,61 +96,67 @@ export function useListDetail(listId: string, categories?: PantryCategory[]) {
     items,
   );
 
-  const toggleMutation = useMutation(api.lists.toggleListItem);
-  const addMutation = useMutation(api.lists.addListItem);
-  const deleteMutation = useMutation(api.lists.deleteListItem);
   const clearTickedMutation = useMutation(api.lists.clearTickedItems);
   const completeShoppingMutation = useMutation(api.lists.completeShopping);
   const { guardOnline } = useOfflineGuard();
-  const deletingItemIds = useRef(new Set<string>());
+
+  // Ticks, adds and removals go through the persisted offline queue: they show
+  // up immediately (overlaid on the cached server rows) and sync when online.
+  const queuedOps = useSyncExternalStore(
+    subscribeQueuedOps,
+    getQueuedOps,
+    () => EMPTY_OPS,
+  );
+  const listOps = useMemo(
+    () => queuedOps.filter((op) => op.listId === listId),
+    [queuedOps, listId],
+  );
+  const displayItems = useMemo(
+    () => (cachedItems ? applyQueuedOps(cachedItems, listOps) : undefined),
+    [cachedItems, listOps],
+  );
 
   const sortedItems = useMemo(() => {
-    if (!cachedItems) return [];
-    return [...cachedItems].sort((a, b) => {
+    if (!displayItems) return [];
+    return [...displayItems].sort((a, b) => {
       if (a.ticked !== b.ticked) return a.ticked ? 1 : -1;
       if (a.ticked && b.ticked) {
         return (b.tickedAt ?? 0) - (a.tickedAt ?? 0);
       }
       return b.addedAt - a.addedAt;
     });
-  }, [cachedItems]);
+  }, [displayItems]);
 
   const grouped = useMemo(
     () => groupItemsByCategory(sortedItems, categories ?? []),
     [sortedItems, categories],
   );
 
-  const tickedCount = cachedItems?.filter((i) => i.ticked).length ?? 0;
+  const tickedCount = displayItems?.filter((i) => i.ticked).length ?? 0;
+
+  const runQueued = (op: NewListOp, failureLabel: string) => {
+    // Without a cache identity the op can't be persisted; send it directly
+    // (the Convex client still buffers it until the connection is back).
+    const queued = enqueueOp(op) ?? createOp(op);
+    void sendQueuedOp(queued).then((error) => {
+      if (error) toast.error(`${failureLabel}: ${error}`);
+    });
+  };
 
   const toggleItem = (itemId: string, ticked: boolean) => {
-    if (deletingItemIds.current.has(itemId) || !guardOnline()) return;
-    toggleMutation({ itemId: itemId as Id<"listItems">, ticked }).catch(
-      (err) => {
-        toast.error(`Could not update: ${getErrorMessage(err)}`);
-      },
-    );
+    if (isPendingItemId(itemId)) return;
+    runQueued({ kind: "toggle", listId, itemId, ticked }, "Could not update");
   };
 
   const addItem = (name: string) => {
-    if (!guardOnline()) return;
-    addMutation({ listId: listId as Id<"shoppingLists">, name }).catch(
-      (err) => {
-        toast.error(`Could not add: ${getErrorMessage(err)}`);
-      },
-    );
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    runQueued({ kind: "add", listId, name: trimmed }, "Could not add");
   };
 
   const deleteItem = (itemId: string) => {
-    if (deletingItemIds.current.has(itemId) || !guardOnline()) return;
-
-    deletingItemIds.current.add(itemId);
-    deleteMutation({ itemId: itemId as Id<"listItems"> })
-      .catch((err) => {
-        toast.error(`Could not remove: ${getErrorMessage(err)}`);
-      })
-      .finally(() => {
-        deletingItemIds.current.delete(itemId);
-      });
+    if (isPendingItemId(itemId)) return;
+    runQueued({ kind: "delete", listId, itemId }, "Could not remove");
   };
 
   const clearTicked = async () => {
@@ -137,6 +194,7 @@ export function useListDetail(listId: string, categories?: PantryCategory[]) {
     grouped,
     tickedCount,
     isLoading: cachedList === undefined || cachedItems === undefined,
+    pendingCount: listOps.length,
     toggleItem,
     addItem,
     deleteItem,

@@ -2,6 +2,8 @@ const CACHE_PREFIX = "convex-cache:v3:";
 const CACHE_FAMILY_PREFIX = "convex-cache:";
 const ACTIVE_IDENTITY_KEY = "pantri:offline-identity:v1";
 const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const LAST_SYNCED_KEY = "pantri:last-synced:v1";
+let lastSyncedAt: number | null = null;
 const memoryCache = new Map<string, CachedQueryRecord<unknown>>();
 const identityListeners = new Set<() => void>();
 let storedIdentity = readStoredIdentity();
@@ -157,9 +159,33 @@ export function clearOfflineCache() {
   notifyIdentityListeners();
 }
 
+/** When live data last arrived from the server (persisted across reloads). */
+export function getLastSyncedAt(): number | null {
+  if (lastSyncedAt !== null) return lastSyncedAt;
+  if (!canUseStorage()) return null;
+  try {
+    const raw = window.localStorage.getItem(LAST_SYNCED_KEY);
+    const parsed = raw ? Number(raw) : NaN;
+    lastSyncedAt = Number.isFinite(parsed) ? parsed : null;
+  } catch {
+    lastSyncedAt = null;
+  }
+  return lastSyncedAt;
+}
+
 export function setCachedQuery<T>(key: string, value: T) {
   const updatedAt = Date.now();
   memoryCache.set(key, { value, updatedAt });
+  if (isOnline) {
+    lastSyncedAt = updatedAt;
+    if (canUseStorage()) {
+      try {
+        window.localStorage.setItem(LAST_SYNCED_KEY, String(updatedAt));
+      } catch {
+        // Non-critical; the banner just won't show a time.
+      }
+    }
+  }
 
   if (!canUseStorage()) return;
 

@@ -26,9 +26,14 @@ const ORIGIN_LABELS = {
 
 export const ListItemRow = memo(function ListItemRow({
   item,
-  onToggle,
-  onDelete,
+  onToggle: onToggleProp,
+  onDelete: onDeleteProp,
 }: ListItemRowProps) {
+  // Rows added offline have no server id yet; they can't be ticked or
+  // removed until they sync.
+  const isUnsyncedAdd = item._id.startsWith("pending:");
+  const onToggle = isUnsyncedAdd ? undefined : onToggleProp;
+  const onDelete = isUnsyncedAdd ? undefined : onDeleteProp;
   const handleToggle = () => {
     onToggle?.(item._id, !item.ticked);
   };
@@ -114,6 +119,13 @@ export const ListItemRow = memo(function ListItemRow({
           )}
         >
           {item.name}
+          {item.pending && (
+            <span
+              className="ml-1.5 inline-block size-1.5 rounded-full bg-amber-500 align-middle"
+              aria-label="Waiting to sync"
+              title="Waiting to sync"
+            />
+          )}
         </p>
         {qtyText && (
           <p
