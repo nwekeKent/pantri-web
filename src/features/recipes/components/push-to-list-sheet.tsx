@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import { useQuery } from "convex/react";
 import { toast } from "sonner";
 import { BottomSheet } from "@/components/motion/bottom-sheet";
 import { Button } from "@/components/ui/button";
 import { RequiredLabel } from "@/components/ui/required-label";
-import { getErrorMessage } from "@/lib/utils";
+import { cn, getErrorMessage } from "@/lib/utils";
+import { api } from "@/convex/_generated/api";
 import { useHousehold } from "@/hooks/use-household";
 import { useRecipeDetail } from "../api";
 import { usePushToList } from "../api/use-push-to-list";
@@ -41,11 +43,34 @@ export function PushToListSheet({
 
   const scale = recipe ? servings / recipe.baseServings : 1;
 
+  const coverage = useQuery(
+    api.recipes.getRecipePantryCoverage,
+    open && recipeId && recipe
+      ? { recipeId: recipeId as Id<"recipes">, servingMultiplier: scale }
+      : "skip",
+  );
+  const coverageById = useMemo(
+    () => new Map((coverage ?? []).map((c) => [c.ingredientId as string, c])),
+    [coverage],
+  );
+  // Explicit user choices; otherwise ingredients already fully in the pantry
+  // start unselected.
+  const [includeOverrides, setIncludeOverrides] = useState<
+    Record<string, boolean>
+  >({});
+  const isIncluded = (ingredientId: string) =>
+    includeOverrides[ingredientId] ??
+    coverageById.get(ingredientId)?.status !== "have";
+  const selectedIngredientIds = (recipe?.ingredients ?? [])
+    .map((ing) => ing._id)
+    .filter(isIncluded);
+
   const handleClose = () => {
     if (isSubmitting) return;
     setStep(0);
     setServingOverride(null);
     setSelectedListId(null);
+    setIncludeOverrides({});
     onClose();
   };
 
@@ -59,18 +84,25 @@ export function PushToListSheet({
           listId: selectedListId as Id<"shoppingLists">,
           recipeId: recipeId as Id<"recipes">,
           servingMultiplier: servings / (recipe?.baseServings ?? 1),
+          ingredientIds: selectedIngredientIds as Id<"recipeIngredients">[],
         }),
         {
           loading: "Adding to list…",
-          success: "Added to list",
+          success: (result) =>
+            result && result.updated > 0
+              ? `Added ${result.added}, updated ${result.updated} already on the list`
+              : "Added to list",
           error: (err) => `Could not add to list: ${getErrorMessage(err)}`,
         },
-      );
+      ).unwrap();
       setIsSubmitting(false);
       setStep(0);
       setServingOverride(null);
       setSelectedListId(null);
+      setIncludeOverrides({});
       onClose();
+    } catch {
+      // The error toast is already shown; keep the sheet open to retry.
     } finally {
       setIsSubmitting(false);
     }
@@ -148,32 +180,77 @@ export function PushToListSheet({
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
-                  <h4 className="text-xs font-medium text-para uppercase tracking-wider">
-                    Scaled ingredients
-                  </h4>
+                <div className="flex flex-col gap-1 rounded-xl border border-border bg-card p-3">
+                  <div className="mb-1 flex items-center justify-between">
+                    <h4 className="text-xs font-medium text-para uppercase tracking-wider">
+                      Ingredients to add
+                    </h4>
+                    <span className="text-xs text-para">
+                      {selectedIngredientIds.length}/{recipe.ingredients.length}
+                    </span>
+                  </div>
                   {recipe.ingredients.map((ing) => {
                     const scaled = ing.amount
                       ? Math.round(ing.amount * scale * 10) / 10
                       : null;
+                    const cov = coverageById.get(ing._id);
+                    const included = isIncluded(ing._id);
                     return (
-                      <div
+                      <button
                         key={ing._id}
-                        className="flex items-center justify-between text-sm"
+                        type="button"
+                        role="checkbox"
+                        aria-checked={included}
+                        onClick={() =>
+                          setIncludeOverrides((prev) => ({
+                            ...prev,
+                            [ing._id]: !included,
+                          }))
+                        }
+                        className="flex items-center gap-3 rounded-lg px-1 py-1.5 text-left text-sm"
                       >
-                        <span className="text-foreground">{ing.name}</span>
-                        <span className="text-para">
+                        <span
+                          className={cn(
+                            "flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded border-2 transition-colors",
+                            included
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border",
+                          )}
+                        >
+                          {included && (
+                            <svg width="10" height="10" viewBox="0 0 14 14" fill="none">
+                              <path
+                                d="M2.5 7L5.5 10L11.5 4"
+                                stroke="currentColor"
+                                strokeWidth="2.4"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                          )}
+                        </span>
+                        <span
+                          className={cn(
+                            "min-w-0 flex-1 truncate",
+                            included ? "text-foreground" : "text-para line-through",
+                          )}
+                        >
+                          {ing.name}
+                        </span>
+                        {cov && <CoverageBadge status={cov.status} pantryAmount={cov.pantryAmount} pantryUnit={cov.pantryUnit} />}
+                        <span className="shrink-0 text-para">
                           {scaled
                             ? `${scaled}${ing.unit ? ` ${ing.unit}` : ""}`
                             : "—"}
                         </span>
-                      </div>
+                      </button>
                     );
                   })}
                 </div>
 
                 <Button
                   className="w-full"
+                  disabled={selectedIngredientIds.length === 0}
                   onClick={() => {
                     setServingOverride(servings || recipe.baseServings);
                     setStep(1);
@@ -247,7 +324,11 @@ export function PushToListSheet({
                   <Button
                     className="flex-1"
                     onClick={handleConfirm}
-                    disabled={!selectedListId || isSubmitting}
+                    disabled={
+                      !selectedListId ||
+                      isSubmitting ||
+                      selectedIngredientIds.length === 0
+                    }
                   >
                     {isSubmitting
                       ? "Adding…"
@@ -260,5 +341,39 @@ export function PushToListSheet({
         )}
       </div>
     </BottomSheet>
+  );
+}
+
+const COVERAGE_STYLES = {
+  have: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400",
+  partial: "bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400",
+  unknown: "bg-muted text-para border-border",
+  missing: "",
+} as const;
+
+function CoverageBadge({
+  status,
+  pantryAmount,
+  pantryUnit,
+}: {
+  status: keyof typeof COVERAGE_STYLES;
+  pantryAmount?: number;
+  pantryUnit?: string;
+}) {
+  if (status === "missing") return null;
+  const have =
+    pantryAmount !== undefined
+      ? `${Math.round(pantryAmount * 10) / 10}${pantryUnit ? ` ${pantryUnit}` : ""}`
+      : "";
+  const label = status === "have" ? "In pantry" : `Have ${have}`;
+  return (
+    <span
+      className={cn(
+        "shrink-0 rounded-full border px-1.5 py-0.5 text-[10px] font-medium",
+        COVERAGE_STYLES[status],
+      )}
+    >
+      {label}
+    </span>
   );
 }

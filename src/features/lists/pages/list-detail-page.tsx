@@ -11,6 +11,7 @@ import {
   CheckIcon,
   Archive01Icon,
   Delete01Icon,
+  ShoppingCartCheck01Icon,
 } from "@hugeicons/core-free-icons";
 import { getErrorMessage } from "@/lib/utils";
 import { api } from "@/convex/_generated/api";
@@ -31,6 +32,7 @@ import { InlineAddItem } from "../components/inline-add-item";
 import { ListProgressBar } from "../components/list-progress-bar";
 import { ListGroupHeader } from "../components/list-group-header";
 import { ListItemRow } from "../components/list-item-row";
+import { DoneShoppingSheet } from "../components/done-shopping-sheet";
 
 export function ListDetailPage({ listId }: { listId: string }) {
   const router = useRouter();
@@ -46,12 +48,14 @@ export function ListDetailPage({ listId }: { listId: string }) {
     toggleItem,
     addItem,
     deleteItem,
+    completeShopping,
   } = useListDetail(listId, categories);
 
   const archiveListMutation = useMutation(api.lists.archiveList);
   const unarchiveListMutation = useMutation(api.lists.unarchiveList);
   const deleteListMutation = useMutation(api.lists.deleteList);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [doneShoppingOpen, setDoneShoppingOpen] = useState(false);
   const handleToggleItem = useCallback(
     (id: string, ticked: boolean) => toggleItem(id, ticked),
     [toggleItem],
@@ -209,6 +213,16 @@ export function ListDetailPage({ listId }: { listId: string }) {
           <p className="text-sm text-para">
             {items.length} items · {tickedCount} ticked
           </p>
+          {!isArchived && canWrite && tickedCount > 0 ? (
+            <Button
+              size="sm"
+              variant={allTicked ? "default" : "outline"}
+              onClick={() => setDoneShoppingOpen(true)}
+            >
+              <Icon icon={ShoppingCartCheck01Icon} size={16} />
+              Done shopping
+            </Button>
+          ) : null}
         </div>
         <ListProgressBar tickedCount={tickedCount} totalCount={items.length} />
 
@@ -273,6 +287,13 @@ export function ListDetailPage({ listId }: { listId: string }) {
           <InlineAddItem onAdd={addItem} placeholder="Add item..." />
         </div>
       ) : null}
+
+      <DoneShoppingSheet
+        open={doneShoppingOpen}
+        onClose={() => setDoneShoppingOpen(false)}
+        listId={list._id}
+        onConfirm={completeShopping}
+      />
 
       <ConfirmDialog
         open={deleteConfirmOpen}

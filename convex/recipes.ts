@@ -4,7 +4,13 @@ import type { MutationCtx } from "./_generated/server";
 import type { Auth } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { getMember, requireRole } from "./helpers/requireRole";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
+import {
+  getPantryByName,
+  normalizeName,
+  normalizeUnit,
+  unitsMatch,
+} from "./helpers/stock";
 
 async function getCurrentUserId(ctx: { auth: Auth }) {
   const userId = await getAuthUserId(ctx);
@@ -245,11 +251,60 @@ export const deleteRecipe = mutation({
   },
 });
 
+// Per-ingredient pantry coverage for a recipe at a given serving scale, so the
+// push-to-list sheet can skip what the household already has.
+export const getRecipePantryCoverage = query({
+  args: { recipeId: v.id("recipes"), servingMultiplier: v.number() },
+  handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    const recipe = await ctx.db.get(args.recipeId);
+    if (!recipe) return [];
+    await getMember(ctx, userId, recipe.householdId);
+    requirePositiveFinite(args.servingMultiplier, "Serving multiplier");
+
+    const ingredients = await ctx.db
+      .query("recipeIngredients")
+      .withIndex("by_recipe", (q) => q.eq("recipeId", args.recipeId))
+      .collect();
+    const pantryByName = await getPantryByName(ctx, recipe.householdId);
+
+    return ingredients.map((ing) => {
+      const needed =
+        ing.amount !== undefined ? ing.amount * args.servingMultiplier : undefined;
+      const pantryItem = pantryByName.get(normalizeName(ing.name));
+      let status: "have" | "partial" | "missing" | "unknown" = "missing";
+      if (pantryItem) {
+        if (!unitsMatch(pantryItem.unit, ing.unit)) {
+          // Same item tracked in a different unit — can't compare amounts.
+          status = pantryItem.amount > 0 ? "unknown" : "missing";
+        } else if (needed === undefined) {
+          status = pantryItem.amount > 0 ? "have" : "missing";
+        } else if (pantryItem.amount >= needed) {
+          status = "have";
+        } else if (pantryItem.amount > 0) {
+          status = "partial";
+        }
+      }
+      return {
+        ingredientId: ing._id,
+        name: ing.name,
+        needed,
+        unit: ing.unit,
+        status,
+        pantryAmount: pantryItem?.amount,
+        pantryUnit: pantryItem?.unit,
+      };
+    });
+  },
+});
+
 export const addListItemsFromRecipe = mutation({
   args: {
     listId: v.id("shoppingLists"),
     recipeId: v.id("recipes"),
     servingMultiplier: v.number(),
+    // Restrict the push to these ingredients; omit to push all of them.
+    ingredientIds: v.optional(v.array(v.id("recipeIngredients"))),
   },
   handler: async (ctx, args) => {
     const userId = await getCurrentUserId(ctx);
@@ -267,11 +322,15 @@ export const addListItemsFromRecipe = mutation({
     }
     requirePositiveFinite(args.servingMultiplier, "Serving multiplier");
 
-    const ingredients = await ctx.db
-      .query("recipeIngredients")
-      .withIndex("by_recipe", (q) => q.eq("recipeId", args.recipeId))
-      .collect();
+    const allowed = args.ingredientIds ? new Set<string>(args.ingredientIds) : null;
+    const ingredients = (
+      await ctx.db
+        .query("recipeIngredients")
+        .withIndex("by_recipe", (q) => q.eq("recipeId", args.recipeId))
+        .collect()
+    ).filter((ing) => !allowed || allowed.has(ing._id));
 
+    // Combine duplicate ingredients (same name and unit) within the recipe.
     const merged = new Map<
       string,
       {
@@ -282,11 +341,9 @@ export const addListItemsFromRecipe = mutation({
       }
     >();
     for (const ing of ingredients) {
-      const key = ing.name.toLowerCase();
+      const key = `${normalizeName(ing.name)}|${normalizeUnit(ing.unit) ?? ""}`;
       const scaledAmount =
-        ing.amount !== undefined
-          ? ing.amount * args.servingMultiplier
-          : 0;
+        ing.amount !== undefined ? ing.amount * args.servingMultiplier : 0;
 
       const existing = merged.get(key);
       if (existing) {
@@ -296,29 +353,66 @@ export const addListItemsFromRecipe = mutation({
           name: ing.name,
           amount: scaledAmount,
           unit: ing.unit,
-          categoryId: ing.categoryId
-            ? ing.categoryId
-            : undefined,
+          categoryId: ing.categoryId,
         });
       }
     }
 
+    // Unticked rows already on the list, keyed the same way, so pushing a
+    // recipe twice (or two recipes sharing an ingredient) bumps amounts
+    // instead of adding duplicate rows.
+    const existingRows = new Map<string, Doc<"listItems">>();
+    const listRows = await ctx.db
+      .query("listItems")
+      .withIndex("by_list", (q) => q.eq("listId", args.listId))
+      .collect();
+    for (const row of listRows) {
+      if (row.ticked) continue;
+      const key = `${normalizeName(row.name)}|${normalizeUnit(row.unit) ?? ""}`;
+      if (!existingRows.has(key)) existingRows.set(key, row);
+    }
+
+    const pantryByName = await getPantryByName(ctx, recipe.householdId);
     const now = Date.now();
-    for (const [, item] of merged) {
+    let added = 0;
+    let updated = 0;
+    for (const [key, item] of merged) {
+      const existingRow = existingRows.get(key);
+      if (existingRow) {
+        if (item.amount > 0) {
+          await ctx.db.patch(existingRow._id, {
+            amount: (existingRow.amount ?? 0) + item.amount,
+          });
+        }
+        updated += 1;
+        continue;
+      }
+
+      // Link to the matching pantry item so finishing the shopping trip
+      // restocks it.
+      const pantryItem = pantryByName.get(normalizeName(item.name));
+      const linked =
+        pantryItem && unitsMatch(pantryItem.unit, item.unit)
+          ? pantryItem
+          : undefined;
+
       await ctx.db.insert("listItems", {
         listId: args.listId,
         name: item.name,
-        categoryId: item.categoryId,
+        categoryId: item.categoryId ?? linked?.categoryId,
         amount: item.amount || undefined,
         unit: item.unit,
         ticked: false,
         tickedAt: undefined,
         origin: "recipe",
-        pantryItemId: undefined,
+        pantryItemId: linked?._id,
         recipeId: args.recipeId,
         addedAt: now,
         addedBy: userId,
       });
+      added += 1;
     }
+
+    return { added, updated };
   },
 });

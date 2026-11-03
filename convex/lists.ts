@@ -1,10 +1,16 @@
 import { v } from "convex/values";
 import { query, mutation } from "./_generated/server";
 import type { MutationCtx } from "./_generated/server";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import type { Auth } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { getMember, requireRole } from "./helpers/requireRole";
+import {
+  applyStockChange,
+  boughtAmount,
+  getPantryByName,
+  matchListItemToPantry,
+} from "./helpers/stock";
 
 async function getCurrentUserId(ctx: { auth: Auth }) {
   const userId = await getAuthUserId(ctx);
@@ -120,6 +126,50 @@ export const getAllListItems = query({
     }
 
     return items;
+  },
+});
+
+// Preview for the "Done shopping" sheet: what each ticked row would add to
+// the pantry if the shopping trip were completed now.
+export const getShoppingCompletionPreview = query({
+  args: { listId: v.id("shoppingLists") },
+  handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    const list = await ctx.db.get(args.listId);
+    if (!list) return [];
+    await getMember(ctx, userId, list.householdId);
+
+    const ticked = await ctx.db
+      .query("listItems")
+      .withIndex("by_list", (q) => q.eq("listId", args.listId))
+      .filter((q) => q.eq(q.field("ticked"), true))
+      .collect();
+    if (ticked.length === 0) return [];
+
+    const pantryByName = await getPantryByName(ctx, list.householdId);
+    const preview = [];
+    for (const item of ticked) {
+      const match = await matchListItemToPantry(
+        ctx,
+        item,
+        list.householdId,
+        pantryByName,
+      );
+      preview.push({
+        itemId: item._id,
+        name: item.name,
+        amount: boughtAmount(item),
+        unit: item.unit,
+        match: match.kind,
+        pantryItemId: match.kind === "none" ? undefined : match.pantryItem._id,
+        pantryItemName:
+          match.kind === "none" ? undefined : match.pantryItem.name,
+        pantryUnit: match.kind === "none" ? undefined : match.pantryItem.unit,
+        currentAmount:
+          match.kind === "none" ? undefined : match.pantryItem.amount,
+      });
+    }
+    return preview;
   },
 });
 
@@ -291,6 +341,66 @@ export const clearTickedItems = mutation({
     for (const item of ticked) {
       await ctx.db.delete(item._id);
     }
+  },
+});
+
+// Finish a shopping trip: add bought amounts for the selected ticked rows to
+// their matching pantry items, then clear every ticked row from the list.
+export const completeShopping = mutation({
+  args: {
+    listId: v.id("shoppingLists"),
+    restockItemIds: v.array(v.id("listItems")),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    const list = await requireWritableList(ctx, userId, args.listId);
+
+    const ticked = await ctx.db
+      .query("listItems")
+      .withIndex("by_list", (q) => q.eq("listId", args.listId))
+      .filter((q) => q.eq(q.field("ticked"), true))
+      .collect();
+
+    const selected = new Set<string>(args.restockItemIds);
+    const pantryByName = await getPantryByName(ctx, list.householdId);
+    const additions = new Map<
+      Id<"pantryItems">,
+      { pantryItem: Doc<"pantryItems">; amount: number }
+    >();
+
+    for (const item of ticked) {
+      if (!selected.has(item._id)) continue;
+      const match = await matchListItemToPantry(
+        ctx,
+        item,
+        list.householdId,
+        pantryByName,
+      );
+      if (match.kind !== "linked" && match.kind !== "name") continue;
+      const entry = additions.get(match.pantryItem._id) ?? {
+        pantryItem: match.pantryItem,
+        amount: 0,
+      };
+      entry.amount += boughtAmount(item);
+      additions.set(match.pantryItem._id, entry);
+    }
+
+    // Clear ticked rows first so restock-row syncing below sees the list as
+    // it will be after the trip.
+    for (const item of ticked) {
+      await ctx.db.delete(item._id);
+    }
+
+    for (const { pantryItem, amount } of additions.values()) {
+      await applyStockChange(
+        ctx,
+        pantryItem,
+        pantryItem.amount + amount,
+        userId,
+      );
+    }
+
+    return { cleared: ticked.length, restocked: additions.size };
   },
 });
 

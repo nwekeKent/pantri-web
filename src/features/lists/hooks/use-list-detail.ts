@@ -49,6 +49,7 @@ export function useListDetail(listId: string, categories?: PantryCategory[]) {
   const addMutation = useMutation(api.lists.addListItem);
   const deleteMutation = useMutation(api.lists.deleteListItem);
   const clearTickedMutation = useMutation(api.lists.clearTickedItems);
+  const completeShoppingMutation = useMutation(api.lists.completeShopping);
   const { guardOnline } = useOfflineGuard();
   const deletingItemIds = useRef(new Set<string>());
 
@@ -108,6 +109,24 @@ export function useListDetail(listId: string, categories?: PantryCategory[]) {
       .catch((err) => toast.error(`Could not clear: ${getErrorMessage(err)}`));
   };
 
+  const completeShopping = async (restockItemIds: Id<"listItems">[]) => {
+    if (!guardOnline()) throw new Error("Offline");
+    try {
+      const result = await completeShoppingMutation({
+        listId: listId as Id<"shoppingLists">,
+        restockItemIds,
+      });
+      toast.success(
+        result.restocked > 0
+          ? `Pantry restocked (${result.restocked} item${result.restocked === 1 ? "" : "s"})`
+          : "Ticked items cleared",
+      );
+    } catch (err) {
+      toast.error(`Could not finish: ${getErrorMessage(err)}`);
+      throw err;
+    }
+  };
+
   return {
     list: cachedList as ShoppingList | null | undefined,
     items: sortedItems,
@@ -118,5 +137,6 @@ export function useListDetail(listId: string, categories?: PantryCategory[]) {
     addItem,
     deleteItem,
     clearTicked,
+    completeShopping,
   };
 }

@@ -6,6 +6,7 @@ import type { Auth } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { DEFAULT_UNITS } from "./helpers/householdBootstrap";
 import { getMember, requireRole } from "./helpers/requireRole";
+import { applyStockChange } from "./helpers/stock";
 
 async function getCurrentUserId(ctx: { auth: Auth }) {
   const userId = await getAuthUserId(ctx);
@@ -324,52 +325,7 @@ export const updateStock = mutation({
     if (!item) throw new Error("Item not found");
     await requireRole(ctx, userId, item.householdId, "write");
     requireNonNegativeFinite(args.newAmount, "Amount");
-    await ctx.db.patch(args.itemId, { amount: args.newAmount });
-
-    const restockList = await ctx.db
-      .query("shoppingLists")
-      .withIndex("by_household_type", (q) =>
-        q.eq("householdId", item.householdId).eq("type", "restock"),
-      )
-      .filter((q) => q.eq(q.field("archivedAt"), undefined))
-      .first();
-    if (!restockList) return;
-
-    const existingRow = await ctx.db
-      .query("listItems")
-      .withIndex("by_pantryItem", (q) => q.eq("pantryItemId", args.itemId))
-      .filter((q) => q.eq(q.field("listId"), restockList._id))
-      .first();
-
-    if (item.autoRestock && args.newAmount <= item.threshold) {
-      if (!existingRow) {
-        await ctx.db.insert("listItems", {
-          listId: restockList._id,
-          name: item.name,
-          categoryId: item.categoryId,
-          amount: item.threshold - args.newAmount + 1,
-          unit: item.unit,
-          ticked: false,
-          tickedAt: undefined,
-          origin: "auto",
-          pantryItemId: args.itemId,
-          recipeId: undefined,
-          addedAt: Date.now(),
-          addedBy: userId,
-        });
-      } else if (existingRow.ticked === true) {
-        await ctx.db.patch(existingRow._id, {
-          ticked: false,
-          tickedAt: undefined,
-        });
-      }
-    } else if (
-      existingRow &&
-      existingRow.ticked === false &&
-      args.newAmount >= item.threshold
-    ) {
-      await ctx.db.delete(existingRow._id);
-    }
+    await applyStockChange(ctx, item, args.newAmount, userId);
   },
 });
 
