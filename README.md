@@ -1,73 +1,78 @@
-# React + TypeScript + Vite
+# Pantri
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A shared household pantry, shopping list and recipe app. Track what's in stock,
+get low items added to a restock list automatically, push recipe ingredients to
+a list, and restock the pantry when you finish shopping. Works as an
+installable PWA, including ticking and adding list items offline.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Pantry**: items grouped by category with amounts, units and a low-stock
+  threshold. Items with auto-restock land on the restock list when they run low.
+- **Shopping lists**: one restock list plus custom lists, grouped by
+  category. Tick, add, edit and remove items; **Done shopping** adds what you
+  bought back into the pantry.
+- **Recipes**: ingredients with base servings; scale and push to a list,
+  skipping what's already in the pantry.
+- **Households**: owner, editor and viewer roles, with expiring invite links.
+- **Offline**: cached data for reading; list changes queue and sync on reconnect.
 
-## React Compiler
+## Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+React 19, TypeScript, Vite, TanStack Router, Tailwind v4 + shadcn/Radix,
+Convex (backend and auth via email codes with Resend), Zustand, sonner,
+vite-plugin-pwa.
 
-## Expanding the ESLint configuration
+## Getting started
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Requires Node and pnpm.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+pnpm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Start the Convex dev deployment (creates `.env.local` with `VITE_CONVEX_URL`
+on first run):
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npx convex dev
 ```
+
+In another terminal, start the app:
+
+```bash
+pnpm dev
+```
+
+Email sign-in needs a Resend API key on the Convex deployment:
+
+```bash
+npx convex env set AUTH_RESEND_KEY <your-resend-key>
+```
+
+Optionally set `EMAIL_FROM` and `EMAIL_LOGO_URL` too (see `convex/ResendOTP.ts`).
+Convex Auth also needs its usual `JWT_PRIVATE_KEY` / `JWKS` / `SITE_URL`
+setup; see the Convex Auth docs.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `pnpm dev` | Vite dev server |
+| `pnpm build` | Type-check and production build |
+| `pnpm check` | Type-check and lint |
+| `pnpm preview` | Serve the production build |
+
+## Deploying
+
+The frontend is a static Vite build (see `vercel.json`). Convex functions are
+deployed separately: run `npx convex deploy` for production, or deploy to
+the deployment your preview environment points at. Otherwise new queries and
+mutations will be missing on the backend.
+
+## Docs
+
+- [`docs/Architecture.md`](docs/Architecture.md): folder layout, layers,
+  routing, state and offline design
+- `docs/plans/`: design notes for individual features
+- `CLAUDE.md` / `AGENTS.md`: guidance for AI coding agents
