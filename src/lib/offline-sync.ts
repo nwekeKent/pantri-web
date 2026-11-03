@@ -1,4 +1,4 @@
-import { convex } from "@/convex";
+import { convex } from "../convex";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { getErrorMessage } from "@/lib/utils";
