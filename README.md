@@ -60,8 +60,19 @@ setup; see the Convex Auth docs.
 |---|---|
 | `pnpm dev` | Vite dev server |
 | `pnpm build` | Type-check and production build |
-| `pnpm check` | Type-check and lint |
+| `pnpm check` | Type-check the app and `convex/`, then lint |
+| `pnpm test` | Run unit tests (Vitest; Convex functions via `convex-test`) |
 | `pnpm preview` | Serve the production build |
+
+## Tests and CI
+
+Backend tests live next to the code in `convex/*.test.ts` and run against an
+in-memory Convex backend (`convex-test`), so they need no deployment or
+secrets. Shared fixtures are in `convex/test.setup.ts`. The Convex bundler
+skips files with more than one dot in the name, so none of this is deployed.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs `pnpm check`, `pnpm test`
+and `pnpm build` on every pull request and on pushes to `main`.
 
 ## Deploying
 
