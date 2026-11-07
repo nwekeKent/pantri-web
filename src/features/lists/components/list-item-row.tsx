@@ -3,13 +3,16 @@ import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { Delete01Icon } from "@hugeicons/core-free-icons";
+import { Delete01Icon, PencilEdit01Icon } from "@hugeicons/core-free-icons";
 import type { ListItem as ListItemType } from "../types";
 
 interface ListItemRowProps {
   item: ListItemType;
   onToggle?: (id: string, ticked: boolean) => void;
   onDelete?: (id: string) => void;
+  onEdit?: (id: string) => void;
+  /** Show "· Name" for rows added by someone other than this user. */
+  currentUserId?: string;
 }
 
 const ORIGIN_STYLES = {
@@ -26,9 +29,21 @@ const ORIGIN_LABELS = {
 
 export const ListItemRow = memo(function ListItemRow({
   item,
-  onToggle,
-  onDelete,
+  onToggle: onToggleProp,
+  onDelete: onDeleteProp,
+  onEdit: onEditProp,
+  currentUserId,
 }: ListItemRowProps) {
+  // Rows added offline have no server id yet; they can't be ticked or
+  // removed until they sync.
+  const isUnsyncedAdd = item._id.startsWith("pending:");
+  const onToggle = isUnsyncedAdd ? undefined : onToggleProp;
+  const onDelete = isUnsyncedAdd ? undefined : onDeleteProp;
+  const onEdit = isUnsyncedAdd ? undefined : onEditProp;
+  const addedBy =
+    item.addedByName && item.addedBy && item.addedBy !== currentUserId
+      ? item.addedByName
+      : null;
   const handleToggle = () => {
     onToggle?.(item._id, !item.ticked);
   };
@@ -47,9 +62,12 @@ export const ListItemRow = memo(function ListItemRow({
     handleToggle();
   };
 
-  const qtyText = item.amount
-    ? `${item.amount}${item.unit ? ` ${item.unit}` : ""}`
-    : "";
+  const qtyText = [
+    item.amount ? `${item.amount}${item.unit ? ` ${item.unit}` : ""}` : "",
+    addedBy ? `added by ${addedBy}` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <motion.div
@@ -114,6 +132,13 @@ export const ListItemRow = memo(function ListItemRow({
           )}
         >
           {item.name}
+          {item.pending && (
+            <span
+              className="ml-1.5 inline-block size-1.5 rounded-full bg-amber-500 align-middle"
+              aria-label="Waiting to sync"
+              title="Waiting to sync"
+            />
+          )}
         </p>
         {qtyText && (
           <p
@@ -137,6 +162,23 @@ export const ListItemRow = memo(function ListItemRow({
         >
           {ORIGIN_LABELS[item.origin]}
         </span>
+      )}
+
+      {/* Edit button */}
+      {onEdit && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 shrink-0 text-para hover:text-foreground"
+          aria-label={`Edit ${item.name}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onEdit(item._id);
+          }}
+        >
+          <Icon icon={PencilEdit01Icon} size={16} />
+        </Button>
       )}
 
       {/* Delete button */}

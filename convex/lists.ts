@@ -1,10 +1,16 @@
 import { v } from "convex/values";
 import { query, mutation } from "./_generated/server";
 import type { MutationCtx } from "./_generated/server";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import type { Auth } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { getMember, requireRole } from "./helpers/requireRole";
+import {
+  applyStockChange,
+  boughtAmount,
+  getPantryByName,
+  matchListItemToPantry,
+} from "./helpers/stock";
 
 async function getCurrentUserId(ctx: { auth: Auth }) {
   const userId = await getAuthUserId(ctx);
@@ -46,6 +52,13 @@ function requireNonNegativeFinite(value: number, label: string) {
   if (!Number.isFinite(value) || value < 0) {
     throw new Error(`${label} must be 0 or more`);
   }
+}
+
+function displayName(user: Doc<"users"> | null) {
+  if (!user) return undefined;
+  const name = user.name?.trim();
+  if (name) return name;
+  return user.email?.split("@")[0];
 }
 
 // ── Queries ──
@@ -90,10 +103,22 @@ export const getListItems = query({
     const list = await ctx.db.get(args.listId);
     if (!list) return [];
     await getMember(ctx, userId, list.householdId);
-    return await ctx.db
+    const items = await ctx.db
       .query("listItems")
       .withIndex("by_list", (q) => q.eq("listId", args.listId))
       .collect();
+
+    // Resolve who added each row so shared households can see it.
+    const names = new Map<Id<"users">, string | undefined>();
+    for (const item of items) {
+      if (!item.addedBy || names.has(item.addedBy)) continue;
+      const user = await ctx.db.get(item.addedBy);
+      names.set(item.addedBy, displayName(user));
+    }
+    return items.map((item) => ({
+      ...item,
+      addedByName: item.addedBy ? names.get(item.addedBy) : undefined,
+    }));
   },
 });
 
@@ -120,6 +145,50 @@ export const getAllListItems = query({
     }
 
     return items;
+  },
+});
+
+// Preview for the "Done shopping" sheet: what each ticked row would add to
+// the pantry if the shopping trip were completed now.
+export const getShoppingCompletionPreview = query({
+  args: { listId: v.id("shoppingLists") },
+  handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    const list = await ctx.db.get(args.listId);
+    if (!list) return [];
+    await getMember(ctx, userId, list.householdId);
+
+    const ticked = await ctx.db
+      .query("listItems")
+      .withIndex("by_list", (q) => q.eq("listId", args.listId))
+      .filter((q) => q.eq(q.field("ticked"), true))
+      .collect();
+    if (ticked.length === 0) return [];
+
+    const pantryByName = await getPantryByName(ctx, list.householdId);
+    const preview = [];
+    for (const item of ticked) {
+      const match = await matchListItemToPantry(
+        ctx,
+        item,
+        list.householdId,
+        pantryByName,
+      );
+      preview.push({
+        itemId: item._id,
+        name: item.name,
+        amount: boughtAmount(item),
+        unit: item.unit,
+        match: match.kind,
+        pantryItemId: match.kind === "none" ? undefined : match.pantryItem._id,
+        pantryItemName:
+          match.kind === "none" ? undefined : match.pantryItem.name,
+        pantryUnit: match.kind === "none" ? undefined : match.pantryItem.unit,
+        currentAmount:
+          match.kind === "none" ? undefined : match.pantryItem.amount,
+      });
+    }
+    return preview;
   },
 });
 
@@ -291,6 +360,110 @@ export const clearTickedItems = mutation({
     for (const item of ticked) {
       await ctx.db.delete(item._id);
     }
+  },
+});
+
+// Finish a shopping trip: add bought amounts for the selected ticked rows to
+// their matching pantry items, then clear every ticked row from the list.
+export const completeShopping = mutation({
+  args: {
+    listId: v.id("shoppingLists"),
+    restockItemIds: v.array(v.id("listItems")),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    const list = await requireWritableList(ctx, userId, args.listId);
+
+    const ticked = await ctx.db
+      .query("listItems")
+      .withIndex("by_list", (q) => q.eq("listId", args.listId))
+      .filter((q) => q.eq(q.field("ticked"), true))
+      .collect();
+
+    const selected = new Set<string>(args.restockItemIds);
+    const pantryByName = await getPantryByName(ctx, list.householdId);
+    const additions = new Map<
+      Id<"pantryItems">,
+      { pantryItem: Doc<"pantryItems">; amount: number }
+    >();
+
+    for (const item of ticked) {
+      if (!selected.has(item._id)) continue;
+      const match = await matchListItemToPantry(
+        ctx,
+        item,
+        list.householdId,
+        pantryByName,
+      );
+      if (match.kind !== "linked" && match.kind !== "name") continue;
+      const entry = additions.get(match.pantryItem._id) ?? {
+        pantryItem: match.pantryItem,
+        amount: 0,
+      };
+      entry.amount += boughtAmount(item);
+      additions.set(match.pantryItem._id, entry);
+    }
+
+    // Clear ticked rows first so restock-row syncing below sees the list as
+    // it will be after the trip.
+    for (const item of ticked) {
+      await ctx.db.delete(item._id);
+    }
+
+    for (const { pantryItem, amount } of additions.values()) {
+      await applyStockChange(
+        ctx,
+        pantryItem,
+        pantryItem.amount + amount,
+        userId,
+      );
+    }
+
+    return { cleared: ticked.length, restocked: additions.size };
+  },
+});
+
+export const editListItem = mutation({
+  args: {
+    itemId: v.id("listItems"),
+    updates: v.object({
+      name: v.optional(v.string()),
+      // null clears the field.
+      amount: v.optional(v.union(v.number(), v.null())),
+      unit: v.optional(v.union(v.string(), v.null())),
+      categoryId: v.optional(v.union(v.id("categories"), v.null())),
+    }),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getCurrentUserId(ctx);
+    const item = await ctx.db.get(args.itemId);
+    if (!item) throw new Error("Item not found");
+    const list = await requireWritableList(ctx, userId, item.listId);
+    const { updates } = args;
+
+    const patch: Partial<Doc<"listItems">> = {};
+    if (updates.name !== undefined) {
+      patch.name = requireNonEmpty(updates.name, "List item name");
+    }
+    if (updates.amount !== undefined) {
+      if (updates.amount !== null) {
+        requireNonNegativeFinite(updates.amount, "Amount");
+      }
+      patch.amount = updates.amount ?? undefined;
+    }
+    if (updates.unit !== undefined) {
+      patch.unit = updates.unit?.trim() || undefined;
+    }
+    if (updates.categoryId !== undefined) {
+      await requireCategoryInHousehold(
+        ctx,
+        updates.categoryId ?? undefined,
+        list.householdId,
+      );
+      patch.categoryId = updates.categoryId ?? undefined;
+    }
+    await ctx.db.patch(args.itemId, patch);
+    return null;
   },
 });
 

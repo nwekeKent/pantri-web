@@ -13,9 +13,10 @@ export function usePushToList() {
       listId: Id<"shoppingLists">;
       recipeId: Id<"recipes">;
       servingMultiplier: number;
+      ingredientIds?: Id<"recipeIngredients">[];
     }) => {
       requireOnline();
-      await mutation(args);
+      return await mutation(args);
     },
     [mutation, requireOnline],
   );

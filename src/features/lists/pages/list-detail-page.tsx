@@ -11,6 +11,7 @@ import {
   CheckIcon,
   Archive01Icon,
   Delete01Icon,
+  ShoppingCartCheck01Icon,
 } from "@hugeicons/core-free-icons";
 import { getErrorMessage } from "@/lib/utils";
 import { api } from "@/convex/_generated/api";
@@ -31,6 +32,10 @@ import { InlineAddItem } from "../components/inline-add-item";
 import { ListProgressBar } from "../components/list-progress-bar";
 import { ListGroupHeader } from "../components/list-group-header";
 import { ListItemRow } from "../components/list-item-row";
+import { DoneShoppingSheet } from "../components/done-shopping-sheet";
+import { EditListItemSheet } from "../components/edit-list-item-sheet";
+import { useUnits } from "@/features/pantry/api/use-units";
+import { useCurrentUser } from "@/hooks/use-current-user";
 
 export function ListDetailPage({ listId }: { listId: string }) {
   const router = useRouter();
@@ -46,12 +51,25 @@ export function ListDetailPage({ listId }: { listId: string }) {
     toggleItem,
     addItem,
     deleteItem,
+    completeShopping,
+    clearTicked,
+    editItem,
+    findDuplicate,
+    increaseAmount,
   } = useListDetail(listId, categories);
+  const { unitNames } = useUnits(householdId);
+  const { user } = useCurrentUser();
+  const [editingItemId, setEditingItemId] = useState<string | null>(null);
+  const editingItem = editingItemId
+    ? (items.find((i) => i._id === editingItemId) ?? null)
+    : null;
+  const handleEditItem = useCallback((id: string) => setEditingItemId(id), []);
 
   const archiveListMutation = useMutation(api.lists.archiveList);
   const unarchiveListMutation = useMutation(api.lists.unarchiveList);
   const deleteListMutation = useMutation(api.lists.deleteList);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [doneShoppingOpen, setDoneShoppingOpen] = useState(false);
   const handleToggleItem = useCallback(
     (id: string, ticked: boolean) => toggleItem(id, ticked),
     [toggleItem],
@@ -209,6 +227,16 @@ export function ListDetailPage({ listId }: { listId: string }) {
           <p className="text-sm text-para">
             {items.length} items · {tickedCount} ticked
           </p>
+          {!isArchived && canWrite && tickedCount > 0 ? (
+            <Button
+              size="sm"
+              variant={allTicked ? "default" : "outline"}
+              onClick={() => setDoneShoppingOpen(true)}
+            >
+              <Icon icon={ShoppingCartCheck01Icon} size={16} />
+              Done shopping
+            </Button>
+          ) : null}
         </div>
         <ListProgressBar tickedCount={tickedCount} totalCount={items.length} />
 
@@ -261,6 +289,8 @@ export function ListDetailPage({ listId }: { listId: string }) {
                   onDelete={
                     !isArchived && canWrite ? handleDeleteItem : undefined
                   }
+                  onEdit={!isArchived && canWrite ? handleEditItem : undefined}
+                  currentUserId={user?._id}
                 />
               ))}
             </motion.div>
@@ -270,9 +300,36 @@ export function ListDetailPage({ listId }: { listId: string }) {
 
       {!isArchived && canWrite ? (
         <div className="mt-3">
-          <InlineAddItem onAdd={addItem} placeholder="Add item..." />
+          <InlineAddItem
+            onAdd={addItem}
+            placeholder="Add item..."
+            findDuplicate={(name) => {
+              const existing = findDuplicate(name);
+              if (!existing) return null;
+              return {
+                name: existing.name,
+                onIncrease: () => void increaseAmount(existing),
+              };
+            }}
+          />
         </div>
       ) : null}
+
+      <EditListItemSheet
+        item={editingItem}
+        categories={categories}
+        unitNames={unitNames}
+        onClose={() => setEditingItemId(null)}
+        onSave={editItem}
+      />
+
+      <DoneShoppingSheet
+        open={doneShoppingOpen}
+        onClose={() => setDoneShoppingOpen(false)}
+        listId={list._id}
+        onConfirm={completeShopping}
+        onClearOnly={clearTicked}
+      />
 
       <ConfirmDialog
         open={deleteConfirmOpen}

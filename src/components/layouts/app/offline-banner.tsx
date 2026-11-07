@@ -1,9 +1,37 @@
+import { useSyncExternalStore } from "react";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { getLastSyncedAt } from "@/lib/offline-cache";
+import {
+  getQueuedOps,
+  subscribeQueuedOps,
+  type QueuedListOp,
+} from "@/lib/offline-queue";
+
+const EMPTY_OPS: QueuedListOp[] = [];
+
+function formatSyncedAt(timestamp: number) {
+  const date = new Date(timestamp);
+  const sameDay = date.toDateString() === new Date().toDateString();
+  return sameDay
+    ? date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+    : date.toLocaleString([], {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      });
+}
 
 export function OfflineBanner() {
   const { isOffline } = useOnlineStatus();
   const reduceMotion = useReducedMotion();
+  const pendingCount = useSyncExternalStore(
+    subscribeQueuedOps,
+    getQueuedOps,
+    () => EMPTY_OPS,
+  ).length;
+  const lastSyncedAt = isOffline ? getLastSyncedAt() : null;
 
   return (
     <AnimatePresence>
@@ -41,12 +69,17 @@ export function OfflineBanner() {
               <p className="truncate">
                 <span className="font-semibold">You&apos;re offline.</span>{" "}
                 <span className="text-amber-700/80 dark:text-amber-300/80">
-                  Changes are paused; recent data is still available.
+                  {pendingCount > 0
+                    ? `${pendingCount} list change${pendingCount === 1 ? "" : "s"} will sync when you reconnect.`
+                    : "You can still tick and add list items."}
+                  {lastSyncedAt
+                    ? ` Data from ${formatSyncedAt(lastSyncedAt)}.`
+                    : ""}
                 </span>
               </p>
             </div>
             <span className="hidden shrink-0 rounded-full border border-amber-500/25 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] sm:inline-flex">
-              Read-only
+              {pendingCount > 0 ? `${pendingCount} pending` : "Offline"}
             </span>
           </div>
         </motion.div>

@@ -10,6 +10,7 @@ import { SheetManager } from "@/components/layouts/sheet-manager";
 import { GlobalSearchDialog } from "@/components/features/search";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { clearOfflineCache } from "@/lib/offline-cache";
+import { OfflineQueueSync } from "@/components/providers/offline-queue-sync";
 import { AppErrorBoundary } from "./app-error-boundary";
 
 export const AppLayout = () => {
@@ -59,6 +60,7 @@ export const AppLayout = () => {
       </main>
       <AppNav />
       <SheetManager />
+      <OfflineQueueSync />
     </div>
   );
 };

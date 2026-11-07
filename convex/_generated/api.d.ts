@@ -13,6 +13,7 @@ import type * as auth from "../auth.js";
 import type * as helpers_errors from "../helpers/errors.js";
 import type * as helpers_householdBootstrap from "../helpers/householdBootstrap.js";
 import type * as helpers_requireRole from "../helpers/requireRole.js";
+import type * as helpers_stock from "../helpers/stock.js";
 import type * as householdDeletion from "../householdDeletion.js";
 import type * as households from "../households.js";
 import type * as http from "../http.js";
@@ -33,6 +34,7 @@ declare const fullApi: ApiFromModules<{
   "helpers/errors": typeof helpers_errors;
   "helpers/householdBootstrap": typeof helpers_householdBootstrap;
   "helpers/requireRole": typeof helpers_requireRole;
+  "helpers/stock": typeof helpers_stock;
   householdDeletion: typeof householdDeletion;
   households: typeof households;
   http: typeof http;

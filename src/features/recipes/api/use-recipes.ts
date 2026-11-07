@@ -1,4 +1,6 @@
+import { useMemo } from "react";
 import { useQuery } from "convex/react";
+import { useHiddenByUndo } from "@/lib/undoable-delete";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { createQueryCacheKey } from "@/lib/offline-cache";
@@ -15,8 +17,17 @@ export function useRecipes(householdId: string | undefined) {
     recipes,
   );
 
+  const hidden = useHiddenByUndo();
+  const visible = useMemo(
+    () =>
+      ((cachedRecipes as RecipeSummary[] | undefined) ?? []).filter(
+        (recipe) => !hidden.has(`recipe:${recipe._id}`),
+      ),
+    [cachedRecipes, hidden],
+  );
+
   return {
-    recipes: (cachedRecipes as RecipeSummary[] | undefined) ?? [],
+    recipes: visible,
     isLoading: cachedRecipes === undefined,
   };
 }
