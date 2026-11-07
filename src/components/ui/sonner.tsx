@@ -10,11 +10,13 @@ import {
 } from "@hugeicons/core-free-icons";
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme();
+  // resolvedTheme is the theme actually applied ("light" | "dark"). Passing
+  // it keeps sonner's built-in colours in step with the app, not the OS.
+  const { resolvedTheme = "dark" } = useTheme();
 
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme={resolvedTheme as ToasterProps["theme"]}
       className="toaster group"
       icons={{
         success: (
@@ -36,7 +38,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       style={
         {
           "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
+          "--normal-text": "var(--foreground)",
           "--normal-border": "var(--border)",
           "--border-radius": "var(--radius)",
         } as React.CSSProperties
@@ -44,6 +46,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast: "cn-toast",
+          // `!` beats sonner's attribute selectors.
+          description: "text-muted-foreground!",
+          actionButton: "bg-primary! text-primary-foreground!",
+          cancelButton: "bg-muted! text-foreground!",
         },
       }}
       {...props}

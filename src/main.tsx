@@ -4,6 +4,7 @@ import { RouterProvider, createRouter } from "@tanstack/react-router";
 import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import { registerSW } from "virtual:pwa-register";
 import { MotionConfig } from "motion/react";
+import { ThemeProvider } from "next-themes";
 import { toast } from "sonner";
 
 import "./index.css";
@@ -49,10 +50,14 @@ if (!rootElement.innerHTML) {
     <StrictMode>
       <ConvexAuthProvider client={convex}>
         <OfflineCacheIdentity>
-          <MotionConfig reducedMotion="user">
-            <RouterProvider router={router} />
-            <Toaster />
-          </MotionConfig>
+          {/* Wraps the Toaster too, so toasts follow the app's light/dark
+              theme rather than the OS setting. */}
+          <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+            <MotionConfig reducedMotion="user">
+              <RouterProvider router={router} />
+              <Toaster />
+            </MotionConfig>
+          </ThemeProvider>
         </OfflineCacheIdentity>
       </ConvexAuthProvider>
     </StrictMode>,
