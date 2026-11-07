@@ -21,5 +21,7 @@
     "noEmit": true
   },
   "include": ["./**/*"],
-  "exclude": ["./_generated"]
+  /* Test files are type-checked by tsconfig.test.json (pnpm check / CI) so
+   * `npx convex deploy` never depends on test-only dev dependencies. */
+  "exclude": ["./_generated", "./**/*.test.ts", "./test.setup.ts"]
 }

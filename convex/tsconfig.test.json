@@ -1,0 +1,10 @@
+{
+  // Type-checks Convex tests and their fixtures (run by `pnpm check`).
+  // Kept separate from tsconfig.json, which `npx convex deploy` uses.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client"]
+  },
+  "include": ["./**/*"],
+  "exclude": ["./_generated"]
+}

@@ -4,6 +4,7 @@ import { convexAuth, getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { ResendOTP } from "./ResendOTP";
 import { createDefaultHousehold } from "./helpers/householdBootstrap";
+import { maybeAddSampleData } from "./helpers/sampleData";
 
 export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
   providers: [ResendOTP],
@@ -27,7 +28,8 @@ export const getOrCreateUser = mutation({
       .unique();
     if (existingMembership) return userId;
 
-    await createDefaultHousehold(ctx, userId);
+    const householdId = await createDefaultHousehold(ctx, userId);
+    await maybeAddSampleData(ctx, householdId, userId);
 
     return userId;
   },
