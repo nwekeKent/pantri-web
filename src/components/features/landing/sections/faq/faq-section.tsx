@@ -1,5 +1,5 @@
 import { BouncyAccordion } from "@/components/motion/bouncy-accordion";
-import { SectionLabel } from "../../components";
+import { Reveal, SectionLabel } from "../../components";
 
 const faqs = [
   {
@@ -37,10 +37,14 @@ export function FaqSection() {
     >
       <div className="grid gap-10 lg:grid-cols-[0.7fr_1.3fr]">
         <div className="flex flex-col gap-4">
-          <SectionLabel>Questions</SectionLabel>
-          <h2 className="max-w-sm text-balance font-heading text-4xl font-medium leading-[1.05] tracking-[-0.035em] sm:text-5xl">
-            Clear answers before you open the app.
-          </h2>
+          <Reveal>
+            <SectionLabel>Questions</SectionLabel>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <h2 className="max-w-sm text-balance font-heading text-4xl font-medium leading-[1.05] tracking-[-0.035em] sm:text-5xl">
+              Clear answers before you open the app.
+            </h2>
+          </Reveal>
         </div>
         <BouncyAccordion
           items={faqs.map((item) => ({

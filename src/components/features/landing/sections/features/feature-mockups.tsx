@@ -50,6 +50,7 @@ export function FeatureMockup({ type }: { type: FeatureVisual }) {
       lightSrc={asset.lightSrc}
       darkSrc={asset.darkSrc}
       className="min-h-[320px] lg:min-h-[420px]"
+      imageClassName="landing-mockup-zoom"
     />
   );
 }

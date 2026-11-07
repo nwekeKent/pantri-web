@@ -16,16 +16,16 @@ export function HeaderSection() {
           <img src={logoSrc} alt="Pantri" width={78} height={24} className="h-8 w-auto" />
         </Link>
         <nav className="hidden items-center gap-7 text-sm font-medium text-para md:flex">
-          <a href="#why" className="transition-colors hover:text-foreground">
+          <a href="#why" className="landing-nav-link transition-colors hover:text-foreground">
             Why it works
           </a>
-          <a href="#features" className="transition-colors hover:text-foreground">
+          <a href="#features" className="landing-nav-link transition-colors hover:text-foreground">
             Features
           </a>
-          <a href="#households" className="transition-colors hover:text-foreground">
+          <a href="#households" className="landing-nav-link transition-colors hover:text-foreground">
             Households
           </a>
-          <a href="#faq" className="transition-colors hover:text-foreground">
+          <a href="#faq" className="landing-nav-link transition-colors hover:text-foreground">
             FAQ
           </a>
         </nav>

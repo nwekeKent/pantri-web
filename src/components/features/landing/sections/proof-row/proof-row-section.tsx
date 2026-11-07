@@ -13,22 +13,27 @@ const proofItems = [
   },
 ];
 
+import { Reveal } from "../../components";
+
 export function ProofRowSection() {
   return (
     <section className="grid border-b border-border sm:grid-cols-3">
-      {proofItems.map((item) => (
-        <article
+      {proofItems.map((item, index) => (
+        <Reveal
           key={item.value}
-          className="flex min-h-36 flex-col justify-between gap-6 border-b border-border px-4 py-6 last:border-b-0 sm:border-r sm:px-6 sm:last:border-r-0 lg:px-8"
+          delay={index * 0.07}
+          className="border-b border-border last:border-b-0 sm:border-r sm:last:border-r-0"
         >
-          <p className="font-heading text-2xl font-medium leading-tight tracking-[-0.01em] text-foreground">
-            {item.value}
-          </p>
-          <p className="max-w-52 text-sm leading-relaxed text-para">
-            {item.label}
-          </p>
-        </article>
+          <article className="flex min-h-36 flex-col justify-between gap-6 px-4 py-6 sm:px-6 lg:px-8">
+            <p className="font-heading text-2xl font-medium leading-tight tracking-[-0.01em] text-foreground">
+              {item.value}
+            </p>
+            <p className="max-w-52 text-sm leading-relaxed text-para">
+              {item.label}
+            </p>
+          </article>
+        </Reveal>
       ))}
-  </section>
-);
+    </section>
+  );
 }
