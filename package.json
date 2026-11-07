@@ -6,11 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "check": "tsc -b --noEmit && tsc -p convex/tsconfig.json --noEmit && eslint .",
-    "check:fix": "tsc -b --noEmit && tsc -p convex/tsconfig.json --noEmit && eslint . --fix",
+    "check": "tsc -b --noEmit && tsc -p convex/tsconfig.json --noEmit && tsc -p convex/tsconfig.test.json --noEmit && eslint .",
+    "check:fix": "tsc -b --noEmit && tsc -p convex/tsconfig.json --noEmit && tsc -p convex/tsconfig.test.json --noEmit && eslint . --fix",
     "lint": "eslint .",
     "preview": "vite preview",
-    "typecheck:convex": "tsc -p convex/tsconfig.json --noEmit",
+    "typecheck:convex": "tsc -p convex/tsconfig.json --noEmit && tsc -p convex/tsconfig.test.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
   },

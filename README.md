@@ -76,10 +76,50 @@ and `pnpm build` on every pull request and on pushes to `main`.
 
 ## Deploying
 
-The frontend is a static Vite build (see `vercel.json`). Convex functions are
-deployed separately: run `npx convex deploy` for production, or deploy to
-the deployment your preview environment points at. Otherwise new queries and
-mutations will be missing on the backend.
+Vercel deploys the Convex functions and the frontend together, using the
+`buildCommand` in `vercel.json`:
+
+- If `CONVEX_DEPLOY_KEY` is set, the build runs `npx convex deploy --cmd
+  'pnpm build'`. It pushes `convex/` to the deployment that key belongs to,
+  sets `VITE_CONVEX_URL` to that deployment, then builds the app.
+- If it isn't set, it runs a plain `pnpm build` against whatever
+  `VITE_CONVEX_URL` is configured.
+
+| Vercel environment | `CONVEX_DEPLOY_KEY` | Result |
+|---|---|---|
+| Production (merges to `main`) | Convex **production** deploy key | Functions deployed to prod with every release |
+| Preview (PR branches) | Convex **preview** deploy key | A fresh, isolated Convex preview deployment per branch |
+
+### One-time setup
+
+1. **Convex dashboard**:
+   - **Production deployment → Settings**: generate a production deploy key.
+   - **Project Settings**: generate a preview deploy key.
+2. **Convex dashboard → Project settings → default environment variables
+   for preview deployments**: add everything auth needs (`AUTH_RESEND_KEY`,
+   `JWT_PRIVATE_KEY`, `JWKS`, `SITE_URL`, optional `EMAIL_FROM` /
+   `EMAIL_LOGO_URL`, copied from dev). Also add `PANTRI_SAMPLE_DATA=true`.
+3. **Vercel → Settings → Environment Variables**: add `CONVEX_DEPLOY_KEY`
+   twice:
+   - the production key, ticked **Production** only
+   - the preview key, ticked **Preview** only
+4. Leave Vercel's build command setting on its default, because
+   `vercel.json` overrides it.
+
+### Preview data
+
+Preview deployments start empty. With `PANTRI_SAMPLE_DATA=true`, the
+**first** account to sign in to a preview gets a demo household: pantry items
+(some low, so the restock list is populated) and a sample list. Later sign-ups
+get a normal empty household, so they can still accept an invite from the
+first account. Never set this variable on dev or prod.
+
+### Deploying by hand
+
+Run `pnpm install` first, so the local tooling matches the lockfile. Then:
+
+- `npx convex dev --once` pushes to your dev deployment
+- `npx convex deploy` pushes to production
 
 ## Docs
 
