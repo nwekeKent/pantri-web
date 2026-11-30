@@ -39,15 +39,17 @@ export function LandingAssetSkeleton({
         <img
           src={imageSrc}
           alt={label}
-          width={variant === "hero" ? 1920 : 860}
-          height={variant === "hero" ? 1080 : 540}
+          // Screens are 780×1688 phone screenshots; matching the ratio
+          // reserves the right space before the image loads.
+          width={variant === "hero" ? 1920 : 780}
+          height={variant === "hero" ? 1080 : 1688}
           loading={variant === "hero" ? "eager" : "lazy"}
           {...(variant === "hero" ? { fetchPriority: "high" } : {})}
           className={cn(
             "block object-contain",
             variant === "hero"
               ? "h-auto w-full"
-              : "h-auto w-full max-w-[425px]",
+              : "landing-screen h-auto w-full max-w-[425px]",
             imageClassName,
           )}
         />

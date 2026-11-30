@@ -11,7 +11,7 @@ import { useCachedQueryValue } from "./use-cached-query-value";
 //   - authenticated but getOrCreateUser hasn't run yet
 //   - authenticated and onboarding completed → Doc<"users">
 export function useCurrentUser() {
-  const { isAuthenticated, isLoading: authLoading } = useConvexAuth();
+  const { isAuthenticated } = useConvexAuth();
   const user = useQuery(
     api.auth.getCurrentUser,
     isAuthenticated ? {} : "skip",
@@ -24,6 +24,7 @@ export function useCurrentUser() {
   return {
     user: cachedUser,
     isAuthenticated,
-    isLoading: authLoading || cachedUser === undefined,
+    // Cache-based, like useHousehold: Convex auth loading never settles offline.
+    isLoading: cachedUser === undefined,
   };
 }

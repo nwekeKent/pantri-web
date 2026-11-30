@@ -7,7 +7,7 @@ import { useCachedQueryValue } from "./use-cached-query-value";
 // Both queries derive from the auth identity (no args needed), so this hook
 // can run in parallel with useCurrentUser.
 export function useHousehold() {
-  const { isAuthenticated, isLoading: authLoading } = useConvexAuth();
+  const { isAuthenticated } = useConvexAuth();
   const household = useQuery(
     api.auth.getCurrentHousehold,
     isAuthenticated ? {} : "skip",
@@ -32,9 +32,9 @@ export function useHousehold() {
     role,
     canWrite,
     canTick: canWrite || role === "viewer",
-    isLoading:
-      authLoading ||
-      cachedHousehold === undefined ||
-      cachedMembership === undefined,
+    // Not gated on Convex auth loading: offline it never settles (the token
+    // can't be confirmed), which left pages on skeletons. The cache already
+    // only serves the server-verified user, or the last one while offline.
+    isLoading: cachedHousehold === undefined || cachedMembership === undefined,
   };
 }
