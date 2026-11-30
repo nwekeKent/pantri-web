@@ -1,6 +1,6 @@
 import { ClipReveal, LandingAssetSkeleton, Reveal, SectionLabel } from "../../components";
-import offlineDark from "@/assets/pantri-mockups/offline-dark.webp";
-import offlineLight from "@/assets/pantri-mockups/offline-light.webp";
+import offlineDark from "@/assets/pantri-screens/offline-dark.webp";
+import offlineLight from "@/assets/pantri-screens/offline-light.webp";
 
 const mobileReadyItems = [
   "Install Pantri on your phone",

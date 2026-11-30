@@ -1,13 +1,13 @@
 import { LandingAssetSkeleton } from "../../components";
 import type { FeatureVisual } from "./feature-data";
-import householdDark from "@/assets/pantri-mockups/household-dark.webp";
-import householdLight from "@/assets/pantri-mockups/household-light.webp";
-import listsDark from "@/assets/pantri-mockups/lists-dark.webp";
-import listsLight from "@/assets/pantri-mockups/lists-light.webp";
-import pantryDark from "@/assets/pantri-mockups/pantry-dark.webp";
-import pantryLight from "@/assets/pantri-mockups/pantry-light.webp";
-import recipesDark from "@/assets/pantri-mockups/recipes-dark.webp";
-import recipesLight from "@/assets/pantri-mockups/recipes-light.webp";
+import householdDark from "@/assets/pantri-screens/household-dark.webp";
+import householdLight from "@/assets/pantri-screens/household-light.webp";
+import listsDark from "@/assets/pantri-screens/list-dark.webp";
+import listsLight from "@/assets/pantri-screens/list-light.webp";
+import pantryDark from "@/assets/pantri-screens/category-dark.webp";
+import pantryLight from "@/assets/pantri-screens/category-light.webp";
+import recipesDark from "@/assets/pantri-screens/push-to-list-dark.webp";
+import recipesLight from "@/assets/pantri-screens/push-to-list-light.webp";
 
 const assetDetails: Record<
   FeatureVisual,
