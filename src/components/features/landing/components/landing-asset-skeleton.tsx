@@ -49,7 +49,7 @@ export function LandingAssetSkeleton({
             "block object-contain",
             variant === "hero"
               ? "h-auto w-full"
-              : "h-auto w-full max-w-[425px]",
+              : "landing-screen h-auto w-full max-w-[425px]",
             imageClassName,
           )}
         />

@@ -30,7 +30,10 @@ export function HeroMockup() {
           height={1688}
           loading="eager"
           fetchPriority={index === 1 ? "high" : "auto"}
-          className={cn("block h-auto w-full", index !== 1 && "mt-8 sm:mt-14")}
+          className={cn(
+            "landing-screen block h-auto w-full",
+            index !== 1 && "mt-8 sm:mt-14",
+          )}
         />
       ))}
     </div>
