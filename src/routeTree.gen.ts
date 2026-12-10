@@ -9,34 +9,24 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as JoinRouteImport } from './routes/join'
-import { Route as AppRouteImport } from './routes/app'
-import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AppRouteImport } from './routes/app'
+import { Route as JoinRouteImport } from './routes/join'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/app/index'
-import { Route as AppShoppingListsRouteImport } from './routes/app/shopping-lists'
-import { Route as AppRecipesRouteImport } from './routes/app/recipes'
-import { Route as AppHouseholdRouteImport } from './routes/app/household'
 import { Route as AppCategoryIdRouteImport } from './routes/app/$categoryId'
-import { Route as AppShoppingListsIndexRouteImport } from './routes/app/shopping-lists/index'
+import { Route as AppHouseholdRouteImport } from './routes/app/household'
+import { Route as AppRecipesRouteImport } from './routes/app/recipes'
+import { Route as AppShoppingListsRouteImport } from './routes/app/shopping-lists'
 import { Route as AppRecipesIndexRouteImport } from './routes/app/recipes/index'
-import { Route as AppShoppingListsListIdRouteImport } from './routes/app/shopping-lists/$listId'
 import { Route as AppRecipesRecipeIdRouteImport } from './routes/app/recipes/$recipeId'
+import { Route as AppShoppingListsIndexRouteImport } from './routes/app/shopping-lists/index'
+import { Route as AppShoppingListsListIdRouteImport } from './routes/app/shopping-lists/$listId'
 
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const JoinRoute = JoinRouteImport.update({
-  id: '/join',
-  path: '/join',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppRoute = AppRouteImport.update({
-  id: '/app',
-  path: '/app',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -44,9 +34,19 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JoinRoute = JoinRouteImport.update({
+  id: '/join',
+  path: '/join',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -54,14 +54,9 @@ const AppIndexRoute = AppIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppShoppingListsRoute = AppShoppingListsRouteImport.update({
-  id: '/shopping-lists',
-  path: '/shopping-lists',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppRecipesRoute = AppRecipesRouteImport.update({
-  id: '/recipes',
-  path: '/recipes',
+const AppCategoryIdRoute = AppCategoryIdRouteImport.update({
+  id: '/$categoryId',
+  path: '/$categoryId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppHouseholdRoute = AppHouseholdRouteImport.update({
@@ -69,30 +64,35 @@ const AppHouseholdRoute = AppHouseholdRouteImport.update({
   path: '/household',
   getParentRoute: () => AppRoute,
 } as any)
-const AppCategoryIdRoute = AppCategoryIdRouteImport.update({
-  id: '/$categoryId',
-  path: '/$categoryId',
+const AppRecipesRoute = AppRecipesRouteImport.update({
+  id: '/recipes',
+  path: '/recipes',
   getParentRoute: () => AppRoute,
 } as any)
-const AppShoppingListsIndexRoute = AppShoppingListsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AppShoppingListsRoute,
+const AppShoppingListsRoute = AppShoppingListsRouteImport.update({
+  id: '/shopping-lists',
+  path: '/shopping-lists',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppRecipesIndexRoute = AppRecipesIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AppRecipesRoute,
 } as any)
-const AppShoppingListsListIdRoute = AppShoppingListsListIdRouteImport.update({
-  id: '/$listId',
-  path: '/$listId',
-  getParentRoute: () => AppShoppingListsRoute,
-} as any)
 const AppRecipesRecipeIdRoute = AppRecipesRecipeIdRouteImport.update({
   id: '/$recipeId',
   path: '/$recipeId',
   getParentRoute: () => AppRecipesRoute,
+} as any)
+const AppShoppingListsIndexRoute = AppShoppingListsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppShoppingListsRoute,
+} as any)
+const AppShoppingListsListIdRoute = AppShoppingListsListIdRouteImport.update({
+  id: '/$listId',
+  path: '/$listId',
+  getParentRoute: () => AppShoppingListsRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -199,25 +199,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/join': {
-      id: '/join'
-      path: '/join'
-      fullPath: '/join'
-      preLoaderRoute: typeof JoinRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/app': {
-      id: '/app'
-      path: '/app'
-      fullPath: '/app'
-      preLoaderRoute: typeof AppRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -227,11 +213,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/join': {
+      id: '/join'
+      path: '/join'
+      fullPath: '/join'
+      preLoaderRoute: typeof JoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app/': {
@@ -241,18 +241,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/shopping-lists': {
-      id: '/app/shopping-lists'
-      path: '/shopping-lists'
-      fullPath: '/app/shopping-lists'
-      preLoaderRoute: typeof AppShoppingListsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/recipes': {
-      id: '/app/recipes'
-      path: '/recipes'
-      fullPath: '/app/recipes'
-      preLoaderRoute: typeof AppRecipesRouteImport
+    '/app/$categoryId': {
+      id: '/app/$categoryId'
+      path: '/$categoryId'
+      fullPath: '/app/$categoryId'
+      preLoaderRoute: typeof AppCategoryIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/household': {
@@ -262,19 +255,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHouseholdRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/$categoryId': {
-      id: '/app/$categoryId'
-      path: '/$categoryId'
-      fullPath: '/app/$categoryId'
-      preLoaderRoute: typeof AppCategoryIdRouteImport
+    '/app/recipes': {
+      id: '/app/recipes'
+      path: '/recipes'
+      fullPath: '/app/recipes'
+      preLoaderRoute: typeof AppRecipesRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/shopping-lists/': {
-      id: '/app/shopping-lists/'
-      path: '/'
-      fullPath: '/app/shopping-lists/'
-      preLoaderRoute: typeof AppShoppingListsIndexRouteImport
-      parentRoute: typeof AppShoppingListsRoute
+    '/app/shopping-lists': {
+      id: '/app/shopping-lists'
+      path: '/shopping-lists'
+      fullPath: '/app/shopping-lists'
+      preLoaderRoute: typeof AppShoppingListsRouteImport
+      parentRoute: typeof AppRoute
     }
     '/app/recipes/': {
       id: '/app/recipes/'
@@ -283,19 +276,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRecipesIndexRouteImport
       parentRoute: typeof AppRecipesRoute
     }
-    '/app/shopping-lists/$listId': {
-      id: '/app/shopping-lists/$listId'
-      path: '/$listId'
-      fullPath: '/app/shopping-lists/$listId'
-      preLoaderRoute: typeof AppShoppingListsListIdRouteImport
-      parentRoute: typeof AppShoppingListsRoute
-    }
     '/app/recipes/$recipeId': {
       id: '/app/recipes/$recipeId'
       path: '/$recipeId'
       fullPath: '/app/recipes/$recipeId'
       preLoaderRoute: typeof AppRecipesRecipeIdRouteImport
       parentRoute: typeof AppRecipesRoute
+    }
+    '/app/shopping-lists/': {
+      id: '/app/shopping-lists/'
+      path: '/'
+      fullPath: '/app/shopping-lists/'
+      preLoaderRoute: typeof AppShoppingListsIndexRouteImport
+      parentRoute: typeof AppShoppingListsRoute
+    }
+    '/app/shopping-lists/$listId': {
+      id: '/app/shopping-lists/$listId'
+      path: '/$listId'
+      fullPath: '/app/shopping-lists/$listId'
+      preLoaderRoute: typeof AppShoppingListsListIdRouteImport
+      parentRoute: typeof AppShoppingListsRoute
     }
   }
 }
