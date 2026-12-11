@@ -1,7 +1,7 @@
 import type { QueryCtx, MutationCtx } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
 
-// Role permissions per docs/plans/schema-review.md.
+// Role permissions (see docs/Architecture.md § Domain rules).
 // Owner: full read/write + admin (members, settings, household delete)
 // Editor: read + write pantry/lists/recipes
 // Viewer: read-only, can tick list items

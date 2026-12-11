@@ -157,7 +157,7 @@ src/
   features/          pantry, lists, recipes, settings: pages, components, hooks
   components/        Shared UI primitives, motion components, app layout
   lib/               Offline cache and queue, utilities, validation
-docs/                Architecture notes and feature design docs
+docs/                Architecture notes and domain rules
 ```
 
 ## Deploying
@@ -219,8 +219,7 @@ deployment:
 ## Docs
 
 - [`docs/Architecture.md`](docs/Architecture.md): folder layout, layers,
-  routing, state and the offline design
-- `docs/plans/`: design notes for individual features
+  routing, domain rules (roles, restock list), state and the offline design
 - `CLAUDE.md` / `AGENTS.md`: guidance for AI coding agents working in this repo
 
 ## License

@@ -133,6 +133,32 @@ disabled and theming stay consistent.
   (below threshold → auto row; back above → row removed).
 - Read `convex/_generated/ai/guidelines.md` before changing Convex code.
 
+## Domain rules
+
+### Roles
+
+Enforced on the server by `requireRole` (`convex/helpers/requireRole.ts`):
+
+| Role | Read | Tick list items | Write (pantry, lists, recipes) | Admin (members, invites, household) |
+|---|---|---|---|---|
+| owner | ✓ | ✓ | ✓ | ✓ |
+| editor | ✓ | ✓ | ✓ | |
+| viewer | ✓ | ✓ | | |
+
+### Restock list
+
+- **One per household.** It's created with the household (`createDefaultHousehold`), has `type: "restock"`, and can't be archived, unarchived or deleted. There's no cron: stock changes keep it up to date.
+- **Stock changes** (`updateStock`, Done shopping, all through `applyStockChange` in `convex/helpers/stock.ts`). Rows are matched by `pantryItemId` on the restock list:
+  - **Low** (`autoRestock` and `amount <= threshold`): if no linked row exists, insert one with `origin: "auto"` and amount `threshold − amount + 1`. If the linked row is ticked, untick it instead of adding a duplicate.
+  - **Recovered** (`amount >= threshold`): delete the linked row if it's still **unticked**. Ticked rows stay until they're cleared.
+- **Editing an item** (`editItem`) applies the same low/recovered test, but only to the `origin: "auto"` row. It updates that row's name, unit and amount, and deletes it (ticked or not) when restocking is no longer needed.
+- **Rows with no pantry link** (typed into a list by hand, or pushed from a recipe without a pantry match) never change with stock. They stay until they're ticked and cleared, or deleted.
+- **Done shopping** (`completeShopping` in `convex/lists.ts`):
+  1. Adds each selected ticked row's amount to its pantry item. A row matches if it's linked, or has the same name and unit, ignoring case.
+  2. Clears every ticked row.
+  3. Applies the stock-change rules above, so anything still low goes back on the list.
+- **Sort order** (client-side, in `use-list-detail.ts`): unticked rows first, newest added first; then ticked rows, most recently ticked first.
+
 ---
 
 ## State management
