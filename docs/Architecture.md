@@ -128,10 +128,38 @@ disabled and theming stay consistent.
   `convex/helpers/requireRole.ts`. Roles: **owner** (admin), **editor**
   (write), **viewer** (read + tick list items).
 - Queries are scoped to the caller's household via `getMember`.
-- Pantry stock changes go through `applyStockChange` in
-  `convex/helpers/stock.ts`, which keeps the household's restock list in sync
-  (below threshold → auto row; back above → row removed).
+- Pantry stock changes and item edits keep the restock list in sync through
+  `convex/helpers/stock.ts` (see [Domain rules → Restock list](#restock-list)).
 - Read `convex/_generated/ai/guidelines.md` before changing Convex code.
+
+---
+
+## Domain rules
+
+### Restock list
+
+One implementation, `syncRestockRow` in `convex/helpers/stock.ts`, decides
+what happens to a pantry item's row on the household's active restock list.
+`applyStockChange` (used by `pantry.updateStock`, `lists.completeShopping` and
+sample data) calls it after setting the amount; `pantry.editItem` calls it
+after patching the item.
+
+- The **linked row** is the item's row on the restock list, whatever its
+  origin (`auto`, or `manual` from *Add to restock list*). There is at most
+  one: nothing inserts a second row when one is already linked.
+- An item **needs restocking** when `autoRestock && amount <= threshold`.
+- Needs restocking, no linked row → add an unticked `origin: "auto"` row for
+  `threshold - amount + 1`.
+- Needs restocking, linked row ticked → re-open it only when the amount
+  changed (every `updateStock` / *Done shopping*, or an edit that changes the
+  amount). Renaming or changing unit/threshold leaves a bought row ticked.
+- Doesn't need restocking, linked row **unticked** → remove it when stock has
+  recovered (`amount >= threshold`, any origin), or when auto-restock is off
+  and it is an auto row.
+- **Ticked rows are never removed** by stock changes or edits; they leave the
+  list when the trip is completed.
+- Edits also copy the item's name and unit onto an **auto** row and recompute
+  its amount while still low. Manual rows keep what the user entered.
 
 ---
 

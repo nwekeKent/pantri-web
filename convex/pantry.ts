@@ -6,7 +6,7 @@ import type { Auth } from "convex/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { DEFAULT_UNITS } from "./helpers/householdBootstrap";
 import { getMember, requireRole } from "./helpers/requireRole";
-import { applyStockChange } from "./helpers/stock";
+import { applyStockChange, syncRestockRow } from "./helpers/stock";
 
 async function getCurrentUserId(ctx: { auth: Auth }) {
   const userId = await getAuthUserId(ctx);
@@ -254,65 +254,19 @@ export const editItem = mutation({
     const updates: Record<string, unknown> = {};
     for (const [key, val] of Object.entries(args.updates)) {
       if (val === undefined) continue;
-      updates[key] = val;
+      // `unit: null` clears the unit; the field is optional, not nullable.
+      updates[key] = val === null ? undefined : val;
     }
     await ctx.db.patch(args.itemId, updates);
 
-    const nextAmount = args.updates.amount ?? existing.amount;
-    const nextThreshold = args.updates.threshold ?? existing.threshold;
-    const nextAutoRestock = args.updates.autoRestock ?? existing.autoRestock;
-    const nextName = args.updates.name ?? existing.name;
-    const nextUnit =
-      args.updates.unit === undefined ? existing.unit : args.updates.unit;
-    const restockList = await ctx.db
-      .query("shoppingLists")
-      .withIndex("by_household_type", (q) =>
-        q.eq("householdId", existing.householdId).eq("type", "restock"),
-      )
-      .filter((q) => q.eq(q.field("archivedAt"), undefined))
-      .first();
-
-    if (!restockList) return;
-
-    const autoRow = await ctx.db
-      .query("listItems")
-      .withIndex("by_pantryItem", (q) => q.eq("pantryItemId", args.itemId))
-      .filter((q) =>
-        q.and(
-          q.eq(q.field("listId"), restockList._id),
-          q.eq(q.field("origin"), "auto"),
-        ),
-      )
-      .first();
-    const shouldRestock = nextAutoRestock && nextAmount <= nextThreshold;
-
-    if (shouldRestock) {
-      const amount = nextThreshold - nextAmount + 1;
-      if (autoRow) {
-        await ctx.db.patch(autoRow._id, {
-          name: nextName,
-          amount,
-          unit: nextUnit ?? undefined,
-        });
-      } else {
-        await ctx.db.insert("listItems", {
-          listId: restockList._id,
-          name: nextName,
-          categoryId: existing.categoryId,
-          amount,
-          unit: nextUnit ?? undefined,
-          ticked: false,
-          tickedAt: undefined,
-          origin: "auto",
-          pantryItemId: args.itemId,
-          recipeId: undefined,
-          addedAt: Date.now(),
-          addedBy: userId,
-        });
-      }
-    } else if (autoRow) {
-      await ctx.db.delete(autoRow._id);
-    }
+    const updated = await ctx.db.get(args.itemId);
+    if (!updated) return;
+    await syncRestockRow(ctx, updated, userId, {
+      reopenTicked:
+        args.updates.amount !== undefined &&
+        args.updates.amount !== existing.amount,
+      syncDetails: true,
+    });
   },
 });
 

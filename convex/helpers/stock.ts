@@ -52,33 +52,47 @@ export async function getPantryByName(
   return byName;
 }
 
-// Set a pantry item's amount and keep its auto-restock row in sync:
-// below threshold → ensure an unticked row exists; back at/above threshold →
-// drop the pending row.
-export async function applyStockChange(
+// Restock-list rule — the single implementation, shared by every write that
+// changes a pantry item (updateStock, editItem, completeShopping, sample data).
+//
+// The linked row is the item's row on the active restock list (any origin).
+// An item needs restocking when `autoRestock && amount <= threshold`.
+//   - needs, no row         → insert an unticked `origin: "auto"` row.
+//   - needs, row ticked     → re-open it, but only when the amount changed
+//                             (`reopenTicked`); edits to name/unit/threshold
+//                             leave a row already bought this trip ticked.
+//   - doesn't need, row unticked → delete it when stock recovered
+//                             (`amount >= threshold`, any origin), or when
+//                             auto-restock is off and the row is an auto row.
+//   - ticked rows are never deleted.
+// With `syncDetails` (edits), an auto row also takes the item's name and unit,
+// and its amount is recalculated while the item still needs restocking.
+// Manual rows keep whatever the user entered.
+export async function syncRestockRow(
   ctx: MutationCtx,
   item: Doc<"pantryItems">,
-  newAmount: number,
   userId: Id<"users">,
+  opts: { reopenTicked: boolean; syncDetails: boolean },
 ) {
-  await ctx.db.patch(item._id, { amount: newAmount });
-
   const restockList = await getActiveRestockList(ctx, item.householdId);
   if (!restockList) return;
 
-  const existingRow = await ctx.db
+  const row = await ctx.db
     .query("listItems")
     .withIndex("by_pantryItem", (q) => q.eq("pantryItemId", item._id))
     .filter((q) => q.eq(q.field("listId"), restockList._id))
     .first();
 
-  if (item.autoRestock && newAmount <= item.threshold) {
-    if (!existingRow) {
+  const needs = item.autoRestock && item.amount <= item.threshold;
+  const neededAmount = item.threshold - item.amount + 1;
+
+  if (!row) {
+    if (needs) {
       await ctx.db.insert("listItems", {
         listId: restockList._id,
         name: item.name,
         categoryId: item.categoryId,
-        amount: item.threshold - newAmount + 1,
+        amount: neededAmount,
         unit: item.unit,
         ticked: false,
         tickedAt: undefined,
@@ -88,19 +102,45 @@ export async function applyStockChange(
         addedAt: Date.now(),
         addedBy: userId,
       });
-    } else if (existingRow.ticked === true) {
-      await ctx.db.patch(existingRow._id, {
-        ticked: false,
-        tickedAt: undefined,
-      });
     }
-  } else if (
-    existingRow &&
-    existingRow.ticked === false &&
-    newAmount >= item.threshold
-  ) {
-    await ctx.db.delete(existingRow._id);
+    return;
   }
+
+  if (!needs && !row.ticked) {
+    const recovered = item.amount >= item.threshold;
+    const autoOff = !item.autoRestock && row.origin === "auto";
+    if (recovered || autoOff) {
+      await ctx.db.delete(row._id);
+      return;
+    }
+  }
+
+  const patch: Partial<Doc<"listItems">> = {};
+  if (needs && row.ticked && opts.reopenTicked) {
+    patch.ticked = false;
+    patch.tickedAt = undefined;
+  }
+  if (opts.syncDetails && row.origin === "auto") {
+    patch.name = item.name;
+    patch.unit = item.unit;
+    if (needs) patch.amount = neededAmount;
+  }
+  if (Object.keys(patch).length > 0) await ctx.db.patch(row._id, patch);
+}
+
+// Set a pantry item's amount and keep its restock row in sync. Always counts
+// as a stock change, so a ticked row on a still-low item is re-opened.
+export async function applyStockChange(
+  ctx: MutationCtx,
+  item: Doc<"pantryItems">,
+  newAmount: number,
+  userId: Id<"users">,
+) {
+  await ctx.db.patch(item._id, { amount: newAmount });
+  await syncRestockRow(ctx, { ...item, amount: newAmount }, userId, {
+    reopenTicked: true,
+    syncDetails: false,
+  });
 }
 
 export type PantryMatch =
